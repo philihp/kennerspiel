@@ -1,0 +1,6 @@
+*.xcodeproj
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+App/Info.plist

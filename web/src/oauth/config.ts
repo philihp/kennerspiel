@@ -33,3 +33,21 @@ export const isAllowedResource = (resource: string): boolean => {
     return false
   }
 }
+
+// RFC 8252 §7.1: a native app may use a private-use URI scheme in reverse
+// domain form, e.g. "com.kennerspiel.app:/oauth". The dot in the scheme keeps
+// out schemes like "javascript:" and "data:".
+const PRIVATE_USE_SCHEME = /^[a-z][a-z0-9+-]*(\.[a-z0-9+-]+)+:$/
+
+const isLoopbackOrHttps = (url: URL): boolean =>
+  url.protocol === 'https:' || url.hostname === 'localhost' || url.hostname === '127.0.0.1'
+
+// a redirect_uri must be https, loopback, or a native-app private-use scheme
+export const isAllowedRedirectUri = (uri: string): boolean => {
+  try {
+    const url = new URL(uri)
+    return isLoopbackOrHttps(url) || PRIVATE_USE_SCHEME.test(url.protocol)
+  } catch {
+    return false
+  }
+}

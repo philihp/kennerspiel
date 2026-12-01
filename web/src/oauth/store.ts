@@ -2,6 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import {
   ACCESS_TOKEN_TTL_SECONDS,
+  isAllowedRedirectUri,
   AUTHORIZATION_CODE_TTL_SECONDS,
   SCOPE,
   SUPPORTED_TOKEN_ENDPOINT_AUTH_METHODS,
@@ -167,15 +168,9 @@ export const registerClient = async (
   input: ClientRegistrationInput
 ): Promise<ClientRegistrationResult | { error: string }> => {
   if (!input.redirectUris.length) return { error: 'redirect_uris must contain at least one URI' }
-  for (const uri of input.redirectUris) {
-    try {
-      const url = new URL(uri)
-      if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1')
-        return { error: `redirect_uri must be https or localhost: ${uri}` }
-    } catch {
-      return { error: `redirect_uri is not a valid URL: ${uri}` }
-    }
-  }
+  const rejected = input.redirectUris.find((uri) => !isAllowedRedirectUri(uri))
+  if (rejected !== undefined)
+    return { error: `redirect_uri must be https, localhost, or a reverse-domain app scheme: ${rejected}` }
 
   const authMethod = normalizeAuthMethod(input.tokenEndpointAuthMethod)
   if (typeof authMethod === 'object') return authMethod
