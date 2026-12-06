@@ -48,8 +48,8 @@ importers:
         specifier: 18.0.10
         version: 18.0.10
       flags:
-        specifier: 4.5.3
-        version: 4.5.3(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 4.6.1
+        version: 4.6.1(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       form-urlencoded:
         specifier: 6.1.8
         version: 6.1.8
@@ -1233,15 +1233,18 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  flags@4.5.3:
-    resolution: {integrity: sha512-/02qgXevOp5v9Ttklhd+azdCpVPPlMsb2no3jP2/ANTl0OVW59Buqobjv82z6wIHqDNjUdK2V5vAyAxsRI9u9g==}
+  flags@4.6.1:
+    resolution: {integrity: sha512-CI4waCqgBrwUom2bKSQJiYk2vwW4K6K/4UYV+NGvG6kMCAMHv2BwUIwN8ytl4FXh2yuB/+gfG44p3lrTKPc0Pw==}
     peerDependencies:
       '@opentelemetry/api': ^1.7.0
+      '@opentelemetry/api-logs': '>=0.203.0 <0.300.0'
       next: '>=15.0.0'
       react: '*'
       react-dom: '*'
     peerDependenciesMeta:
       '@opentelemetry/api':
+        optional: true
+      '@opentelemetry/api-logs':
         optional: true
       next:
         optional: true
@@ -2609,7 +2612,7 @@ snapshots:
       '@esbuild/win32-ia32': 0.28.2
       '@esbuild/win32-x64': 0.28.2
 
-  flags@4.5.3(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  flags@4.6.1(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@edge-runtime/cookies': 5.0.2
       jose: 5.10.0
