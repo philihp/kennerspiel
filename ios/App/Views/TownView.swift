@@ -100,7 +100,7 @@ struct TownView: View {
                 context.fill(tile, with: .color(Charter.fill(cell.terrain)))
                 context.stroke(tile, with: .color(Charter.ink.opacity(0.25)), lineWidth: 0.8)
             }
-            if places[cell.point] != nil || cell.tile?.erection.map { cards.contains($0) } == true {
+            if places[cell.point] != nil || cell.tile?.erection.map(cards.contains) == true {
                 context.stroke(diamond(cell.point, inset: 0.88), with: .color(Charter.accent), lineWidth: 3)
             }
             drawErection(&context, cell)

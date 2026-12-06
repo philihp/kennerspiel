@@ -20,7 +20,7 @@ final class AppModel {
     }
 
     /// The server comes from Info.plist (KennerspielServer), so that a debug build can use a local server.
-    static var configuredIssuer: URL {
+    nonisolated static var configuredIssuer: URL {
         (Bundle.main.object(forInfoDictionaryKey: "KennerspielServer") as? String)
             .flatMap(URL.init(string:)) ?? URL(string: "https://kennerspiel.com")!
     }
