@@ -899,8 +899,8 @@ packages:
     engines: {node: '>=0.10.0', npm: '>2.7.0'}
     os: [aix, darwin, freebsd, linux, macos, openbsd, sunos, win32, windows]
 
-  '@stdlib/types@0.5.1':
-    resolution: {integrity: sha512-izgmKuFyS4remXsYEHdYJKEX/0mAXwikYPSJ7+DHrSoA/vpJ7Wyv5pp7WXt2cSVw7gXLXhugTbUZpk16Dye3xw==}
+  '@stdlib/types@0.5.2':
+    resolution: {integrity: sha512-IV2btCKJ78MV0XmHvAot7+B49DNUZlvlfK3UcXHcdbK2ig4DtwAuXklnfodfoK3V+tIbbrBp9nNEnBgyuN8+Fw==}
     engines: {node: '>=0.10.0', npm: '>2.7.0'}
     os: [aix, darwin, freebsd, linux, macos, openbsd, sunos, win32, windows]
 
@@ -1220,16 +1220,16 @@ packages:
       vue-router:
         optional: true
 
-  baseline-browser-mapping@2.11.40:
-    resolution: {integrity: sha512-WJhaQ3kW5+5BpOduI64ewvykhCyK/IHHG5jCIzivmW2nkYPRowUjs0DbBXY4CAr1LLrN7QEzZGL9727aXH9sJA==}
+  baseline-browser-mapping@2.11.42:
+    resolution: {integrity: sha512-zZavzWoNo65+3gcv5AQetEgQ86Rbsge3QPe3wjQFjl1D4/mYzqreOR6DkE0SMMBqYr95w0mLi+69+V0SSeOStQ==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
   buffer-equal-constant-time@1.0.1:
     resolution: {integrity: sha512-zRpUiDwd/xk6ADqPMATG8vc9VPrkck7T07OIx0gnjmJAnHnTVXNQG3vfvWNuiZIkwu9KrKdA1iJKfsfTVxE6NA==}
 
-  caniuse-lite@1.0.30001829:
-    resolution: {integrity: sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg==}
+  caniuse-lite@1.0.30001830:
+    resolution: {integrity: sha512-0TFl6VuW52V0JxUPXnqjNNxZ9I8bAH9to34KYZZBUWe/5yD+YBWda/mBXxlwnLLHm5LSoGyyo2KeuNheSJXywA==}
 
   chalk@5.6.2:
     resolution: {integrity: sha512-7NzBL0rN6fMUW+f7A6Io4h40qQlG+xGmtMxfbnH/K7TAtt8JQWVQK+6g0UXKMeVJoyV5EkkNsErQ8pVD3bLHbA==}
@@ -1346,8 +1346,8 @@ packages:
   jose@5.10.0:
     resolution: {integrity: sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg==}
 
-  jose@6.2.18:
-    resolution: {integrity: sha512-doV4thUwgkrycJH4yLeqwTGIIZphHl+pk7CPReuMIhYhncmgzdko85MaCG4YQFTxqMFr1/oEH32tZuKKovcDEg==}
+  jose@6.3.0:
+    resolution: {integrity: sha512-LlJZRLi7aBKfJWPFaikQ28HrxWWDU6a0j6zW0L/N+4rpZ5zdTWuf6QlBwGlsJufZuh/rajqt1Hx4JIZ6LaSqFg==}
 
   jsonwebtoken@9.0.3:
     resolution: {integrity: sha512-MT/xP0CrubFRNLNKvxJ2BYfy53Zkm++5bX9dtuPbqAeQpTVe0MQTFhao8+Cp//EmJp244xt6Drw/GVEGCUj40g==}
@@ -1547,8 +1547,8 @@ packages:
     resolution: {integrity: sha512-/uMmJMvT3ETHYrU3tUXyWlblX2WKEvgbBXy+Ih0oRXFHHc9IeZUevWU6G/Up3m0Guk/EsoDFLmHhVTV7qdONUA==}
     engines: {node: '>=22.0.0'}
 
-  source-map-js@1.2.4:
-    resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
 
   splaytree@3.2.4:
@@ -1582,8 +1582,8 @@ packages:
   third-party-capital@1.0.20:
     resolution: {integrity: sha512-oB7yIimd8SuGptespDAZnNkzIz+NWaJCu2RMsbs4Wmp9zSDUM8Nhi3s2OOcqYuv3mN4hitXc8DVx+LyUmbUDiA==}
 
-  tinyexec@1.4.0:
-    resolution: {integrity: sha512-PV6lIcJQh57aFeJDwx16JNHmgFRh5xguzallrDW1qe8nAghYgr5MKz2K5k7wEyV/ygZhdnIAP8+HZSarHPBCsg==}
+  tinyexec@1.5.0:
+    resolution: {integrity: sha512-3ceVRkbEofk74zXCqiwhSlbxt62E8qveDnmC7Fn1d9FZ1cIgk1/fcZWzq+vBpWg+GRpQ8jbzDCFS/ZasEbkp6w==}
     engines: {node: '>=18'}
 
   ts-pattern@5.9.2:
@@ -2002,7 +2002,7 @@ snapshots:
       '@stdlib/strided': 0.4.1
       '@stdlib/string': 0.4.1
       '@stdlib/symbol': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2029,7 +2029,7 @@ snapshots:
       '@stdlib/string': 0.4.1
       '@stdlib/symbol': 0.4.1
       '@stdlib/time': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
       '@stdlib/wasm': 0.2.1
     transitivePeerDependencies:
@@ -2055,7 +2055,7 @@ snapshots:
       '@stdlib/object': 0.4.1
       '@stdlib/strided': 0.4.1
       '@stdlib/string': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
       '@stdlib/wasm': 0.2.1
     transitivePeerDependencies:
@@ -2073,7 +2073,7 @@ snapshots:
       '@stdlib/assert': 0.4.1
       '@stdlib/process': 0.4.1
       '@stdlib/string': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2094,7 +2094,7 @@ snapshots:
       '@stdlib/math': 0.4.1
       '@stdlib/number': 0.4.1
       '@stdlib/string': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2105,7 +2105,7 @@ snapshots:
       '@stdlib/assert': 0.4.1
       '@stdlib/complex': 0.4.1
       '@stdlib/number': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2120,7 +2120,7 @@ snapshots:
       '@stdlib/math': 0.4.1
       '@stdlib/string': 0.4.1
       '@stdlib/symbol': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2156,7 +2156,7 @@ snapshots:
       '@stdlib/math': 0.4.1
       '@stdlib/string': 0.4.1
       '@stdlib/symbol': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2174,7 +2174,7 @@ snapshots:
       '@stdlib/number': 0.4.1
       '@stdlib/strided': 0.4.1
       '@stdlib/string': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2193,7 +2193,7 @@ snapshots:
       '@stdlib/strided': 0.4.1
       '@stdlib/string': 0.4.1
       '@stdlib/symbol': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
       debug: 2.6.9
     transitivePeerDependencies:
@@ -2224,7 +2224,7 @@ snapshots:
       '@stdlib/strided': 0.4.1
       '@stdlib/string': 0.4.1
       '@stdlib/symbol': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2249,7 +2249,7 @@ snapshots:
       '@stdlib/napi': 0.4.1
       '@stdlib/os': 0.4.1
       '@stdlib/string': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2258,7 +2258,7 @@ snapshots:
     dependencies:
       '@stdlib/assert': 0.4.1
       '@stdlib/string': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2312,7 +2312,7 @@ snapshots:
       '@stdlib/strided': 0.4.1
       '@stdlib/string': 0.4.1
       '@stdlib/symbol': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
       debug: 2.6.9
       readable-stream: 2.3.8
@@ -2334,7 +2334,7 @@ snapshots:
       '@stdlib/assert': 0.4.1
       '@stdlib/math': 0.4.1
       '@stdlib/string': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2354,7 +2354,7 @@ snapshots:
       '@stdlib/strided': 0.4.1
       '@stdlib/string': 0.4.1
       '@stdlib/symbol': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2367,7 +2367,7 @@ snapshots:
       '@stdlib/fs': 0.4.1
       '@stdlib/object': 0.4.1
       '@stdlib/string': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
       debug: 2.6.9
       readable-stream: 2.3.8
@@ -2384,7 +2384,7 @@ snapshots:
       '@stdlib/ndarray': 0.4.1
       '@stdlib/object': 0.4.1
       '@stdlib/string': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2406,7 +2406,7 @@ snapshots:
       '@stdlib/regexp': 0.4.1
       '@stdlib/streams': 0.4.1
       '@stdlib/symbol': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
     transitivePeerDependencies:
       - supports-color
@@ -2433,7 +2433,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@stdlib/types@0.5.1': {}
+  '@stdlib/types@0.5.2': {}
 
   '@stdlib/utils@0.4.1':
     dependencies:
@@ -2456,7 +2456,7 @@ snapshots:
       '@stdlib/string': 0.4.1
       '@stdlib/symbol': 0.4.1
       '@stdlib/time': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       debug: 2.6.9
     transitivePeerDependencies:
       - supports-color
@@ -2470,7 +2470,7 @@ snapshots:
       '@stdlib/object': 0.4.1
       '@stdlib/strided': 0.4.1
       '@stdlib/string': 0.4.1
-      '@stdlib/types': 0.5.1
+      '@stdlib/types': 0.5.2
       '@stdlib/utils': 0.4.1
 
   '@supabase/auth-helpers-nextjs@0.15.0(@supabase/supabase-js@2.120.0)':
@@ -2643,11 +2643,11 @@ snapshots:
       next: 16.5.0(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
-  baseline-browser-mapping@2.11.40: {}
+  baseline-browser-mapping@2.11.42: {}
 
   buffer-equal-constant-time@1.0.1: {}
 
-  caniuse-lite@1.0.30001829: {}
+  caniuse-lite@1.0.30001830: {}
 
   chalk@5.6.2: {}
 
@@ -2748,7 +2748,7 @@ snapshots:
 
   jose@5.10.0: {}
 
-  jose@6.2.18: {}
+  jose@6.3.0: {}
 
   jsonwebtoken@9.0.3:
     dependencies:
@@ -2773,7 +2773,7 @@ snapshots:
     dependencies:
       '@types/jsonwebtoken': 9.0.10
       debug: 4.4.3
-      jose: 6.2.18
+      jose: 6.3.0
       limiter: 1.1.5
       lru-cache: 11.5.4
       lru-memoizer: 3.0.0
@@ -2791,7 +2791,7 @@ snapshots:
     dependencies:
       picomatch: 4.0.7
       string-argv: 0.4.0
-      tinyexec: 1.4.0
+      tinyexec: 1.5.0
     optionalDependencies:
       yaml: 2.9.1
 
@@ -2845,8 +2845,8 @@ snapshots:
       '@next/env': 16.5.0
       '@next/safe-image-optimization': 0.0.5
       '@swc/helpers': 0.5.24
-      baseline-browser-mapping: 2.11.40
-      caniuse-lite: 1.0.30001829
+      baseline-browser-mapping: 2.11.42
+      caniuse-lite: 1.0.30001830
       postcss: 8.5.23
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -2907,7 +2907,7 @@ snapshots:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
-      source-map-js: 1.2.4
+      source-map-js: 1.3.0
 
   prettier@3.10.2: {}
 
@@ -2978,7 +2978,7 @@ snapshots:
 
   sort-unwind@4.1.1: {}
 
-  source-map-js@1.2.4: {}
+  source-map-js@1.3.0: {}
 
   splaytree@3.2.4: {}
 
@@ -2996,7 +2996,7 @@ snapshots:
   supabase@3.5.0:
     dependencies:
       eciesjs: 0.5.1
-      jose: 6.2.18
+      jose: 6.3.0
     optionalDependencies:
       '@supabase/cli-darwin-arm64': 3.5.0
       '@supabase/cli-darwin-x64': 3.5.0
@@ -3009,7 +3009,7 @@ snapshots:
 
   third-party-capital@1.0.20: {}
 
-  tinyexec@1.4.0: {}
+  tinyexec@1.5.0: {}
 
   ts-pattern@5.9.2: {}
 
