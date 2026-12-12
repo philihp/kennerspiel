@@ -44,7 +44,7 @@
   },
   "prettier": "@philihp/prettier-config",
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/ramda": "0.32.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
