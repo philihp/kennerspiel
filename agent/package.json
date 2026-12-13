@@ -20,7 +20,7 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "@types/ramda": "0.32.0",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "7.0.2"
   },
   "packageManager": "pnpm@12.29.0"
