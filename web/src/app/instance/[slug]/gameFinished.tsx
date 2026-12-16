@@ -2,6 +2,7 @@
 import { curried as unwind } from 'sort-unwind'
 import { MoveList } from '@/components/moveList'
 import { Player } from '@/components/player/player'
+import { tableauActive } from '@/components/player/tableauActive'
 import { Rondel } from '@/components/rondel/rondel'
 import { Actions } from '@/components/sliders/actions'
 import { UnbuiltBuildings } from '@/components/unbuiltBuildings'
@@ -50,13 +51,19 @@ export const GameFinished = () => {
   const unwinder: (src: Tableau[]) => [Tableau[], number[]] = unwind(playerOrder)
   const zeroth = (src: [Tableau[], number[]]): Tableau[] => src[0]
 
+  const isActive = tableauActive({
+    active: !!active,
+    hasControls: controls !== undefined,
+    command: controls?.partial?.[0],
+    soloNeutralBuild,
+    players,
+    activePlayerIndex: state?.frame?.activePlayerIndex,
+    ownsTableau: (tableau) =>
+      entrants.find((e) => e.color === engineColorToEntrantColor(tableau?.color))?.profile_id === user?.id,
+  })
+
   const tableauToReact = map<Tableau, ReactNode>((tableau) => {
-    const entrant = entrants.find((e) => e.color === engineColorToEntrantColor(tableau?.color))
-    const playerActive =
-      active &&
-      ((controls !== undefined && !soloNeutralBuild && entrant?.profile_id === user?.id) ||
-        (soloNeutralBuild && controls?.partial?.[0] === 'BUILD' && tableau === players?.[1]) ||
-        (soloNeutralBuild && controls?.partial?.[0] === 'SETTLE' && tableau === players?.[0]))
+    const playerActive = isActive(tableau)
     return (
       <div key={tableau.color}>
         <Player tableau={tableau} active={playerActive} />
