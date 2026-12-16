@@ -85,7 +85,7 @@ struct OAuthTests {
 
     @Test func usesThePKCEExampleOfTheRFC() {
         // RFC 7636 appendix B
-        #expect(PKCE.challenge(for: "dBjftJeZ4CVP-mJ92ZhyJ8nBu0kXQdS_8MNo1yKKbF8") == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+        #expect(PKCE.challenge(for: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk") == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
     }
 
     @Test func makesTheAuthorizeURL() throws {
