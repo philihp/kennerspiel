@@ -109,8 +109,8 @@ importers:
         specifier: 17.7.0
         version: 17.7.0
       lucide-react:
-        specifier: 1.91.0
-        version: 1.91.0(@types/react@19.3.4)(react@19.3.1)
+        specifier: 1.94.0
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
       oxlint:
         specifier: ^1.78.0
         version: 1.97.0
@@ -1410,8 +1410,8 @@ packages:
   lru-memoizer@3.0.0:
     resolution: {integrity: sha512-m83w/cYXLdUIboKSPxzPAGfYnk+vqeDYXuoSrQRw1q+yVEd8IXhvMufN8Q5TIPe7e2jyX4SRNrDJI2Skw1yznQ==}
 
-  lucide-react@1.91.0:
-    resolution: {integrity: sha512-v8ouIvdloBZ/EMVvyCNvQ9wipkMRlo0XKEotm8cQdquuZOwfhUdh8WFSdCJpejPrFGC6Pjv2PbFajRVH8oZ7Ug==}
+  lucide-react@1.94.0:
+    resolution: {integrity: sha512-24k8ZpNKUwjFWDVjNwywaE6Do7tWZNidqAk2oRWxvRd8u6xVOnmrcqUHpnwAJey76Kv3HHGZb0F/doLvuunJSQ==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -2835,7 +2835,7 @@ snapshots:
       lodash.clonedeep: 4.5.0
       lru-cache: 11.6.0
 
-  lucide-react@1.91.0(@types/react@19.3.4)(react@19.3.1):
+  lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
