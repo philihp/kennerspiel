@@ -1,0 +1,22 @@
+{
+  "name": "kennerspiel-tiles",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Generator of the isometric placeholder tiles of the iOS game",
+  "scripts": {
+    "build": "node src/build.js",
+    "adopt": "node src/adopt.js",
+    "preview": "node src/preview.js",
+    "test": "node --test 'test/**/*.test.js'"
+  },
+  "dependencies": {
+    "ramda": "0.32.0"
+  },
+  "devDependencies": {
+    "@philihp/prettier-config": "1.0.0",
+    "prettier": "3.10.3"
+  },
+  "prettier": "@philihp/prettier-config",
+  "packageManager": "pnpm@12.30.1"
+}

@@ -1,6 +1,7 @@
 import { activePlayerColor, asPlaying, engineColorToEntrantColor, replay } from '../engine'
 import { renderSummary } from '../render'
 import { errorResult, jsonResult, ToolResult } from '../content'
+import { lobbyView } from '../lobby'
 import { fetchInstance } from './fetchInstance'
 
 export const getGame = async ({
@@ -17,17 +18,20 @@ export const getGame = async ({
   const { instance, entrants, mySeats } = fetched
 
   const myColors = mySeats.map((s) => s.color)
-  const mySeatIds = new Set(mySeats.map((s) => s.id))
 
   const state = replay(instance.commands)
   const playing = asPlaying(state)
   if (playing === undefined) {
     return jsonResult({
-      instance_id: instance.id,
+      ...lobbyView({
+        instanceId: instance.id,
+        ownerId: instance.owner_id,
+        commands: instance.commands,
+        seats: entrants,
+        userId,
+      }),
       status: state?.status ?? 'UNKNOWN',
-      note: 'Game has not started; it has no board state yet. Seats are managed from the website lobby.',
-      commands: instance.commands,
-      seats: entrants.map((entrant) => ({ color: entrant.color, is_me: mySeatIds.has(entrant.id) })),
+      note: 'Game has not started; it has no board state yet. Use join_game, leave_game, configure_game and start_game to manage the lobby.',
     })
   }
 

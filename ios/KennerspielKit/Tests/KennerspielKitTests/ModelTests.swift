@@ -14,11 +14,11 @@ struct ModelTests {
         #expect(snapshot.state?.players?.map(\.seat) == [.red, .blue])
     }
 
-    @Test func decodesTiles() throws {
+    @Test func decodesLandCells() throws {
         let red = try #require(snapshot.state?.players?.first)
         #expect(red.landscape.count == 2)
-        #expect(red.landscape[0][0] == Tile(land: nil))
-        #expect(red.landscape[0][4] == Tile(land: "P", erection: "LFO"))
+        #expect(red.landscape[0][0] == LandCell(land: nil))
+        #expect(red.landscape[0][4] == LandCell(land: "P", erection: "LFO"))
         #expect(red.landscape[1][6].structure == "LR3")
         #expect(red.landscape[1][2].isMoor)
     }
@@ -43,6 +43,38 @@ struct ModelTests {
         #expect(setup.state == nil)
         #expect(setup.status == "SETUP")
         #expect(setup.myTurn == false)
+        #expect(setup.hasStarted == false)
+        #expect(setup.lobby?.freeColors == Seat.allCases)
+    }
+
+    @Test func decodesTheLobbyOfAGameThatDidNotStart() throws {
+        let setup = try JSONDecoder().decode(GameSnapshot.self, from: Data(lobbyFixture.utf8))
+        let lobby = try #require(setup.lobby)
+        #expect(setup.state == nil)
+        #expect(lobby.instanceId == "i1")
+        #expect(lobby.isOwner)
+        #expect(lobby.config == GameConfig(players: 2, length: "long", country: "france"))
+        #expect(lobby.setup == LobbySetup())
+        #expect(lobby.seats == [LobbySeat(color: .red, isMe: true), LobbySeat(color: .green, isMe: false)])
+        #expect(lobby.myColors == [.red])
+        #expect(lobby.freeColors == [.blue, .white])
+        #expect(lobby.canStart)
+        #expect(lobby.seat(.green)?.isMe == false)
+        #expect(lobby.seat(.blue) == nil)
+    }
+
+    @Test func aStartedGameHasNoLobby() {
+        #expect(snapshot.hasStarted)
+        #expect(snapshot.lobby == nil)
+        #expect(snapshot.tableau(of: .blue)?.color == "B")
+    }
+
+    @Test func listsTheGoodsOfAPlayer() throws {
+        let red = try #require(snapshot.state?.players?.first)
+        #expect(red.stock == [
+            Good(name: "peat", count: 3), Good(name: "penny", count: 1), Good(name: "clay", count: 1),
+            Good(name: "wood", count: 3), Good(name: "grain", count: 1), Good(name: "sheep", count: 1),
+        ])
     }
 
     @Test func decodesTheGameList() throws {
@@ -50,5 +82,7 @@ struct ModelTests {
         let games = try JSONDecoder().decode([GameListing].self, from: Data(json.utf8))
         #expect(games.first?.activeColor == .blue)
         #expect(games.first?.moveCount == 9)
+        #expect(games.first?.isLobby == false)
+        #expect(GameListing(instanceId: "b", myColors: [.red], status: "SETUP").isLobby)
     }
 }

@@ -28,7 +28,7 @@ public enum Terrain: String, Sendable {
 }
 
 /// One cell of a landscape. The engine sends `[land, erection, clergy]`, and each part can be null.
-public struct Tile: Decodable, Equatable, Sendable {
+public struct LandCell: Decodable, Equatable, Sendable {
     public let land: String?
     public let erection: String?
     public let clergy: String?
@@ -58,7 +58,7 @@ public struct Tableau: Decodable, Equatable, Sendable {
     public let color: String
     public let clergy: [String]
     public let settlements: [String]
-    public let landscape: [[Tile]]
+    public let landscape: [[LandCell]]
     public let landscapeOffset: Int
     public let wonders: Int
     public let resources: [String: Int]
@@ -77,7 +77,7 @@ public struct Tableau: Decodable, Equatable, Sendable {
         color = try container.decode(String.self, forKey: .color)
         clergy = try container.decodeIfPresent([String].self, forKey: .clergy) ?? []
         settlements = try container.decodeIfPresent([String].self, forKey: .settlements) ?? []
-        landscape = try container.decode([[Tile]].self, forKey: .landscape)
+        landscape = try container.decode([[LandCell]].self, forKey: .landscape)
         landscapeOffset = try container.decode(Int.self, forKey: .landscapeOffset)
         wonders = try container.decodeIfPresent(Int.self, forKey: .wonders) ?? 0
         let all = try decoder.container(keyedBy: AnyKey.self)
@@ -89,6 +89,24 @@ public struct Tableau: Decodable, Equatable, Sendable {
     }
 
     public var seat: Seat? { Seat(engine: color) }
+
+    /// The goods that the player has, in the order of the engine.
+    public var stock: [Good] {
+        Self.resourceKeys.compactMap { key in resources[key].flatMap { $0 > 0 ? Good(name: key, count: $0) : nil } }
+    }
+}
+
+/// A number of one kind of goods, for example 3 wood.
+public struct Good: Equatable, Identifiable, Sendable {
+    public let name: String
+    public let count: Int
+
+    public var id: String { name }
+
+    public init(name: String, count: Int) {
+        self.name = name
+        self.count = count
+    }
 }
 
 struct AnyKey: CodingKey {
@@ -130,6 +148,13 @@ public struct GameConfig: Decodable, Equatable, Sendable {
     public let length: String
     public let country: String
     public let variant: String?
+
+    public init(players: Int, length: String, country: String, variant: String? = nil) {
+        self.players = players
+        self.length = length
+        self.country = country
+        self.variant = variant
+    }
 }
 
 public struct GameState: Decodable, Equatable, Sendable {
@@ -148,17 +173,26 @@ public struct GameState: Decodable, Equatable, Sendable {
     public var isFinished: Bool { status == "FINISHED" }
 }
 
-/// The reply of `get_game` with detail "full".
+/// The reply of `get_game` with detail "full". Before the start of the game it has no state: it has the lobby.
 public struct GameSnapshot: Decodable, Equatable, Sendable {
     public let instanceId: String
     public let myColors: [Seat]
     public let state: GameState?
     public let status: String?
+    public let lobby: Lobby?
 
     enum CodingKeys: String, CodingKey {
         case instanceId = "instance_id"
         case myColors = "my_colors"
         case state, status
+    }
+
+    public init(instanceId: String, myColors: [Seat], state: GameState?, status: String?, lobby: Lobby? = nil) {
+        self.instanceId = instanceId
+        self.myColors = myColors
+        self.state = state
+        self.status = status
+        self.lobby = lobby
     }
 
     public init(from decoder: Decoder) throws {
@@ -167,6 +201,14 @@ public struct GameSnapshot: Decodable, Equatable, Sendable {
         myColors = try container.decodeIfPresent([Seat].self, forKey: .myColors) ?? []
         state = try container.decodeIfPresent(GameState.self, forKey: .state)
         status = try container.decodeIfPresent(String.self, forKey: .status) ?? state?.status
+        lobby = state == nil ? (try? Lobby(from: decoder)) : nil
+    }
+
+    public var hasStarted: Bool { state != nil }
+
+    /// The tableau of a seat.
+    public func tableau(of seat: Seat) -> Tableau? {
+        state?.players?.first { $0.seat == seat }
     }
 
     public var myTurn: Bool { isMine(state?.activeSeat) }
@@ -191,6 +233,22 @@ public struct GameListing: Decodable, Equatable, Identifiable, Sendable {
     public let updatedAt: String
 
     public var id: String { instanceId }
+    /// A game in SETUP did not start: it is a lobby.
+    public var isLobby: Bool { status == "SETUP" }
+    public var isFinished: Bool { status == "FINISHED" }
+
+    public init(
+        instanceId: String, myColors: [Seat], status: String, activeColor: Seat? = nil, myTurn: Bool = false,
+        moveCount: Int = 0, updatedAt: String = ""
+    ) {
+        self.instanceId = instanceId
+        self.myColors = myColors
+        self.status = status
+        self.activeColor = activeColor
+        self.myTurn = myTurn
+        self.moveCount = moveCount
+        self.updatedAt = updatedAt
+    }
 
     enum CodingKeys: String, CodingKey {
         case instanceId = "instance_id"
@@ -215,6 +273,9 @@ public struct LegalMoves: Decodable, Equatable, Sendable {
         case partialIsCompleteCommand = "partial_is_complete_command"
         case completions
     }
+
+    /// No legal moves: it is not the turn of this player, or the reply did not come yet.
+    public static let none = LegalMoves(myTurn: false, partial: [], partialIsCompleteCommand: false, completions: [])
 
     public init(myTurn: Bool, partial: [String], partialIsCompleteCommand: Bool, completions: [String]) {
         self.myTurn = myTurn
@@ -247,6 +308,11 @@ public struct GameEvent: Decodable, Equatable, Sendable {
 public struct GameEvents: Decodable, Equatable, Sendable {
     public let events: [GameEvent]
     public let timedOut: Bool
+
+    public init(events: [GameEvent], timedOut: Bool) {
+        self.events = events
+        self.timedOut = timedOut
+    }
 
     enum CodingKeys: String, CodingKey {
         case events

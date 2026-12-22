@@ -1,6 +1,7 @@
 import { Enums } from '@/supabase.types'
 import { createServiceClient } from '@/utils/supabase/service'
 import { errorResult, jsonResult, ToolResult } from '../content'
+import { reseated } from '../lobby'
 
 const UUID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
 
@@ -57,9 +58,7 @@ export const joinGame = async ({
       .select('id', { count: 'exact', head: true })
       .eq('instance_id', instanceId)
     if (seatCount && seatCount > 0) {
-      const oldTokens = instance.commands[configIdx].split(' ')
-      const newCommands = [...instance.commands]
-      newCommands[configIdx] = ['CONFIG', String(seatCount), oldTokens[2], oldTokens[3]].join(' ')
+      const newCommands = reseated(instance.commands, seatCount)
       await supabase
         .from('instance')
         .update({ commands: newCommands, updated_at: new Date().toISOString() })
@@ -75,6 +74,6 @@ export const joinGame = async ({
     my_color: color,
     my_colors: (seats ?? []).filter((s) => s.profile_id === userId).map((s) => s.color),
     seats: (seats ?? []).map((s) => ({ color: s.color, is_me: s.profile_id === userId })),
-    note: 'Seat claimed. Wait for the lobby owner to choose the mode/variant and press START on the website.',
+    note: 'Seat claimed. The lobby owner or a seated player chooses the mode with configure_game and starts the game with start_game, or does it on the website.',
   })
 }
