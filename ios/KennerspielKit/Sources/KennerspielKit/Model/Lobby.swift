@@ -87,10 +87,12 @@ public struct Lobby: Decodable, Equatable, Sendable {
         instanceId = try container.decode(String.self, forKey: .instanceId)
         isOwner = try container.decodeIfPresent(Bool.self, forKey: .isOwner) ?? false
         config = try container.decodeIfPresent(GameConfig.self, forKey: .config)
-        seats = try container.decodeIfPresent([LobbySeat].self, forKey: .seats) ?? []
+        // Decode the seats into a local value first: the closure below must not read self before init ends.
+        let decodedSeats = try container.decodeIfPresent([LobbySeat].self, forKey: .seats) ?? []
+        seats = decodedSeats
         myColors = try container.decodeIfPresent([Seat].self, forKey: .myColors) ?? []
         freeColors = try container.decodeIfPresent([Seat].self, forKey: .freeColors)
-            ?? Seat.allCases.filter { seat in !(seats.contains { $0.color == seat }) }
+            ?? Seat.allCases.filter { seat in !(decodedSeats.contains { $0.color == seat }) }
         canStart = try container.decodeIfPresent(Bool.self, forKey: .canStart) ?? false
     }
 

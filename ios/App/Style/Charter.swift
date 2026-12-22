@@ -73,12 +73,16 @@ struct PlateButtonStyle: ButtonStyle {
             .foregroundStyle(prominent ? Charter.plate : Charter.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(prominent ? Charter.accent : Charter.plate, in: RoundedRectangle(cornerRadius: 10))
+            // Put the shadow on the plate only. A shadow on the full view also copies the text.
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(prominent ? Charter.accent : Charter.plate)
+                    .shadow(color: Charter.ink.opacity(0.25), radius: 0, x: 0, y: configuration.isPressed ? 0 : 2)
+            )
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
                     .stroke(selected ? Charter.accent : Charter.edge, lineWidth: selected ? 3 : 1.5)
             )
-            .shadow(color: Charter.ink.opacity(0.25), radius: 0, x: 0, y: configuration.isPressed ? 0 : 2)
             .offset(y: configuration.isPressed ? 2 : 0)
             .opacity(isEnabled ? 1 : 0.45)
     }
@@ -91,9 +95,13 @@ struct Panel<Content: View>: View {
     var body: some View {
         content
             .padding(20)
-            .background(Charter.plate.opacity(0.96), in: RoundedRectangle(cornerRadius: 18))
+            // Put the shadow on the sheet only. A shadow on the full view also copies the text.
+            .background(
+                RoundedRectangle(cornerRadius: 18)
+                    .fill(Charter.plate.opacity(0.96))
+                    .shadow(color: Charter.ink.opacity(0.3), radius: 0, x: 0, y: 4)
+            )
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(Charter.edge, lineWidth: 2))
-            .shadow(color: Charter.ink.opacity(0.3), radius: 0, x: 0, y: 4)
     }
 }
 
