@@ -1,0 +1,2657 @@
+{
+ "version": 1,
+ "standard": {
+  "tileWidth": 256,
+  "tileHeight": 128,
+  "rise": 160,
+  "canvas": [
+   256,
+   384
+  ],
+  "anchor": [
+   128,
+   320
+  ],
+  "lods": [
+   {
+    "lod": 0,
+    "name": "far",
+    "dir": "svg/lod0",
+    "belowTileWidth": 64,
+    "maxElements": 64
+   },
+   {
+    "lod": 1,
+    "name": "mid",
+    "dir": "svg/lod1",
+    "belowTileWidth": 160,
+    "maxElements": 256
+   },
+   {
+    "lod": 2,
+    "name": "near",
+    "dir": "svg/lod2",
+    "belowTileWidth": null,
+    "maxElements": 1024
+   }
+  ],
+  "layers": [
+   "ground",
+   "object"
+  ],
+  "file": "svg/lod<lod>/<id>-<layer>.svg",
+  "units": "footprint [u0, v0, u1, v1], door [u, v] and height are in tile sides. u goes to the lower right, v goes to the lower left, (0, 0) is the far corner of the diamond."
+ },
+ "codes": {
+  "P": "plains",
+  "H": "hillside",
+  "C": "coast",
+  "W": "water",
+  "M": "mountain",
+  ".": "below-mountain",
+  "LFO": "LFO",
+  "LMO": "LMO",
+  "LR1": "L1",
+  "LG1": "L1",
+  "LB1": "L1",
+  "LW1": "L1",
+  "LR2": "L2",
+  "LG2": "L2",
+  "LB2": "L2",
+  "LW2": "L2",
+  "LR3": "L3",
+  "LG3": "L3",
+  "LB3": "L3",
+  "LW3": "L3",
+  "G01": "G01",
+  "I03": "I03",
+  "F21": "F21",
+  "F09": "F09",
+  "G02": "G02",
+  "F04": "F04",
+  "F05": "F05",
+  "G07": "G07",
+  "F08": "F08",
+  "G12": "G12",
+  "G22": "G22",
+  "G26": "G26",
+  "F24": "F24",
+  "G28": "G28",
+  "I11": "I11",
+  "SR1": "S1",
+  "SG1": "S1",
+  "SB1": "S1",
+  "SW1": "S1",
+  "F29": "G22",
+  "F03": "F03",
+  "I04": "I04",
+  "I05": "I05",
+  "G06": "G06",
+  "I08": "I08",
+  "I09": "I09",
+  "F10": "F10",
+  "I10": "I10",
+  "F11": "F11",
+  "G13": "G13",
+  "F14": "F14",
+  "I14": "I14",
+  "F15": "F15",
+  "I15": "I15",
+  "G16": "G16",
+  "F17": "F17",
+  "I17": "I17",
+  "G18": "G18",
+  "G19": "G19",
+  "F20": "F20",
+  "I20": "I20",
+  "I21": "I21",
+  "F23": "F23",
+  "I23": "I23",
+  "I24": "I24",
+  "F25": "F25",
+  "I25": "I25",
+  "F27": "F27",
+  "I27": "I27",
+  "I29": "I29",
+  "F30": "F30",
+  "I30": "I30",
+  "I31": "I31",
+  "F32": "F32",
+  "I32": "I32",
+  "F33": "F33",
+  "I33": "I33",
+  "G34": "G34",
+  "F35": "F35",
+  "I35": "I35",
+  "F36": "F36",
+  "I36": "I36",
+  "F37": "F37",
+  "I37": "I37",
+  "F38": "F38",
+  "I38": "I38",
+  "G39": "G39",
+  "F40": "F40",
+  "I40": "I40",
+  "G41": "G41",
+  "SR2": "S2",
+  "SG2": "S2",
+  "SB2": "S2",
+  "SW2": "S2",
+  "SR3": "S3",
+  "SG3": "S3",
+  "SB3": "S3",
+  "SW3": "S3",
+  "SR4": "S4",
+  "SG4": "S4",
+  "SB4": "S4",
+  "SW4": "S4",
+  "SR5": "S5",
+  "SG5": "S5",
+  "SB5": "S5",
+  "SW5": "S5",
+  "SR6": "S6",
+  "SG6": "S6",
+  "SB6": "S6",
+  "SW6": "S6",
+  "SR7": "S7",
+  "SG7": "S7",
+  "SB7": "S7",
+  "SW7": "S7",
+  "SR8": "S8",
+  "SG8": "S8",
+  "SB8": "S8",
+  "SW8": "S8",
+  "F31": "F14"
+ },
+ "tiles": [
+  {
+   "id": "plains",
+   "name": "Plains",
+   "kind": "terrain",
+   "land": "P",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.19,
+    0.21,
+    0.29,
+    0.31
+   ],
+   "height": 0.45,
+   "elements": [
+    4,
+    8,
+    44
+   ]
+  },
+  {
+   "id": "hillside",
+   "name": "Hillside",
+   "kind": "terrain",
+   "land": "H",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.12,
+    0.08,
+    0.82,
+    0.7
+   ],
+   "height": 0.45,
+   "elements": [
+    14,
+    21,
+    45
+   ]
+  },
+  {
+   "id": "coast",
+   "name": "Coast",
+   "kind": "terrain",
+   "land": "C",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.7,
+    0.13,
+    0.99,
+    0.51
+   ],
+   "height": 0.06,
+   "elements": [
+    8,
+    9,
+    40
+   ]
+  },
+  {
+   "id": "water",
+   "name": "Water",
+   "kind": "terrain",
+   "land": "W",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.3,
+    0.41,
+    0.59,
+    0.51
+   ],
+   "height": 0.32,
+   "elements": [
+    8,
+    13,
+    36
+   ]
+  },
+  {
+   "id": "mountain",
+   "name": "Mountain",
+   "kind": "terrain",
+   "land": "M",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.04,
+    0.02,
+    0.9,
+    0.9
+   ],
+   "height": 1.05,
+   "elements": [
+    15,
+    21,
+    43
+   ]
+  },
+  {
+   "id": "below-mountain",
+   "name": "Below the mountain",
+   "kind": "terrain",
+   "land": ".",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.06,
+    0.04,
+    0.9,
+    0.8
+   ],
+   "height": 0.56,
+   "elements": [
+    20,
+    32,
+    58
+   ]
+  },
+  {
+   "id": "lane",
+   "name": "Lane",
+   "kind": "overlay",
+   "layers": [
+    "ground"
+   ],
+   "elements": [
+    1,
+    2,
+    12
+   ]
+  },
+  {
+   "id": "LFO",
+   "name": "Forest",
+   "kind": "feature",
+   "codes": [
+    "LFO"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.08,
+    0.06,
+    0.92,
+    0.73
+   ],
+   "height": 0.45,
+   "elements": [
+    26,
+    53,
+    104
+   ]
+  },
+  {
+   "id": "LMO",
+   "name": "Moor",
+   "kind": "feature",
+   "codes": [
+    "LMO"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.09,
+    0.28,
+    0.82,
+    0.57
+   ],
+   "height": 0.11,
+   "elements": [
+    15,
+    24,
+    80
+   ]
+  },
+  {
+   "id": "L1",
+   "name": "Clay Mound",
+   "kind": "building",
+   "codes": [
+    "LR1",
+    "LG1",
+    "LB1",
+    "LW1"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.11,
+    0.06,
+    0.91,
+    0.72
+   ],
+   "height": 0.36,
+   "door": [
+    0.66,
+    0.76
+   ],
+   "elements": [
+    24,
+    47,
+    81
+   ]
+  },
+  {
+   "id": "L2",
+   "name": "Farmyard",
+   "kind": "building",
+   "codes": [
+    "LR2",
+    "LG2",
+    "LB2",
+    "LW2"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.06,
+    0.06,
+    0.92,
+    0.72
+   ],
+   "height": 0.5,
+   "door": [
+    0.4,
+    0.76
+   ],
+   "elements": [
+    22,
+    67,
+    210
+   ]
+  },
+  {
+   "id": "L3",
+   "name": "Cloister Office",
+   "kind": "building",
+   "codes": [
+    "LR3",
+    "LG3",
+    "LB3",
+    "LW3"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.05,
+    0.06,
+    0.94,
+    0.64
+   ],
+   "height": 0.92,
+   "door": [
+    0.42,
+    0.76
+   ],
+   "elements": [
+    21,
+    51,
+    217
+   ]
+  },
+  {
+   "id": "G01",
+   "name": "Priory",
+   "kind": "building",
+   "codes": [
+    "G01"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.05,
+    0.04,
+    0.82,
+    0.54
+   ],
+   "height": 0.72,
+   "door": [
+    0.528,
+    0.76
+   ],
+   "elements": [
+    25,
+    66,
+    275
+   ]
+  },
+  {
+   "id": "I03",
+   "name": "Granary",
+   "kind": "building",
+   "codes": [
+    "I03"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.22,
+    0.06,
+    0.92,
+    0.7
+   ],
+   "height": 0.66,
+   "door": [
+    0.49,
+    0.76
+   ],
+   "elements": [
+    39,
+    160,
+    310
+   ]
+  },
+  {
+   "id": "F21",
+   "name": "Winery",
+   "kind": "building",
+   "codes": [
+    "F21"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.05,
+    0.05,
+    0.94,
+    0.72
+   ],
+   "height": 0.58,
+   "door": [
+    0.37,
+    0.76
+   ],
+   "elements": [
+    31,
+    124,
+    314
+   ]
+  },
+  {
+   "id": "F09",
+   "name": "Cloister Garden",
+   "kind": "building",
+   "codes": [
+    "F09"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.08,
+    0.08,
+    0.92,
+    0.72
+   ],
+   "height": 0.3,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    53,
+    131,
+    223
+   ]
+  },
+  {
+   "id": "G02",
+   "name": "Cloister Courtyard",
+   "kind": "building",
+   "codes": [
+    "G02"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.04,
+    0.04,
+    0.93,
+    0.72
+   ],
+   "height": 0.37,
+   "door": [
+    0.6,
+    0.76
+   ],
+   "elements": [
+    44,
+    81,
+    299
+   ]
+  },
+  {
+   "id": "F04",
+   "name": "Windmill",
+   "kind": "building",
+   "codes": [
+    "F04"
+   ],
+   "on": "hillside",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.04,
+    0.06,
+    0.7,
+    0.66
+   ],
+   "height": 0.98,
+   "door": [
+    0.455,
+    0.76
+   ],
+   "elements": [
+    30,
+    61,
+    152
+   ]
+  },
+  {
+   "id": "F05",
+   "name": "Bakery",
+   "kind": "building",
+   "codes": [
+    "F05"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.04,
+    0.05,
+    0.94,
+    0.66
+   ],
+   "height": 0.56,
+   "door": [
+    0.355,
+    0.76
+   ],
+   "elements": [
+    38,
+    110,
+    240
+   ]
+  },
+  {
+   "id": "G07",
+   "name": "Peat Coal Kiln",
+   "kind": "building",
+   "codes": [
+    "G07"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.09,
+    0.08,
+    0.9,
+    0.69
+   ],
+   "height": 0.55,
+   "door": [
+    0.54,
+    0.76
+   ],
+   "elements": [
+    47,
+    96,
+    183
+   ]
+  },
+  {
+   "id": "F08",
+   "name": "Market",
+   "kind": "building",
+   "codes": [
+    "F08"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.08,
+    0.06,
+    0.94,
+    0.7
+   ],
+   "height": 0.38,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    40,
+    122,
+    175
+   ]
+  },
+  {
+   "id": "G12",
+   "name": "Stone Merchant",
+   "kind": "building",
+   "codes": [
+    "G12"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.08,
+    0.07,
+    0.93,
+    0.71
+   ],
+   "height": 0.46,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    63,
+    92,
+    140
+   ]
+  },
+  {
+   "id": "G22",
+   "name": "Quarry",
+   "kind": "building",
+   "codes": [
+    "G22"
+   ],
+   "on": "mountain",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.06,
+    0.05,
+    0.92,
+    0.7
+   ],
+   "height": 0.62,
+   "door": [
+    0.62,
+    0.76
+   ],
+   "elements": [
+    54,
+    65,
+    301
+   ]
+  },
+  {
+   "id": "G26",
+   "name": "Shipyard",
+   "kind": "building",
+   "codes": [
+    "G26"
+   ],
+   "on": "coast",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.1,
+    0.1,
+    0.96,
+    0.68
+   ],
+   "height": 0.46,
+   "door": [
+    0.28,
+    0.76
+   ],
+   "elements": [
+    18,
+    52,
+    150
+   ]
+  },
+  {
+   "id": "F24",
+   "name": "Cloister Church",
+   "kind": "building",
+   "codes": [
+    "F24"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.04,
+    0.04,
+    0.97,
+    0.74
+   ],
+   "height": 1.2,
+   "door": [
+    0.495,
+    0.76
+   ],
+   "elements": [
+    50,
+    94,
+    591
+   ]
+  },
+  {
+   "id": "G28",
+   "name": "Castle",
+   "kind": "building",
+   "codes": [
+    "G28"
+   ],
+   "on": "hillside",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.06,
+    0.04,
+    0.9,
+    0.72
+   ],
+   "height": 0.85,
+   "door": [
+    0.48,
+    0.76
+   ],
+   "elements": [
+    64,
+    223,
+    460
+   ]
+  },
+  {
+   "id": "I11",
+   "name": "Houseboat",
+   "kind": "building",
+   "codes": [
+    "I11"
+   ],
+   "on": "water",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.09,
+    0.23,
+    0.91,
+    0.72
+   ],
+   "height": 0.53,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    18,
+    43,
+    128
+   ]
+  },
+  {
+   "id": "S1",
+   "name": "Shanty Town",
+   "kind": "settlement",
+   "codes": [
+    "SR1",
+    "SG1",
+    "SB1",
+    "SW1"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.1,
+    0.09,
+    0.92,
+    0.68
+   ],
+   "height": 0.34,
+   "door": [
+    0.46,
+    0.76
+   ],
+   "elements": [
+    27,
+    60,
+    279
+   ]
+  },
+  {
+   "id": "F03",
+   "name": "Grain Storage",
+   "kind": "building",
+   "codes": [
+    "F03"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.573,
+   "door": [
+    0.427,
+    0.76
+   ],
+   "elements": [
+    13,
+    19,
+    23
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I04",
+   "name": "Malthouse",
+   "kind": "building",
+   "codes": [
+    "I04"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.612,
+   "door": [
+    0.464,
+    0.76
+   ],
+   "elements": [
+    7,
+    13,
+    15
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I05",
+   "name": "Brewery",
+   "kind": "building",
+   "codes": [
+    "I05"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.583,
+   "door": [
+    0.461,
+    0.76
+   ],
+   "elements": [
+    13,
+    19,
+    23
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "G06",
+   "name": "Fuel Merchant",
+   "kind": "building",
+   "codes": [
+    "G06"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.625,
+   "door": [
+    0.439,
+    0.76
+   ],
+   "elements": [
+    13,
+    22,
+    26
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I08",
+   "name": "False Lighthouse",
+   "kind": "building",
+   "codes": [
+    "I08"
+   ],
+   "on": "coast",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 1.138,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    12,
+    16,
+    16
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I09",
+   "name": "Spinning Mill",
+   "kind": "building",
+   "codes": [
+    "I09"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.552,
+   "door": [
+    0.441,
+    0.76
+   ],
+   "elements": [
+    13,
+    22,
+    26
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F10",
+   "name": "Carpentry",
+   "kind": "building",
+   "codes": [
+    "F10"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.624,
+   "door": [
+    0.497,
+    0.76
+   ],
+   "elements": [
+    7,
+    16,
+    18
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I10",
+   "name": "Cottage",
+   "kind": "building",
+   "codes": [
+    "I10"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.45,
+   "door": [
+    0.46,
+    0.76
+   ],
+   "elements": [
+    10,
+    13,
+    13
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F11",
+   "name": "Harbor Promenade",
+   "kind": "building",
+   "codes": [
+    "F11"
+   ],
+   "on": "coast",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.61,
+   "door": [
+    0.28,
+    0.76
+   ],
+   "elements": [
+    19,
+    22,
+    24
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "G13",
+   "name": "Builders' Market",
+   "kind": "building",
+   "codes": [
+    "G13"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.564,
+   "door": [
+    0.455,
+    0.76
+   ],
+   "elements": [
+    13,
+    19,
+    23
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F14",
+   "name": "Grapevine",
+   "kind": "building",
+   "codes": [
+    "F14"
+   ],
+   "on": "hillside",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.398,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    17,
+    19,
+    44
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I14",
+   "name": "Sacred Site",
+   "kind": "building",
+   "codes": [
+    "I14"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.465,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    25,
+    27,
+    27
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F15",
+   "name": "Financed Estate",
+   "kind": "building",
+   "codes": [
+    "F15"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.598,
+   "door": [
+    0.447,
+    0.76
+   ],
+   "elements": [
+    7,
+    13,
+    15
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I15",
+   "name": "Druid's House",
+   "kind": "building",
+   "codes": [
+    "I15"
+   ],
+   "on": "hillside",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.646,
+   "door": [
+    0.46,
+    0.76
+   ],
+   "elements": [
+    16,
+    26,
+    29
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "G16",
+   "name": "Cloister Chapter House",
+   "kind": "building",
+   "codes": [
+    "G16"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.596,
+   "door": [
+    0.454,
+    0.76
+   ],
+   "elements": [
+    13,
+    22,
+    26
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F17",
+   "name": "Cloister Library",
+   "kind": "building",
+   "codes": [
+    "F17"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.609,
+   "door": [
+    0.461,
+    0.76
+   ],
+   "elements": [
+    13,
+    22,
+    26
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I17",
+   "name": "Scriptorium",
+   "kind": "building",
+   "codes": [
+    "I17"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.608,
+   "door": [
+    0.455,
+    0.76
+   ],
+   "elements": [
+    7,
+    16,
+    18
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "G18",
+   "name": "Cloister Workshop",
+   "kind": "building",
+   "codes": [
+    "G18"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.527,
+   "door": [
+    0.449,
+    0.76
+   ],
+   "elements": [
+    7,
+    16,
+    18
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "G19",
+   "name": "Slaughterhouse",
+   "kind": "building",
+   "codes": [
+    "G19"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.6,
+   "door": [
+    0.432,
+    0.76
+   ],
+   "elements": [
+    13,
+    19,
+    23
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F20",
+   "name": "Inn",
+   "kind": "building",
+   "codes": [
+    "F20"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.545,
+   "door": [
+    0.483,
+    0.76
+   ],
+   "elements": [
+    13,
+    22,
+    26
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I20",
+   "name": "Alehouse",
+   "kind": "building",
+   "codes": [
+    "I20"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.54,
+   "door": [
+    0.454,
+    0.76
+   ],
+   "elements": [
+    13,
+    22,
+    26
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I21",
+   "name": "Whiskey Distillery",
+   "kind": "building",
+   "codes": [
+    "I21"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.61,
+   "door": [
+    0.449,
+    0.76
+   ],
+   "elements": [
+    13,
+    19,
+    23
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F23",
+   "name": "Bathhouse",
+   "kind": "building",
+   "codes": [
+    "F23"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.623,
+   "door": [
+    0.499,
+    0.76
+   ],
+   "elements": [
+    7,
+    16,
+    18
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I23",
+   "name": "Locutory",
+   "kind": "building",
+   "codes": [
+    "I23"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.56,
+   "door": [
+    0.428,
+    0.76
+   ],
+   "elements": [
+    13,
+    19,
+    23
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I24",
+   "name": "Chapel",
+   "kind": "building",
+   "codes": [
+    "I24"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 1.112,
+   "door": [
+    0.69,
+    0.76
+   ],
+   "elements": [
+    11,
+    20,
+    22
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F25",
+   "name": "Chamber of Wonders",
+   "kind": "building",
+   "codes": [
+    "F25"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.595,
+   "door": [
+    0.438,
+    0.76
+   ],
+   "elements": [
+    7,
+    16,
+    18
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I25",
+   "name": "Portico",
+   "kind": "building",
+   "codes": [
+    "I25"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.613,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    13,
+    22,
+    26
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F27",
+   "name": "Palace",
+   "kind": "building",
+   "codes": [
+    "F27"
+   ],
+   "on": "hillside",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 1.012,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    45,
+    52,
+    52
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I27",
+   "name": "Grand Manor",
+   "kind": "building",
+   "codes": [
+    "I27"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.692,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    12,
+    24,
+    28
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I29",
+   "name": "Forest Hut",
+   "kind": "building",
+   "codes": [
+    "I29"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.646,
+   "door": [
+    0.46,
+    0.76
+   ],
+   "elements": [
+    16,
+    26,
+    29
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F30",
+   "name": "Town Estate",
+   "kind": "building",
+   "codes": [
+    "F30"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.63,
+   "door": [
+    0.441,
+    0.76
+   ],
+   "elements": [
+    7,
+    16,
+    18
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I30",
+   "name": "Refectory",
+   "kind": "building",
+   "codes": [
+    "I30"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.64,
+   "door": [
+    0.46,
+    0.76
+   ],
+   "elements": [
+    7,
+    16,
+    18
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I31",
+   "name": "Coal Harbor",
+   "kind": "building",
+   "codes": [
+    "I31"
+   ],
+   "on": "coast",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.61,
+   "door": [
+    0.28,
+    0.76
+   ],
+   "elements": [
+    19,
+    22,
+    24
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F32",
+   "name": "Calefactory",
+   "kind": "building",
+   "codes": [
+    "F32"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.582,
+   "door": [
+    0.494,
+    0.76
+   ],
+   "elements": [
+    7,
+    16,
+    18
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I32",
+   "name": "Filial Church",
+   "kind": "building",
+   "codes": [
+    "I32"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.981,
+   "door": [
+    0.69,
+    0.76
+   ],
+   "elements": [
+    11,
+    20,
+    22
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F33",
+   "name": "Shipping Company",
+   "kind": "building",
+   "codes": [
+    "F33"
+   ],
+   "on": "coast",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.61,
+   "door": [
+    0.28,
+    0.76
+   ],
+   "elements": [
+    19,
+    22,
+    24
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I33",
+   "name": "Cooperage",
+   "kind": "building",
+   "codes": [
+    "I33"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.552,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    7,
+    13,
+    15
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "G34",
+   "name": "Sacristy",
+   "kind": "building",
+   "codes": [
+    "G34"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 1.116,
+   "door": [
+    0.69,
+    0.76
+   ],
+   "elements": [
+    11,
+    20,
+    22
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F35",
+   "name": "Forger's Workshop",
+   "kind": "building",
+   "codes": [
+    "F35"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.678,
+   "door": [
+    0.462,
+    0.76
+   ],
+   "elements": [
+    13,
+    22,
+    26
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I35",
+   "name": "Round Tower",
+   "kind": "building",
+   "codes": [
+    "I35"
+   ],
+   "on": "hillside",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 1.068,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    12,
+    16,
+    16
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F36",
+   "name": "Pilgrimage Site",
+   "kind": "building",
+   "codes": [
+    "F36"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.457,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    27,
+    29,
+    29
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I36",
+   "name": "Camera",
+   "kind": "building",
+   "codes": [
+    "I36"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.597,
+   "door": [
+    0.439,
+    0.76
+   ],
+   "elements": [
+    13,
+    22,
+    26
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F37",
+   "name": "Dormitory",
+   "kind": "building",
+   "codes": [
+    "F37"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.576,
+   "door": [
+    0.462,
+    0.76
+   ],
+   "elements": [
+    13,
+    19,
+    23
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I37",
+   "name": "Bulwark",
+   "kind": "building",
+   "codes": [
+    "I37"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.596,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    7,
+    31,
+    31
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F38",
+   "name": "Printing Office",
+   "kind": "building",
+   "codes": [
+    "F38"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.596,
+   "door": [
+    0.452,
+    0.76
+   ],
+   "elements": [
+    13,
+    19,
+    23
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I38",
+   "name": "Festival Ground",
+   "kind": "building",
+   "codes": [
+    "I38"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.524,
+   "door": [
+    0.55,
+    0.76
+   ],
+   "elements": [
+    13,
+    18,
+    18
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "G39",
+   "name": "Estate",
+   "kind": "building",
+   "codes": [
+    "G39"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.574,
+   "door": [
+    0.423,
+    0.76
+   ],
+   "elements": [
+    7,
+    13,
+    15
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "F40",
+   "name": "Hospice",
+   "kind": "building",
+   "codes": [
+    "F40"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.521,
+   "door": [
+    0.462,
+    0.76
+   ],
+   "elements": [
+    7,
+    13,
+    15
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "I40",
+   "name": "Guesthouse",
+   "kind": "building",
+   "codes": [
+    "I40"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.619,
+   "door": [
+    0.49,
+    0.76
+   ],
+   "elements": [
+    7,
+    13,
+    15
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "G41",
+   "name": "House of the Brotherhood",
+   "kind": "building",
+   "codes": [
+    "G41"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.551,
+   "door": [
+    0.458,
+    0.76
+   ],
+   "elements": [
+    7,
+    16,
+    18
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "S2",
+   "name": "Farming Village",
+   "kind": "settlement",
+   "codes": [
+    "SR2",
+    "SG2",
+    "SB2",
+    "SW2"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.529,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    27,
+    32,
+    38
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "S3",
+   "name": "Market Town",
+   "kind": "settlement",
+   "codes": [
+    "SR3",
+    "SG3",
+    "SB3",
+    "SW3"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.526,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    35,
+    41,
+    49
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "S4",
+   "name": "Fishing Village",
+   "kind": "settlement",
+   "codes": [
+    "SR4",
+    "SG4",
+    "SB4",
+    "SW4"
+   ],
+   "on": "coast",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.53,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    27,
+    32,
+    38
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "S5",
+   "name": "Artists Colony",
+   "kind": "settlement",
+   "codes": [
+    "SR5",
+    "SG5",
+    "SB5",
+    "SW5"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.525,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    27,
+    32,
+    38
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "S6",
+   "name": "Hamlet",
+   "kind": "settlement",
+   "codes": [
+    "SR6",
+    "SG6",
+    "SB6",
+    "SW6"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.513,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    27,
+    32,
+    38
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "S7",
+   "name": "Village",
+   "kind": "settlement",
+   "codes": [
+    "SR7",
+    "SG7",
+    "SB7",
+    "SW7"
+   ],
+   "on": "plains",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.502,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    43,
+    50,
+    60
+   ],
+   "placeholder": true
+  },
+  {
+   "id": "S8",
+   "name": "Hilltop Village",
+   "kind": "settlement",
+   "codes": [
+    "SR8",
+    "SG8",
+    "SB8",
+    "SW8"
+   ],
+   "on": "hillside",
+   "layers": [
+    "ground",
+    "object"
+   ],
+   "footprint": [
+    0.03,
+    0.03,
+    0.97,
+    0.7
+   ],
+   "height": 0.524,
+   "door": [
+    0.5,
+    0.76
+   ],
+   "elements": [
+    35,
+    41,
+    49
+   ],
+   "placeholder": true
+  }
+ ]
+}

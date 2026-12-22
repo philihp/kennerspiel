@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 384">
+<polygon points="129.93,163.05 146.55,163.05 158.31,168.93 158.31,177.24 146.55,183.12 129.93,183.12 118.17,177.24 118.17,168.93" fill="#ede3cc" stroke="#7e7061" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="163.33,309.68 163.33,320.08 158.31,177.24 158.31,168.93" fill="#c4bbb2" stroke="#6e6157" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="163.33,320.08 148.63,327.42 146.55,183.12 158.31,177.24" fill="#d2c8bb" stroke="#74665b" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="148.63,327.42 127.85,327.42 129.93,183.12 146.55,183.12" fill="#e5dcc7" stroke="#7b6e5f" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="127.85,327.42 113.15,320.08 118.17,177.24 129.93,183.12" fill="#e6dcc8" stroke="#7b6e60" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="113.15,320.08 113.15,309.68 118.17,168.93 118.17,177.24" fill="#d4cabc" stroke="#75675b" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="124.98,325.99 116.02,321.51 116.02,300.71 124.98,305.19" fill="#7d6a59" stroke="#534236" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="124.85,239.31 119.22,236.49 119.22,219.48 124.85,222.3" fill="#96a3b1" stroke="#5d5857" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="163.33,167.89 163.33,178.28 138.24,137.88" fill="#bc9e95" stroke="#6b564c" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="163.33,178.28 148.63,185.63 138.24,137.88" fill="#cfae9d" stroke="#735c50" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="148.63,185.63 127.85,185.63 138.24,137.88" fill="#dcb8a3" stroke="#786052" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="127.85,185.63 113.15,178.28 138.24,137.88" fill="#dcb8a4" stroke="#786052" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="113.15,178.28 113.15,167.89 138.24,137.88" fill="#d1af9e" stroke="#735d50" stroke-width="0.9" stroke-linejoin="round"/>
+</svg>
