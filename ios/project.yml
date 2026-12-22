@@ -12,7 +12,14 @@ targets:
   Kennerspiel:
     type: application
     platform: iOS
-    sources: [App]
+    sources:
+      - path: App
+        excludes:
+          - "Resources/Tiles"
+      # The tile folder goes into the bundle as one folder, because each level of detail has files with the same names.
+      - path: App/Resources/Tiles
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: KennerspielKit
     settings:

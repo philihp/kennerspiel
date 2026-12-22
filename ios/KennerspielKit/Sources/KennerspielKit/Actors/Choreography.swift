@@ -3,7 +3,6 @@ import Foundation
 /// What the town shows when a command comes back from the server.
 /// It reads only the verb and the arguments of the text, to choose an animation. It does not check rules.
 public enum Cue: Equatable, Sendable {
-    case walk(to: LandPoint)
     case fellTrees(at: LandPoint)
     case cutPeat(at: LandPoint)
     case build(card: String, at: LandPoint)
@@ -25,10 +24,7 @@ public enum Choreography {
         switch verb {
         case "FELL_TREES": return point(1, 2).map(Cue.fellTrees) ?? .none
         case "CUT_PEAT": return point(1, 2).map(Cue.cutPeat) ?? .none
-        case "BUILD":
-            guard tokens.count >= 4, let at = point(2, 3) else { return .none }
-            return .build(card: tokens[1], at: at)
-        case "SETTLE":
+        case "BUILD", "SETTLE":
             guard tokens.count >= 4, let at = point(2, 3) else { return .none }
             return .build(card: tokens[1], at: at)
         case "USE": return tokens.count >= 2 ? .use(card: tokens[1]) : .none
@@ -49,27 +45,56 @@ public enum LandChange: Equatable, Sendable {
     case treesFelled
     case peatCut
     case built(String)
-    case clergyPlaced(String)
-    case clergyReturned(String)
+    /// The player bought this land: a permit opened it.
+    case opened
 }
 
-public enum TownDiff {
+public enum EstateDiff {
     public static func changes(from old: Tableau, to new: Tableau) -> [LandPoint: [LandChange]] {
-        let points = Set(TownLayout.cells(old).map(\.point)).union(TownLayout.cells(new).map(\.point))
-        return points.reduce(into: [:]) { accum, point in
-            let found = changes(TownLayout.tile(old, point), TownLayout.tile(new, point))
-            if !found.isEmpty { accum[point] = found }
+        let before = Dictionary(uniqueKeysWithValues: Estate.cells(old).map { ($0.point, $0) })
+        return Estate.cells(new).reduce(into: [:]) { accum, cell in
+            let found = changes(before[cell.point], cell)
+            if !found.isEmpty { accum[cell.point] = found }
         }
     }
 
-    static func changes(_ old: Tile?, _ new: Tile?) -> [LandChange] {
+    static func changes(_ old: EstateCell?, _ new: EstateCell) -> [LandChange] {
+        let (was, now) = (old?.land, new.land)
         let found: [LandChange?] = [
-            old?.isForest == true && new?.isForest != true ? LandChange.treesFelled : nil,
-            old?.isMoor == true && new?.isMoor != true ? LandChange.peatCut : nil,
-            new?.structure.flatMap { $0 != old?.structure ? LandChange.built($0) : nil },
-            new?.clergy.flatMap { $0 != old?.clergy ? LandChange.clergyPlaced($0) : nil },
-            old?.clergy.flatMap { $0 != new?.clergy ? LandChange.clergyReturned($0) : nil },
+            was?.isForest == true && now?.isForest != true ? LandChange.treesFelled : nil,
+            was?.isMoor == true && now?.isMoor != true ? LandChange.peatCut : nil,
+            now?.structure.flatMap { $0 != was?.structure ? LandChange.built($0) : nil },
+            (old?.locked ?? true) && !new.locked ? LandChange.opened : nil,
         ]
         return found.compactMap { $0 }
     }
+}
+
+/// A visual effect in the town, for example a tree that falls. It has a start time, so that the view can animate it.
+public struct SceneEffect: Identifiable, Equatable, Sendable {
+    public enum Kind: Equatable, Sendable {
+        case treeFalls, peatCut, raised(String), letter, seal
+    }
+
+    public let id: UUID
+    public let point: LandPoint
+    public let kind: Kind
+    public let start: Double
+
+    public init(id: UUID = UUID(), point: LandPoint, kind: Kind, start: Double) {
+        self.id = id
+        self.point = point
+        self.kind = kind
+        self.start = start
+    }
+
+    public var duration: Double { kind == .letter ? 3.2 : 1.6 }
+
+    /// From 0 to 1 while the effect runs, and nil before and after.
+    public func progress(at time: Double) -> Double? {
+        let t = (time - start) / duration
+        return (0 ... 1).contains(t) ? t : nil
+    }
+
+    public func isOver(at time: Double) -> Bool { time > start + duration }
 }

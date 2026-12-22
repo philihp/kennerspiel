@@ -2,31 +2,65 @@ import Foundation
 import KennerspielKit
 import Observation
 
-/// The signed-in state. The token is the only thing that the app keeps; the game is on the server.
+/// Where the player is in the app.
+enum Place: Equatable {
+    case hall
+    case lobby(String)
+    case game(String)
+}
+
+/// The session: the sign-in, the service, and the place of the player in the app.
+/// The token is the only thing that the app keeps; the games are on the server.
 @MainActor
 @Observable
 final class AppModel {
     let flow: OAuthFlow
-    private(set) var service: GameService?
+    /// The tiles of the bundle. The town cannot show without them.
+    let atlas: TileAtlas?
+    /// A town with no server, for the picture behind the title and for the `-demo` argument.
+    let demo: DemoService?
+
+    private(set) var service: (any GameServing)?
+    private(set) var isDemo = false
+    var place: Place = .hall
     var error: String?
     var busy = false
 
     private let authenticator = WebAuthenticator()
 
-    init(issuer: URL = AppModel.configuredIssuer) {
+    init(issuer: URL = AppModel.configuredIssuer, arguments: [String] = ProcessInfo.processInfo.arguments) {
         let flow = OAuthFlow(issuer: issuer)
         self.flow = flow
-        service = Keychain.read(Keychain.tokenKey).map { Self.makeService(flow: flow, token: $0) }
+        atlas = TileAtlas.bundled()
+        demo = Bundle.main.url(forResource: "showcase", withExtension: "json")
+            .flatMap { try? Data(contentsOf: $0) }
+            .flatMap { try? DemoService(json: $0) }
+        if arguments.contains("-demo") {
+            enterDemo()
+            place = Self.place(from: arguments) ?? .hall
+        } else {
+            service = Keychain.read(Keychain.tokenKey).map { Self.makeService(flow: flow, token: $0) as any GameServing }
+        }
     }
 
     /// The server comes from Info.plist (KennerspielServer), so that a debug build can use a local server.
-    static var configuredIssuer: URL {
+    nonisolated static var configuredIssuer: URL {
         (Bundle.main.object(forInfoDictionaryKey: "KennerspielServer") as? String)
             .flatMap(URL.init(string:)) ?? URL(string: "https://kennerspiel.com")!
     }
 
     static func makeService(flow: OAuthFlow, token: String) -> GameService {
         GameService(client: MCPClient(endpoint: flow.mcpEndpoint, token: token))
+    }
+
+    /// `-demo -screen game` opens the demo town at once. The screenshots of the project use this.
+    static func place(from arguments: [String]) -> Place? {
+        guard let index = arguments.firstIndex(of: "-screen"), arguments.indices.contains(index + 1) else { return nil }
+        switch arguments[index + 1] {
+        case "game": return .game(DemoService.townId)
+        case "lobby": return .lobby(DemoService.firstLobbyId)
+        default: return .hall
+        }
     }
 
     func signIn() async {
@@ -42,6 +76,8 @@ final class AppModel {
             let token = try await post(flow.tokenRequest(clientId: clientId, code: code, verifier: verifier), as: OAuthFlow.Token.self)
             Keychain.write(token.accessToken, for: Keychain.tokenKey)
             service = Self.makeService(flow: flow, token: token.accessToken)
+            isDemo = false
+            place = .hall
             error = nil
         } catch {
             self.error = error.localizedDescription
@@ -49,8 +85,18 @@ final class AppModel {
     }
 
     func signOut() {
-        Keychain.delete(Keychain.tokenKey)
+        if !isDemo { Keychain.delete(Keychain.tokenKey) }
         service = nil
+        isDemo = false
+        place = .hall
+    }
+
+    /// Opens the app with the demo town and no server.
+    func enterDemo() {
+        guard let demo else { return }
+        service = demo
+        isDemo = true
+        place = .hall
     }
 
     /// The app registers itself one time, and keeps the client id.

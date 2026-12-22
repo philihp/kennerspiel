@@ -1,5 +1,26 @@
 import Foundation
 
+/// The lanes of the town. Each row of cells has a lane on its walk strip, and the actors walk on the lanes.
+public enum Route {
+    /// Where an actor stands at a cell: on the lane, in front of the door of the tile.
+    public static func stand(at cell: LandPoint, doorU: Double = 0.5) -> GridPoint {
+        TileSpace.grid(u: doorU, v: TileSpace.lane, in: cell)
+    }
+
+    /// The path between two places on lanes. To go to a different row, the actor crosses on the border
+    /// between two columns, where no tall art is.
+    public static func path(from start: GridPoint, to end: GridPoint) -> [GridPoint] {
+        let middle = end.x.rounded()
+        let crossing = end.x >= middle ? middle + 0.5 : middle - 0.5
+        let corners = abs(start.y - end.y) < 0.01
+            ? [start, end]
+            : [start, GridPoint(x: crossing, y: start.y), GridPoint(x: crossing, y: end.y), end]
+        return corners.reduce(into: [GridPoint]()) { accum, point in
+            if accum.last != point { accum.append(point) }
+        }
+    }
+}
+
 /// The walk of the monk. This is presentation state only: the server does not know where the monk stands.
 public struct Walk: Equatable, Sendable {
     public let path: [GridPoint]
@@ -7,7 +28,7 @@ public struct Walk: Equatable, Sendable {
     /// Tiles for each second.
     public let speed: Double
 
-    public init(path: [GridPoint], startTime: Double, speed: Double = 2.5) {
+    public init(path: [GridPoint], startTime: Double, speed: Double = 2.2) {
         self.path = path
         self.startTime = startTime
         self.speed = speed
@@ -17,16 +38,8 @@ public struct Walk: Equatable, Sendable {
         Walk(path: [point], startTime: 0)
     }
 
-    /// The monk walks on the roads between the tiles: first along the column, then along the row.
-    public static func path(from start: GridPoint, to end: LandPoint) -> [GridPoint] {
-        let corner = GridPoint(x: end.grid.x, y: start.y)
-        return [start, corner, end.grid].reduce(into: [GridPoint]()) { accum, point in
-            if accum.last != point { accum.append(point) }
-        }
-    }
-
-    public func walking(to end: LandPoint, at time: Double) -> Walk {
-        Walk(path: Self.path(from: position(at: time), to: end), startTime: time, speed: speed)
+    public func walking(to end: GridPoint, at time: Double) -> Walk {
+        Walk(path: Route.path(from: position(at: time), to: end), startTime: time, speed: speed)
     }
 
     public var length: Double {
@@ -52,28 +65,28 @@ public struct Walk: Equatable, Sendable {
         return result.point
     }
 
-    /// The direction of the walk, for the monk sprite: -1 is to the left of the screen, 1 is to the right.
+    /// The direction of the walk on the screen, for the monk: -1 is to the left, 1 is to the right.
     public func facing(at time: Double, iso: Iso) -> Double {
-        let now = iso.screen(position(at: time))
-        let next = iso.screen(position(at: time + 0.05))
+        let now = iso.world(position(at: time))
+        let next = iso.world(position(at: time + 0.05))
         return next.x < now.x ? -1 : 1
     }
 }
 
 /// The will-o-the-wisp: two lights that turn around each other and follow the monk.
 public enum Wisp {
-    public static func lights(around center: GridPoint, at time: Double, radius: Double = 0.18) -> [GridPoint] {
+    public static func lights(around centre: GridPoint, at time: Double, radius: Double = 0.16) -> [GridPoint] {
         let angle = time * 2.4
         return [0.0, Double.pi].map { phase in
             GridPoint(
-                x: center.x - 0.35 + cos(angle + phase) * radius,
-                y: center.y - 0.35 + sin(angle + phase) * radius
+                x: centre.x + 0.3 + cos(angle + phase) * radius,
+                y: centre.y + 0.3 + sin(angle + phase) * radius
             )
         }
     }
 
-    /// The height of the lights over the ground, in points. They go up and down slowly.
+    /// The height of the lights over the ground, in tile sides. They go up and down slowly.
     public static func height(at time: Double) -> Double {
-        38 + sin(time * 1.7) * 6
+        0.62 + sin(time * 1.7) * 0.06
     }
 }
