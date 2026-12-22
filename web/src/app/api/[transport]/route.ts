@@ -8,11 +8,13 @@ import { getLegalMoves } from '@/mcp/tools/getLegalMoves'
 import { makeMove } from '@/mcp/tools/makeMove'
 import { undoMove } from '@/mcp/tools/undoMove'
 import { joinGame } from '@/mcp/tools/joinGame'
+import { configureGame, createGame, leaveGame, startGame } from '@/mcp/tools/lobby'
 import { waitForMyTurn } from '@/mcp/tools/waitForMyTurn'
 import { getStrategyGuide } from '@/mcp/tools/getStrategyGuide'
 import { subscribeEvents } from '@/mcp/tools/subscribeEvents'
 import { errorResult } from '@/mcp/content'
 import { resolveAccessToken } from '@/oauth/store'
+import { irelandFlag } from '@/app/flags'
 
 // Hub MCP server. Exposes every tool so a user who adds the connector once in
 // Claude / ChatGPT can play any of their games from any conversation. The
@@ -26,6 +28,14 @@ const unauthenticated = () => errorResult('Unauthenticated: no user is bound to 
 const trackToolCall = (tool: string, userId: string | undefined): void => {
   track('mcp_tool_call', { tool, userId: userId ?? 'anonymous' }).catch(() => {})
 }
+
+// The website hides the Ireland variant behind a flag. The lobby tools obey the same flag.
+const irelandAllowed = (): Promise<boolean> => irelandFlag().catch(() => false)
+
+const COLOR = z.enum(['red', 'green', 'blue', 'white'])
+const COUNTRY = z.enum(['france', 'ireland'])
+const LENGTH = z.enum(['long', 'short'])
+const VARIANT = z.enum(['robbins', 'robbins!'])
 
 const handler = createMcpHandler((server) => {
   server.registerTool(
@@ -88,7 +98,7 @@ const handler = createMcpHandler((server) => {
     'join_game',
     {
       description:
-        'Claim a seat in an Ora et Labora lobby that has not yet started. Pass either the game instance id or its URL (e.g. https://kennerspiel.com/instance/<uuid>) along with the color you want to play. If you already have a seat in that game, your color is updated. Wait for the human to choose the variant and press START on the website before calling get_game.',
+        'Claim a seat in an Ora et Labora lobby that has not yet started. Pass either the game instance id or its URL (e.g. https://kennerspiel.com/instance/<uuid>) along with the color you want to play. To take a second seat, call it again with a different color. Then the owner or a seated player starts the game with start_game (or on the website) before you call get_game.',
       inputSchema: z.object({
         instance: z
           .string()
@@ -96,7 +106,7 @@ const handler = createMcpHandler((server) => {
           .describe(
             'Either the game instance UUID or a URL containing it, e.g. https://kennerspiel.com/instance/<uuid>'
           ),
-        color: z.enum(['red', 'green', 'blue', 'white']).describe('Which seat color to claim'),
+        color: COLOR.describe('Which seat color to claim'),
       }),
     },
     async ({ instance, color }, ctx) => {
@@ -104,6 +114,93 @@ const handler = createMcpHandler((server) => {
       trackToolCall('join_game', userId)
       if (!userId) return unauthenticated()
       return joinGame({ userId, instanceRef: instance, color })
+    }
+  )
+  server.registerTool(
+    'create_game',
+    {
+      description:
+        'Create a new Ora et Labora game and take a seat in its lobby. The game has not started: other players can join with join_game, the mode can change with configure_game, and start_game begins play. Returns the lobby (instance_id, config, seats, can_start).',
+      inputSchema: z.object({
+        color: COLOR.optional().describe('Which seat color to take (default red)'),
+        country: COUNTRY.optional().describe('The country variant (default france)'),
+        length: LENGTH.optional().describe('long (default) or short. A game with one player is always long.'),
+        variant: VARIANT.optional().describe('A solo rule variant. Only a game with one player can have one.'),
+      }),
+    },
+    async ({ color, country, length, variant }, ctx) => {
+      const userId = userIdFrom(ctx)
+      trackToolCall('create_game', userId)
+      if (!userId) return unauthenticated()
+      return createGame({
+        userId,
+        color: color ?? 'red',
+        setup: { ...(country && { country }), ...(length && { length }), ...(variant && { variant }) },
+        irelandAllowed: await irelandAllowed(),
+      })
+    }
+  )
+  server.registerTool(
+    'configure_game',
+    {
+      description:
+        'Choose the mode of a game that has not started: country, length, and for a game with one player an optional solo variant. Only the owner or a seated player can do this. Fields that you omit keep their value, but a new country or length removes the variant. Returns the lobby.',
+      inputSchema: z.object({
+        instance_id: z.string().uuid().describe('The game instance id'),
+        country: COUNTRY.optional().describe('The country variant'),
+        length: LENGTH.optional().describe('long or short. A game with one player is always long.'),
+        variant: VARIANT.nullable()
+          .optional()
+          .describe('A solo rule variant, or null to remove it. Only a game with one player can have one.'),
+      }),
+    },
+    async ({ instance_id, country, length, variant }, ctx) => {
+      const userId = userIdFrom(ctx)
+      trackToolCall('configure_game', userId)
+      if (!userId) return unauthenticated()
+      return configureGame({
+        userId,
+        instanceId: instance_id,
+        changes: {
+          ...(country && { country }),
+          ...(length && { length }),
+          ...(variant !== undefined && { variant: variant ?? undefined }),
+        },
+        irelandAllowed: await irelandAllowed(),
+      })
+    }
+  )
+  server.registerTool(
+    'leave_game',
+    {
+      description:
+        'Give up your seat in a game that has not started. Pass color to give up one seat when you hold more than one; omit it to give up all your seats. Returns the lobby.',
+      inputSchema: z.object({
+        instance_id: z.string().uuid().describe('The game instance id'),
+        color: COLOR.optional().describe('The seat to give up. Omit to give up all your seats.'),
+      }),
+    },
+    async ({ instance_id, color }, ctx) => {
+      const userId = userIdFrom(ctx)
+      trackToolCall('leave_game', userId)
+      if (!userId) return unauthenticated()
+      return leaveGame({ userId, instanceId: instance_id, color })
+    }
+  )
+  server.registerTool(
+    'start_game',
+    {
+      description:
+        'Start a game from its lobby. Only the owner or a seated player can do this, and the game must have at least one seat. After the start, seats and mode cannot change. Then call get_game to read the board.',
+      inputSchema: z.object({
+        instance_id: z.string().uuid().describe('The game instance id'),
+      }),
+    },
+    async ({ instance_id }, ctx) => {
+      const userId = userIdFrom(ctx)
+      trackToolCall('start_game', userId)
+      if (!userId) return unauthenticated()
+      return startGame({ userId, instanceId: instance_id })
     }
   )
   server.registerTool(

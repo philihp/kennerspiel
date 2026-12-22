@@ -35,7 +35,7 @@ export const makeMove = async ({
   // 2. status check
   const playing = asPlaying(replay(instance.commands))
   if (playing === undefined)
-    return errorResult('Game has not started yet; seats and setup are managed from the website lobby.')
+    return errorResult('Game has not started yet. Use configure_game and start_game, or the website lobby.')
   if (playing.status === GameStatusEnum.FINISHED) return errorResult('Game is already finished.')
 
   // 3. turn check — any of the agent's seats may be the active player
