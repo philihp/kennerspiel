@@ -90,6 +90,14 @@ open Kennerspiel.xcodeproj
 
 To use a local server, change `KennerspielServer` in `project.yml`.
 
+To sign the app for a device, put your team id in `ios/Local.xcconfig`, then run `xcodegen generate` again:
+
+```
+DEVELOPMENT_TEAM = ABCDE12345
+```
+
+Git ignores `Local.xcconfig`. Do not put the team id in `project.yml`, because the repository is public.
+
 ### Demo mode
 
 The app has a demo town that needs no server and no sign-in. **Look at a town** on the title screen opens it. These launch arguments open it at once:

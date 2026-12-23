@@ -22,6 +22,10 @@ targets:
         buildPhase: resources
     dependencies:
       - package: KennerspielKit
+    # Signing.xcconfig reads the git-ignored Local.xcconfig, if it is there. It holds your DEVELOPMENT_TEAM.
+    configFiles:
+      Debug: Signing.xcconfig
+      Release: Signing.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kennerspiel.app
