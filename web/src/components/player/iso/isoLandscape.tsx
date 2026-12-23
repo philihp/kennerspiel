@@ -21,6 +21,8 @@ interface Props {
   landscape: Tile[][]
   offset: number
   active: boolean
+  // the coordinates of the move are on this landscape
+  coordinates: boolean
 }
 
 const landToColor = (land: LandEnum | undefined) =>
@@ -59,7 +61,7 @@ type CellInfo = {
 
 const PAD = 6
 
-export const IsoLandscape = ({ landscape, offset, active }: Props) => {
+export const IsoLandscape = ({ landscape, offset, active, coordinates }: Props) => {
   const { controls, addPartial } = useInstanceContext()
   const partial = controls?.partial ?? []
   const command = head(partial) ?? ''
@@ -112,7 +114,7 @@ export const IsoLandscape = ({ landscape, offset, active }: Props) => {
           const [x, y] = toScreen(col, row)
           const rowId = row - offset
           const key = `${col - 2} ${rowId}`
-          const target = tileTarget(active, completion)(key, building)
+          const target = tileTarget(coordinates, completion)(key, building)
           const selectable = target !== undefined
 
           const handleClick = () => {

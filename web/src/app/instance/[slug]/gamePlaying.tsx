@@ -3,6 +3,7 @@ import { curried as unwind } from 'sort-unwind'
 import { MoveList } from '@/components/moveList'
 import { Player } from '@/components/player/player'
 import { tableauActive } from '@/components/player/tableauActive'
+import { coordinatesOn } from '@/components/player/coordinatesOn'
 import { Rondel } from '@/components/rondel/rondel'
 import { Actions } from '@/components/sliders/actions'
 import { UnbuiltBuildings } from '@/components/unbuiltBuildings'
@@ -63,11 +64,13 @@ export const GamePlaying = () => {
       entrants.find((e) => e.color === engineColorToEntrantColor(tableau?.color))?.profile_id === user?.id,
   })
 
+  const hasCoordinates = coordinatesOn(!!active && controls !== undefined, players, controls?.landscapes)
+
   const tableauToReact = map<Tableau, ReactNode>((tableau) => {
     const playerActive = isActive(tableau)
     return (
       <div key={tableau.color}>
-        <Player tableau={tableau} active={playerActive} />
+        <Player tableau={tableau} active={playerActive} coordinates={hasCoordinates(tableau)} />
       </div>
     )
   })
