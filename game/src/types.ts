@@ -466,10 +466,24 @@ export type Score = {
   total: number
 }
 
+// Whose landscape the "col row" coordinates of a USE completion are on.
+export enum LandscapeScope {
+  // the player who uses the building (also after a work contract or with a Prior on another board)
+  Active = 'active',
+  // the player whose landscape holds the building
+  Owner = 'owner',
+  // any player
+  Any = 'any',
+  // any player except the player who uses the building
+  Other = 'other',
+}
+
 export type Controls = {
   flow: Flower[]
   active: boolean
   partial?: string[]
   completion?: string[]
+  // indexes of the players whose landscape the coordinates in completion are on
+  landscapes?: number[]
   score: Score[]
 }

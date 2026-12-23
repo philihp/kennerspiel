@@ -9,6 +9,8 @@ import { PlayerSettlements } from './playerSettlements'
 type TableauProps = {
   tableau: Tableau
   active: boolean
+  // the coordinates of the move are on this landscape
+  coordinates?: boolean
 }
 
 type ColorStyle = {
@@ -46,7 +48,7 @@ const colorToChar = (c?: PlayerColor): string => {
   }
 }
 
-export const Player = ({ tableau, active }: TableauProps) => {
+export const Player = ({ tableau, active, coordinates = false }: TableauProps) => {
   const { color, clergy, landscape, landscapeOffset, settlements, wonders, ...resources } = tableau
   return (
     <div
@@ -63,7 +65,7 @@ export const Player = ({ tableau, active }: TableauProps) => {
       <PlayerClergy clergy={clergy} color={color} active={active} />
       <PlayerWonders wonders={wonders} />
       <PlayerResources {...resources} active={active} />
-      <PlayerLandscape landscape={landscape} offset={landscapeOffset} active={active} />
+      <PlayerLandscape landscape={landscape} offset={landscapeOffset} active={active} coordinates={coordinates} />
       <PlayerSettlements settlements={settlements} landscape={landscape} color={colorToChar(color)} />
     </div>
   )

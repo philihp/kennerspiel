@@ -28,6 +28,7 @@ import {
   completeBuyDistrict,
 } from './commands'
 import { goodsPoints } from './board/resource'
+import { landscapePlayers } from './board/landscapeScope'
 import { allBuildingPoints, allDwellingPoints } from './board/landscape'
 import { introduceBuildings, roundBuildings } from './board/buildings'
 import { introduceGrapeToken, introduceStoneToken } from './board/rondel'
@@ -129,5 +130,6 @@ export const control = (state: GameState, partial: string[], player?: number): C
   flow: computeFlow(state),
   partial,
   completion: completions(state, partial),
+  landscapes: landscapePlayers(state, partial),
   score: scores(state),
 })

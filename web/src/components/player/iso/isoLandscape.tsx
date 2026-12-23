@@ -1,4 +1,5 @@
 import { useInstanceContext } from '@/context/InstanceContext'
+import { tileTarget } from '../tileTarget'
 import { head } from 'ramda'
 import { Tile } from 'hathora-et-labora-game'
 import { Clergy, ErectionEnum, LandEnum } from 'hathora-et-labora-game/dist/types'
@@ -20,6 +21,8 @@ interface Props {
   landscape: Tile[][]
   offset: number
   active: boolean
+  // the coordinates of the move are on this landscape
+  coordinates: boolean
 }
 
 const landToColor = (land: LandEnum | undefined) =>
@@ -58,7 +61,7 @@ type CellInfo = {
 
 const PAD = 6
 
-export const IsoLandscape = ({ landscape, offset, active }: Props) => {
+export const IsoLandscape = ({ landscape, offset, active, coordinates }: Props) => {
   const { controls, addPartial } = useInstanceContext()
   const partial = controls?.partial ?? []
   const command = head(partial) ?? ''
@@ -111,15 +114,11 @@ export const IsoLandscape = ({ landscape, offset, active }: Props) => {
           const [x, y] = toScreen(col, row)
           const rowId = row - offset
           const key = `${col - 2} ${rowId}`
-          const selectable = (active && completion.includes(key)) || completion.includes(building as string)
+          const target = tileTarget(coordinates, completion)(key, building)
+          const selectable = target !== undefined
 
           const handleClick = () => {
-            if (completion.includes(key)) {
-              addPartial(`${key}`)
-            }
-            if (completion.includes(building as string)) {
-              addPartial(`${building}`)
-            }
+            if (target !== undefined) addPartial(target)
           }
 
           const primary =

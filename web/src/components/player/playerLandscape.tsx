@@ -7,6 +7,7 @@ interface Props {
   landscape: Tile[][]
   offset: number
   active: boolean
+  coordinates: boolean
 }
 
 export const PlayerLandscape = (props: Props) => {
