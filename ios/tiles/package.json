@@ -11,7 +11,7 @@
     "test": "node --test 'test/**/*.test.js'"
   },
   "dependencies": {
-    "ramda": "0.32.0"
+    "ramda": "0.33.0"
   },
   "devDependencies": {
     "@philihp/prettier-config": "1.0.0",
