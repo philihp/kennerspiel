@@ -15,8 +15,8 @@ importers:
         specifier: 4.1.0
         version: 4.1.0
       ramda:
-        specifier: 0.32.0
-        version: 0.32.0
+        specifier: 0.33.0
+        version: 0.33.0
       ts-pattern:
         specifier: 5.9.2
         version: 5.9.2
@@ -523,8 +523,8 @@ packages:
     engines: {node: '>=14'}
     hasBin: true
 
-  ramda@0.32.0:
-    resolution: {integrity: sha512-GQWAHhxhxWBWA8oIBr1XahFVjQ9Fic6MK9ikijfd4TZHfE2+urfk+irVlR5VOn48uwMgM+loRRBJd6Yjsbc0zQ==}
+  ramda@0.33.0:
+    resolution: {integrity: sha512-WultcBY4h+p2kYkFL7Ls6aWvJQHbS7jgU7bAqoVZcw0wkt3UaYsnBTJGu4HCAi38h0Qn9g3zP3kor3YnqazanA==}
 
   string-argv@0.4.0:
     resolution: {integrity: sha512-UOtaksJ3SK3KLHba2i9I27fvuZNfBlImDP5wKsCOxCDMRDNxlipCe8rmnUAaDpqlQ93upnA0SzF2pjWhttozSA==}
@@ -847,7 +847,7 @@ snapshots:
 
   prettier@3.10.3: {}
 
-  ramda@0.32.0: {}
+  ramda@0.33.0: {}
 
   string-argv@0.4.0: {}
 

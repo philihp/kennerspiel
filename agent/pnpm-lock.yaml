@@ -15,8 +15,8 @@ importers:
         specifier: 4.1.0
         version: 4.1.0
       ramda:
-        specifier: 0.32.0
-        version: 0.32.0
+        specifier: 0.33.0
+        version: 0.33.0
     devDependencies:
       '@types/node':
         specifier: 26.6.12
@@ -335,8 +335,8 @@ packages:
     resolution: {integrity: sha512-otU3S14VRDk9fLLgMlfjzhDlCBv2TaQ+sCoZGuI29mXZHcvw7oypFUS/GeIbTIY7gZVykTWTZdVIduaNdt2MMw==}
     engines: {node: '>=14'}
 
-  ramda@0.32.0:
-    resolution: {integrity: sha512-GQWAHhxhxWBWA8oIBr1XahFVjQ9Fic6MK9ikijfd4TZHfE2+urfk+irVlR5VOn48uwMgM+loRRBJd6Yjsbc0zQ==}
+  ramda@0.33.0:
+    resolution: {integrity: sha512-WultcBY4h+p2kYkFL7Ls6aWvJQHbS7jgU7bAqoVZcw0wkt3UaYsnBTJGu4HCAi38h0Qn9g3zP3kor3YnqazanA==}
 
   ts-toolbelt@9.6.0:
     resolution: {integrity: sha512-nsZd8ZeNUzukXPlJmTBwUAuABDe/9qtVDelJeT/qW0ow3ZS3BsQJtNkan1802aM9Uf68/Y8ljw86Hu0h5IUW3w==}
@@ -542,7 +542,7 @@ snapshots:
 
   pcg@4.1.0: {}
 
-  ramda@0.32.0: {}
+  ramda@0.33.0: {}
 
   ts-toolbelt@9.6.0: {}
 
