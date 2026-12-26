@@ -1212,8 +1212,8 @@ packages:
       vue-router:
         optional: true
 
-  baseline-browser-mapping@2.11.45:
-    resolution: {integrity: sha512-jGxu1T0sEMbUclTZUWjvzFS07g157xXDJsNtift5Tj/j1anqGYRDV9YriaNBWImKyzOMvKS4VLP7azfl4D4gWQ==}
+  baseline-browser-mapping@2.11.46:
+    resolution: {integrity: sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -1341,8 +1341,8 @@ packages:
     resolution: {integrity: sha512-MT/xP0CrubFRNLNKvxJ2BYfy53Zkm++5bX9dtuPbqAeQpTVe0MQTFhao8+Cp//EmJp244xt6Drw/GVEGCUj40g==}
     engines: {node: '>=12', npm: '>=6'}
 
-  jwa@2.0.1:
-    resolution: {integrity: sha512-hRF04fqJIP8Abbkq5NKGN0Bbr3JxlQ+qhZufXVr0DvujKy93ZCbXZMHDL4EOtodSbCWxOqR8MS1tXA5hwqCXDg==}
+  jwa@2.0.2:
+    resolution: {integrity: sha512-mDU7wIfQ2BLa8FpQfK96Kj+yzTGklqQSVMv8lE4xxffUPtPU/IDPIAgvl+x8alQ0+/mqKmQYaQOHSB7WQO3HMg==}
 
   jwks-rsa@4.1.0:
     resolution: {integrity: sha512-sbkByqyATKYJP5F4RXj03N5TUNC0QLTjCAZvwTzC4BwJZ8e0/cWxN8YROnyUth2g1/ONWi4eSFHeu6oYalrc3Q==}
@@ -1383,8 +1383,8 @@ packages:
   lodash.once@4.1.1:
     resolution: {integrity: sha512-Sb487aTOCr9drQVL8pIxOzVhafOjZN9UU54hiN8PU3uAiSV7lx1yYNpbNmex2PK6dSJoNTSJUUswT651yww3Mg==}
 
-  lru-cache@11.6.3:
-    resolution: {integrity: sha512-bRx0MIfLd1NVOLmgnbTRw81pAj6UkXquFg2M3n6e2f8Bsw2C3Woh0gNMIgYdeZ8pbiPCEGAMBC1iy1FOjVLosg==}
+  lru-cache@11.6.8:
+    resolution: {integrity: sha512-i5hM0ZXY5JtjWdztpdosleuUR+K6aeGoSVFH/Z7lDjIqUnnBtE/2HtDUvlunLvWM1o/iGRUmjzV6mN1iDgtCyA==}
     engines: {node: 20 || >=22}
 
   lru-memoizer@3.0.0:
@@ -2628,7 +2628,7 @@ snapshots:
       next: 16.5.3(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
-  baseline-browser-mapping@2.11.45: {}
+  baseline-browser-mapping@2.11.46: {}
 
   buffer-equal-constant-time@1.0.1: {}
 
@@ -2742,7 +2742,7 @@ snapshots:
       ms: 2.1.3
       semver: 7.8.6
 
-  jwa@2.0.1:
+  jwa@2.0.2:
     dependencies:
       buffer-equal-constant-time: 1.0.1
       ecdsa-sig-formatter: 1.0.11
@@ -2754,14 +2754,14 @@ snapshots:
       debug: 4.4.3
       jose: 6.3.1
       limiter: 1.1.5
-      lru-cache: 11.6.3
+      lru-cache: 11.6.8
       lru-memoizer: 3.0.0
     transitivePeerDependencies:
       - supports-color
 
   jws@4.0.1:
     dependencies:
-      jwa: 2.0.1
+      jwa: 2.0.2
       safe-buffer: 5.2.1
 
   limiter@1.1.5: {}
@@ -2790,12 +2790,12 @@ snapshots:
 
   lodash.once@4.1.1: {}
 
-  lru-cache@11.6.3: {}
+  lru-cache@11.6.8: {}
 
   lru-memoizer@3.0.0:
     dependencies:
       lodash.clonedeep: 4.5.0
-      lru-cache: 11.6.3
+      lru-cache: 11.6.8
 
   lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
@@ -2825,7 +2825,7 @@ snapshots:
       '@next/env': 16.5.3
       '@next/safe-image-optimization': 0.0.5
       '@swc/helpers': 0.5.24
-      baseline-browser-mapping: 2.11.45
+      baseline-browser-mapping: 2.11.46
       caniuse-lite: 1.0.30001835
       postcss: 8.5.23
       react: 19.3.1
