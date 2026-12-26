@@ -1,6 +1,6 @@
 'use client'
 
-import { control, GameState, initialState, reducer } from 'hathora-et-labora-game'
+import { control, GameState } from 'hathora-et-labora-game'
 import {
   createContext,
   createElement,
@@ -36,7 +36,8 @@ type GameStatePlaying = GameState & {
   frame: Frame
 }
 import { match } from 'ts-pattern'
-import { equals } from 'ramda'
+import { equals, last } from 'ramda'
+import { gameStates, moveColors } from '@/components/moveColors'
 import { serverMove } from './actions'
 import { useSupabaseContext } from './SupabaseContext'
 
@@ -63,6 +64,8 @@ type InstanceContextType = {
   partial: string[]
   controls?: Controls
   commands: string[]
+  // for each command after CONFIG and START, the color of the player who made it
+  moveColors: (PlayerColor | undefined)[]
   active: boolean
   setInstance: Dispatch<SetStateAction<Tables<'instance'>>>
   setEntrants: Dispatch<SetStateAction<Tables<'entrant'>[]>>
@@ -137,14 +140,9 @@ export const InstanceContextProvider = ({
     }
   }, [supabase, user?.id, instance?.id])
 
-  const gameState = useMemo(() => {
-    return [...commands]
-      .map((s) => s.split(' '))
-      .reduce<GameState | undefined>(
-        reducer as (state: GameState | undefined, [command, ...params]: string[]) => GameState | undefined,
-        initialState
-      )
-  }, [commands])
+  const states = useMemo(() => gameStates(commands), [commands])
+  const gameState = last(states)
+  const colors = useMemo(() => moveColors(states), [states])
 
   const controls = useMemo(() => {
     if (gameState?.status === GameStatusEnum.SETUP) return undefined
@@ -196,6 +194,7 @@ export const InstanceContextProvider = ({
         partial,
         controls,
         commands,
+        moveColors: colors,
         active,
         flags,
         currentPlayer: gameState?.players?.[(gameState as GameStatePlaying)?.frame?.currentPlayerIndex],

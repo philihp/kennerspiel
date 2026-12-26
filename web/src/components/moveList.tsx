@@ -6,6 +6,7 @@ import { Tables } from '@/supabase.types'
 import { Frame } from './frame'
 import { FastForwardIcon, RewindIcon } from 'lucide-react'
 import { buildingName } from './buildingName'
+import { PlayerRing } from './playerRing'
 import { formatTimestamp, splitComment, splitNote } from 'hathora-et-labora-game'
 
 const scrollToBuilding = (id: string) => (e: React.MouseEvent) => {
@@ -90,7 +91,7 @@ const colorToStyle = (c?: string): ColorStyle => {
 }
 
 export const MoveList = () => {
-  const { controls, state, commands, entrants, instance, undo, redo } = useInstanceContext()
+  const { controls, state, commands, moveColors, entrants, instance, undo, redo } = useInstanceContext()
   const [showAll, setShowAll] = useState(false)
 
   if (controls === undefined) return <>Missing Controls</>
@@ -180,6 +181,7 @@ export const MoveList = () => {
         )}
         {visibleCommands.map((m, i) => (
           <li key={`${hiddenCount + i}:${m}`}>
+            <PlayerRing color={moveColors[hiddenCount + i]} />
             <CommandDisplay command={m} />
           </li>
         ))}
