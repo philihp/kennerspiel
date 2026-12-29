@@ -39,6 +39,7 @@ import { match } from 'ts-pattern'
 import { equals, last } from 'ramda'
 import { gameStates, moveColors } from '@/components/moveColors'
 import { serverMove } from './actions'
+import { compose } from './compose'
 import { useSupabaseContext } from './SupabaseContext'
 
 // stable reference, so a dropped partial does not invalidate the controls memo every render
@@ -149,17 +150,23 @@ export const InstanceContextProvider = ({
     return control(gameState as GameStatePlaying, partial)
   }, [gameState, partial])
 
-  const addPartial = (command: string) => {
-    setPartial([...partial, ...command.split(' ').filter((s) => s)])
-  }
-
-  const move = async () => {
+  const send = async (next: string[]) => {
     setDebounced(true)
-    const { error, commands: newCommands } = await serverMove(instance.id, [...commands, partial.join(' ')])
+    const { error, commands: newCommands } = await serverMove(instance.id, [...commands, next.join(' ')])
     setDebounced(false)
     if (error) return console.error(error)
     setCommands(newCommands ?? commands)
     setPartial([])
+  }
+
+  const move = () => send(partial)
+
+  // a complete move goes to the server immediately. the player can rewind it, and COMMIT ends the turn.
+  // the partial is set first, so it shows while the move is in flight, and stays for a retry if the server fails
+  const addPartial = (command: string) => {
+    const { partial: next, complete } = compose(gameState as GameState, partial, command)
+    setPartial(next)
+    if (complete) void send(next)
   }
 
   const undo =
