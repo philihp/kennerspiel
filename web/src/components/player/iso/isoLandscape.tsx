@@ -6,6 +6,7 @@ import { match } from 'ts-pattern'
 import { buildingName } from '@/components/buildingName'
 import { decolor } from '@/components/erection'
 import { ErectionModal } from '@/components/erection/'
+import { YieldBadgeSvg } from '@/components/rondel/yieldBadge'
 import styles from './iso.module.css'
 import { HALF_H, HALF_W, TILE_H, diamond, groundTransform, tallDiamond, toScreen } from './projection'
 
@@ -210,6 +211,20 @@ export const IsoLandscape = ({ landscape, offset, active }: Props) => {
                 />
               )}
             </g>
+          )
+        })}
+        {/* after all of the tiles, so that a neighboring card does not cover the values */}
+        {cells.map(({ row, col, building, clergy, tall }) => {
+          const [x, y] = toScreen(col, row)
+          return (
+            building && (
+              <YieldBadgeSvg
+                key={`${row}:${col}`}
+                id={building}
+                x={tall ? x + HALF_W / 2 : x}
+                y={(tall ? y + TILE_H * 0.75 : y + HALF_H) + (clergy ? -16 : 20)}
+              />
+            )
           )
         })}
       </svg>
