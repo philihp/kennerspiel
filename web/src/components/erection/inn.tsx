@@ -6,14 +6,12 @@ import Image from 'next/image'
 import { includes, join, map, max, min, repeat } from 'ramda'
 import { ItemList } from '../itemList'
 import { ChevronsRight } from 'lucide-react'
-import { normalize, genDenormalize, partiallyUsed } from './util'
+import { innCoins, normalize, genDenormalize, partiallyUsed } from './util'
 import { ItemRange } from '../itemRange'
 
 const id = BuildingEnum.Inn
 
 const multiplier = 0.75
-const COINS_FOR_WINE = 6
-const MAX_FOOD = 7
 
 export const Inn = () => {
   const { state, setPartial, addPartial, controls } = useInstanceContext()
@@ -37,20 +35,6 @@ export const Inn = () => {
 
   const denormalizer = genDenormalize(options)
 
-  const foodUsed =
-    1 * grainUsed +
-    2 * sheepUsed +
-    1 * grapeUsed +
-    3 * breadUsed +
-    1 * pennyUsed +
-    5 * nickelUsed +
-    5 * meatUsed +
-    5 * beerUsed +
-    2 * whiskeyUsed +
-    1 * wineUsed
-
-  const coinsMade = 1 * min(foodUsed - min(wineUsed, 1), MAX_FOOD) + COINS_FOR_WINE * min(1, wineUsed)
-
   const substrings = [
     join('', repeat(ResourceEnum.Grain, grainUsed)),
     join('', repeat(ResourceEnum.Flour, flourUsed)),
@@ -65,6 +49,7 @@ export const Inn = () => {
     join('', repeat(ResourceEnum.Penny, pennyUsed)),
   ]
   const param = normalize(join('', substrings))
+  const coinsMade = innCoins(param)
 
   const handleClose = () => {
     setPartial(['USE'])

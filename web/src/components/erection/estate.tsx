@@ -5,7 +5,7 @@ import { BuildingEnum, ResourceEnum } from 'hathora-et-labora-game/dist/types'
 import Image from 'next/image'
 import { includes, join, map, max, min, repeat } from 'ramda'
 import { ChevronsRight } from 'lucide-react'
-import { normalize, genDenormalize, partiallyUsed } from './util'
+import { foodValue, normalize, genDenormalize, partiallyUsed } from './util'
 import { ItemRange } from '../itemRange'
 
 const id = BuildingEnum.Estate
@@ -38,17 +38,6 @@ export const Estate = () => {
 
   const denormalizer = genDenormalize(options)
 
-  const foodUsed =
-    1 * grainUsed +
-    2 * sheepUsed +
-    1 * grapeUsed +
-    1 * wineUsed +
-    3 * breadUsed +
-    1 * pennyUsed +
-    5 * nickelUsed +
-    5 * meatUsed +
-    5 * beerUsed +
-    2 * whiskeyUsed
   const energyUsed = 1 * woodUsed + 2 * peatUsed + 3 * coalUsed + 0.5 * strawUsed
 
   const substrings = [
@@ -69,6 +58,7 @@ export const Estate = () => {
     join('', repeat(ResourceEnum.Penny, pennyUsed)),
   ]
   const param = normalize(join('', substrings))
+  const foodUsed = foodValue(param)
 
   const handleClose = () => {
     setPartial(['USE'])
