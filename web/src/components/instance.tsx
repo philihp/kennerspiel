@@ -1,5 +1,6 @@
 import { intlFormatDistance } from 'date-fns'
 import { Tables } from '@/supabase.types'
+import { configLabel, playerCount, playersLabel } from './instanceSummary'
 import { PlayerDot } from './playerDot'
 import { PlayerColor } from 'hathora-et-labora-game/dist/types'
 
@@ -23,6 +24,9 @@ export const Instance = ({ instance, entrants = [] }: Props) => {
       <b>
         <a href={`instance/${instance.id}`}>{instance.id}</a>
       </b>
+      <div>
+        {configLabel(instance.commands)} · {playersLabel(playerCount(instance.commands, entrants.length))}
+      </div>
       <hr />
       {(entrants ?? []).map((entrant) => (
         <div key={entrant.profile_id}>
