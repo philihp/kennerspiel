@@ -1,4 +1,4 @@
-import { always, curry, filter, includes, map, pipe, splitEvery, unnest } from 'ramda'
+import { always, curry, filter, includes, map, pipe, splitEvery, union, unnest } from 'ramda'
 import { P, match } from 'ts-pattern'
 import { withRondel } from '../board/rondel'
 import { GameState, ResourceEnum, Rondel, RondelToken, StateReducer } from '../types'
@@ -8,9 +8,12 @@ import { farmyard } from './farmyard'
 // The French promo card "Loamy Landscape": switch the position of any two tokens on the
 // rondel, then take sheep, grain, or clay.
 //
+//   USE <building> ClWo Sh   switch the clay and wood tokens, then take sheep
+//   USE <building> ClWo JoSh same, but take the sheep with the joker
 //   USE <building> Sh        take sheep, do not switch tokens
-//   USE <building> Sh ClWo   switch the clay and wood tokens, then take sheep
-//   USE <building> JoSh ClWo same, but take the sheep with the joker
+//
+// One parameter alone is always the good. Thus "JoSh" takes sheep with the joker, and
+// "JoSh Sh" switches the joker and sheep tokens, then takes sheep.
 
 const TOKENS: [string, RondelToken][] = [
   [ResourceEnum.Clay, 'clay'],
@@ -29,7 +32,6 @@ const tokenOf = (code: string): RondelToken | undefined => new Map(TOKENS).get(c
 const switchTokens =
   (pair: string) =>
   (rondel: Rondel): Rondel | undefined => {
-    if (pair === '') return rondel
     const [a, b, ...rest] = map(tokenOf, splitEvery(2, pair))
     if (a === undefined || b === undefined || a === b || rest.length > 0) return undefined
     if (rondel[a] === undefined || rondel[b] === undefined) return undefined
@@ -42,12 +44,17 @@ const takeGood = (param: string): StateReducer =>
     .with('Cl', 'JoCl', 'ClJo', clayMound)
     .otherwise(always(always(undefined)))
 
-export const loamyLandscape = (good = '', pair = ''): StateReducer =>
-  pipe(
-    //
-    withRondel(switchTokens(pair)),
-    takeGood(good)
-  )
+export const loamyLandscape = (...params: string[]): StateReducer =>
+  match<string[], StateReducer>(params)
+    .with([P.string], ([good]) => takeGood(good))
+    .with([P.string, P.string], ([pair, good]) =>
+      pipe(
+        //
+        withRondel(switchTokens(pair)),
+        takeGood(good)
+      )
+    )
+    .otherwise(always(always(undefined)))
 
 const goodOptions = ({ sheep, grain, clay, joker }: Rondel): string[] => [
   ...(sheep !== undefined ? ['Sh'] : []),
@@ -69,10 +76,12 @@ const pairOptions = (rondel: Rondel): string[] => {
   )
 }
 
-export const complete = curry((partial: string[], state: GameState): string[] =>
-  match<string[], string[]>(partial)
-    .with([], () => goodOptions(state.rondel!))
-    .with([P.when((good) => includes(good, goodOptions(state.rondel!)))], () => ['', ...pairOptions(state.rondel!)])
-    .with([P._, P.when((pair) => includes(pair, pairOptions(state.rondel!)))], always(['']))
+export const complete = curry((partial: string[], { rondel }: GameState): string[] => {
+  const goods = goodOptions(rondel!)
+  const pairs = pairOptions(rondel!)
+  return match<string[], string[]>(partial)
+    .with([], () => union(pairs, goods))
+    .with([P._], ([first]) => [...(includes(first, goods) ? [''] : []), ...(includes(first, pairs) ? goods : [])])
+    .with([P._, P._], ([pair, good]) => (includes(pair, pairs) && includes(good, goods) ? [''] : []))
     .otherwise(always([]))
-)
+})
