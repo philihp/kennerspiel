@@ -5,7 +5,6 @@ import { Modal } from './modal'
 import { Erection } from './erection'
 import Dot from './dot'
 import { match } from 'ts-pattern'
-import { LucideX } from 'lucide-react'
 import { PlayerDot } from './playerDot'
 
 type FrameParams = {
@@ -59,12 +58,8 @@ export const Frame = ({ frame }: FrameParams) => {
             {any(equals(3), map(length, frame.introduced)) && '🏘️'}
           </a>
           <Modal closeModal={handleClose} openModal={modal}>
-            <form method="dialog" style={{ textAlign: 'right' }}>
-              <button type="button" className="primary" onClick={handleClose}>
-                <LucideX size={16} />
-              </button>
-            </form>
-
+            {/* this modal has no title, so keep a row clear for the close button */}
+            <div style={{ height: 24 }} />
             {any((bid) => bid.length === 3, frame.introduced) && (
               <div>These buildings will be made available to be built</div>
             )}
