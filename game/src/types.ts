@@ -407,6 +407,9 @@ export enum Clergy {
 
 export type Tile = [LandEnum?, ErectionEnum?, Clergy?]
 
+// the id of a tile of the Wonders add-on: W01 to W26
+export type WonderTile = `W${string}`
+
 export type Tableau = Required<Cost> & {
   color: PlayerColor
   clergy: Clergy[]
@@ -414,6 +417,8 @@ export type Tableau = Required<Cost> & {
   landscape: Tile[][]
   landscapeOffset: number
   wonders: number
+  // the tiles of the wonders of this player, in the order the player got them
+  wonderTiles?: WonderTile[]
 }
 
 export type Rondel = {
@@ -512,6 +517,8 @@ export type GameState = {
   config?: GameCommandConfigParams
   rondel?: Rondel
   wonders?: number
+  // the pile of wonder tiles, the next tile is first
+  wonderTiles?: WonderTile[]
   players?: Tableau[]
   neutralPlayer?: Tableau
   buildings?: BuildingEnum[]

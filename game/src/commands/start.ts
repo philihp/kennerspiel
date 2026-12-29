@@ -4,6 +4,7 @@ import { pipe, range } from 'ramda'
 import { nextFrame } from '../board/frame'
 import { districtPrices, makeLandscape, plotPrices } from '../board/landscape'
 import { clergyForColor } from '../board/player'
+import { dealWonderTiles } from '../board/wonders'
 import {
   GameCommandStartParams,
   GameState,
@@ -118,6 +119,7 @@ export const start = (
       joker: 0,
     },
     wonders: 8,
+    wonderTiles: dealWonderTiles(seedUsed),
     frame: {
       next: 1,
       round: 1,
