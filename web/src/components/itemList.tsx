@@ -2,6 +2,7 @@ import { ResourceEnum } from 'hathora-et-labora-game/dist/types'
 import Image from 'next/image'
 import { addIndex, map, splitEvery } from 'ramda'
 import { ReactNode } from 'react'
+import { resourceStyle } from './resourceStyle'
 
 const multiplier = 1.5
 
@@ -19,14 +20,7 @@ export const ItemList = ({ items: itemsRaw, onClick }: Props) => {
         key={`${type}:${i}`}
         alt={type}
         title={type}
-        style={{
-          display: 'inline',
-          margin: 0.5,
-          borderWidth: 0.5,
-          borderRadius: 4,
-          borderColor: '#000',
-          borderStyle: 'solid',
-        }}
+        style={resourceStyle(type)}
         src={`https://hathora-et-labora.s3-us-west-2.amazonaws.com/${type}.jpg`}
         width={24 * multiplier}
         height={24 * multiplier}
