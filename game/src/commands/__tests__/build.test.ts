@@ -901,6 +901,73 @@ describe('commands/build', () => {
       const c0 = complete(s1)(['BUILD', BuildingEnum.Market])
       expect(c0).toStrictEqual(['0 0', '1 0', '2 0', '3 0', '4 0', '0 1', '1 1', '2 1'])
     })
+    describe('neutral building phase with an occupied building', () => {
+      const neutralPhase: GameState = {
+        ...s0,
+        config: { ...s0.config!, players: 1 },
+        buildings: [BuildingEnum.Market, BuildingEnum.CloisterCourtyard],
+        players: [
+          { ...s0.players![0] },
+          {
+            ...s0.players![0],
+            landscape: [
+              [[], [], ['P', 'G13', 'LB1W'], ['P', 'F04'], ['P'], ['P'], ['P', 'LW1', 'LB2W'], [], []],
+              [[], [], ['P'], ['P'], ['P', 'LW2'], ['P', 'G01'], ['P', 'LW3', 'PRIW'], [], []],
+            ] as Tile[][],
+            landscapeOffset: 0,
+          },
+        ],
+        frame: {
+          ...s0.frame!,
+          mainActionUsed: true,
+          neutralBuildingPhase: true,
+          bonusActions: [GameCommandEnum.BUILD],
+        },
+      }
+
+      it('does not suggest an occupied building', () => {
+        expect(complete(neutralPhase)(['BUILD', BuildingEnum.Market])).toStrictEqual([
+          '1 0',
+          '2 0',
+          '3 0',
+          '0 1',
+          '1 1',
+          '2 1',
+        ])
+        expect(complete(neutralPhase)(['BUILD', BuildingEnum.CloisterCourtyard])).toStrictEqual(['3 0', '3 1'])
+      })
+      it('only suggests rows which are legal for the column', () => {
+        expect(complete(neutralPhase)(['BUILD', BuildingEnum.Market, '0'])).toStrictEqual(['1'])
+        expect(complete(neutralPhase)(['BUILD', BuildingEnum.Market, '1'])).toStrictEqual(['0', '1'])
+        expect(complete(neutralPhase)(['BUILD', BuildingEnum.Market, '4'])).toStrictEqual([])
+      })
+      it('does not allow overbuilding an occupied building', () => {
+        expect(build({ row: 0, col: 0, building: BuildingEnum.Market })(neutralPhase)).toBeUndefined()
+        expect(build({ row: 1, col: 4, building: BuildingEnum.CloisterCourtyard })(neutralPhase)).toBeUndefined()
+      })
+      it('allows overbuilding an occupied building only when no other space is left', () => {
+        const noOtherSpace: GameState = {
+          ...neutralPhase,
+          players: [
+            neutralPhase.players![0],
+            {
+              ...neutralPhase.players![1],
+              landscape: [
+                [[], [], ['P', 'G13'], ['P'], ['P'], ['P', 'F08'], ['H', 'LW1'], [], []],
+                [[], [], ['P'], ['P'], ['P', 'LW2'], ['P', 'G12'], ['P', 'LW3', 'PRIW'], [], []],
+              ] as Tile[][],
+            },
+          ],
+        }
+        expect(complete(noOtherSpace)(['BUILD', BuildingEnum.CloisterCourtyard])).toStrictEqual(['4 1'])
+        const s1 = build({ row: 1, col: 4, building: BuildingEnum.CloisterCourtyard })(noOtherSpace)!
+        expect(s1.players![1].landscape[1][6]).toStrictEqual(['P', BuildingEnum.CloisterCourtyard, 'PRIW'])
+      })
+      it('still allows overbuilding an unoccupied building', () => {
+        expect(build({ row: 0, col: 1, building: BuildingEnum.Market })(neutralPhase)).toBeDefined()
+        expect(build({ row: 1, col: 3, building: BuildingEnum.CloisterCourtyard })(neutralPhase)).toBeDefined()
+      })
+    })
     it('considers terrain type', () => {
       const s1: GameState = {
         ...s0,

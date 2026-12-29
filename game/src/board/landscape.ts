@@ -6,6 +6,8 @@ import {
   equals,
   filter,
   find,
+  includes,
+  isEmpty,
   lensPath,
   map,
   pipe,
@@ -16,6 +18,7 @@ import {
   set,
   sum,
   unless,
+  xprod,
 } from 'ramda'
 import { match } from 'ts-pattern'
 import {
@@ -135,12 +138,9 @@ export const checkLandscapeFree =
   (row: number, col: number, toBuild: ErectionEnum): StateReducer =>
   (state) => {
     if (state?.frame?.neutralBuildingPhase && isSettlement(toBuild) === false) {
-      return withPlayerIndex(1)((player) => {
-        const [, existing] = player.landscape?.[row + player.landscapeOffset]?.[col + 2] ?? []
-        if (existing === undefined) return player
-        if (existing && isCloisterBuilding(existing) === isCloisterBuilding(toBuild)) return player
-        return undefined
-      })(state)
+      return withPlayerIndex(1)((player) =>
+        includes([col, row], neutralErectableLocations(toBuild, player)) ? player : undefined
+      )(state)
     }
     return withActivePlayer((player) => {
       const [land, erection] = player.landscape?.[row + player.landscapeOffset]?.[col + 2] ?? []
@@ -188,6 +188,34 @@ const occupiedByCloisterBuilding =
   (row: number, col: number) =>
   (player: Tableau): boolean =>
     isCloisterBuilding(player.landscape[row + (player.landscapeOffset ?? 0)]?.[col + 2]?.[1])
+
+const tileAt =
+  ({ landscape, landscapeOffset }: Tableau) =>
+  ([col, row]: [number, number]): Tile =>
+    landscape[row + (landscapeOffset ?? 0)]?.[col + 2] ?? []
+
+const NEUTRAL_HEARTLAND: [number, number][] = map<[number, number], [number, number]>(
+  ([row, col]) => [col, row],
+  xprod(range(0, 2), range(0, 5))
+)
+
+// Every [col, row] on the neutral player's heartland where this building can go. It can overbuild a
+// building of the same kind (cloister or not), and only an unoccupied one. The rules do not say what
+// happens when no such space is left, and the neutral player must build everything, so only then can
+// it overbuild an occupied building. Without this the game could not continue.
+export const neutralErectableLocations = (building: ErectionEnum, player: Tableau): [number, number][] => {
+  const tile = tileAt(player)
+  const fits = ([col, row]: [number, number]): boolean => {
+    const [, existing] = tile([col, row])
+    return existing === undefined
+      ? checkCloisterAdjacencyPlayer(row, col, building)(player) !== undefined
+      : isCloisterBuilding(existing) === isCloisterBuilding(building)
+  }
+  const isOccupied = (location: [number, number]): boolean => tile(location)[2] !== undefined
+  const allowed = filter(fits, NEUTRAL_HEARTLAND)
+  const unoccupied = reject(isOccupied, allowed)
+  return isEmpty(unoccupied) ? allowed : unoccupied
+}
 
 export const checkCloisterAdjacency =
   (row: number, col: number, building: ErectionEnum): StateReducer =>

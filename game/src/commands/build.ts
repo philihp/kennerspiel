@@ -1,6 +1,6 @@
 import { pipe, view, filter, always, any, concat, append, intersection, map, join } from 'ramda'
 import { P, match } from 'ts-pattern'
-import { costForBuilding, isCloisterBuilding, removeBuildingFromUnbuilt } from '../board/buildings'
+import { costForBuilding, removeBuildingFromUnbuilt } from '../board/buildings'
 import { addErectionAtLandscape } from '../board/erections'
 import { oncePerFrame } from '../board/frame'
 import {
@@ -10,6 +10,7 @@ import {
   checkLandTypeMatches,
   erectableLocations,
   erectableLocationsCol,
+  neutralErectableLocations,
 } from '../board/landscape'
 import { activeLens, isPrior, payCost, subtractCoins, withActivePlayer } from '../board/player'
 import {
@@ -110,36 +111,18 @@ export const complete =
         )
         .with([GameCommandEnum.BUILD, P._], ([, building]) => {
           if (state.frame!.neutralBuildingPhase) {
-            const isCloister = isCloisterBuilding(building as BuildingEnum)
-            const coords: [number, number][] = [
-              [0, 0],
-              [1, 0],
-              [2, 0],
-              [3, 0],
-              [4, 0],
-              [0, 1],
-              [1, 1],
-              [2, 1],
-              [3, 1],
-              [4, 1],
-            ]
-            const acceptable = filter(([col, row]) => {
-              const [, localBuilding] = state.players![1].landscape[row][col + 2]
-              // if there is a building, only match if it is also similarly cloister or not cloister
-              if (localBuilding !== undefined) return isCloisterBuilding(localBuilding) === isCloister
-              // otherwise this space is blank, build under normal rules
-              return checkCloisterAdjacency(row, col, building as BuildingEnum)(state) === state
-            }, coords)
-            const ret = map(join(' '), acceptable)
-            return ret
+            return map(join(' '), neutralErectableLocations(building as BuildingEnum, state.players![1]))
           }
           // all the coords which match the terrain for this building...
           return erectableLocations(building as BuildingEnum, player)
         })
         .with([GameCommandEnum.BUILD, P._, P._], ([, building, col]) =>
           state.frame!.neutralBuildingPhase
-            ? // in a neutral building phase, we can build on netural heartland on top of anything
-              ['0', '1']
+            ? // the rows from the previous step which have the same column
+              pipe(
+                filter(([c]: [number, number]) => `${c}` === col),
+                map(([, row]) => `${row}`)
+              )(neutralErectableLocations(building as BuildingEnum, state.players![1]))
             : // all the coords which match the terrain from the previous step, and have
               // the same prefix as the column
               erectableLocationsCol(building as BuildingEnum, col, player)
