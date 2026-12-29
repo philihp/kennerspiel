@@ -9,6 +9,7 @@ import {
   SettlementRound,
   StateReducer,
 } from '../types'
+import { addOnCard, addOnRoundBuildings, isAddOnBuilding } from './addOnCards'
 
 export const costForBuilding = (building: BuildingEnum): Cost =>
   match<BuildingEnum, Cost>(building)
@@ -78,6 +79,7 @@ export const costForBuilding = (building: BuildingEnum): Cost =>
     .with(BuildingEnum.Bulwark, () => ({ wood: 2, clay: 4 }))
     .with(BuildingEnum.FestivalGround, () => ({ penny: 10 }))
     .with(BuildingEnum.Guesthouse, () => ({ wood: 3, straw: 1 }))
+    .with(P.when(isAddOnBuilding), (addOn) => addOnCard(addOn).cost)
     .otherwise(() => ({}))
 
 const SETTLEMENTS = Object.values(SettlementEnum)
@@ -87,6 +89,7 @@ export const isSettlement = (building?: ErectionEnum): boolean =>
 
 export const isCloisterBuilding = (building?: ErectionEnum): boolean => {
   if (building === undefined) return false
+  if (isAddOnBuilding(building)) return addOnCard(building).cloister
   return (
     [
       BuildingEnum.CloisterOfficeR,
@@ -483,6 +486,7 @@ export const roundBuildings = (config: GameCommandConfigParams, round: Settlemen
       BuildingEnum.Guesthouse,
       BuildingEnum.HouseOfTheBrotherhood,
     ])
+    .with([{ country: P.union('flanders', 'normandy') }, P._], () => addOnRoundBuildings(config, round))
     .otherwise(() => [])
 }
 

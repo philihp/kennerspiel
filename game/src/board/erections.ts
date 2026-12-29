@@ -1,8 +1,9 @@
-import { match } from 'ts-pattern'
+import { P, match } from 'ts-pattern'
 import { lensPath, set } from 'ramda'
 import { BuildingEnum, ErectionEnum, LandEnum, SettlementEnum, StateReducer, Tableau, Tile } from '../types'
 import { withPlayerIndex } from './player'
 import { isSettlement } from './buildings'
+import { addOnCard, isAddOnBuilding } from './addOnCards'
 
 export const terrainForErection = (erection: ErectionEnum): LandEnum[] =>
   match(erection)
@@ -33,6 +34,7 @@ export const terrainForErection = (erection: ErectionEnum): LandEnum[] =>
       SettlementEnum.HilltopVillageW,
       () => [LandEnum.Hillside]
     )
+    .with(P.when(isAddOnBuilding), (addOn) => addOnCard(addOn).terrain)
     .otherwise(() => [LandEnum.Coast, LandEnum.Hillside, LandEnum.Plains])
 
 export const addErectionAtLandscape =
@@ -159,6 +161,7 @@ export const pointsForBuilding = (building: ErectionEnum): number =>
     .with(SettlementEnum.HilltopVillageG, () => 10)
     .with(SettlementEnum.HilltopVillageB, () => 10)
     .with(SettlementEnum.HilltopVillageW, () => 10)
+    .with(P.when(isAddOnBuilding), (addOn) => addOnCard(addOn).economic)
     .exhaustive()
 
 export const pointsForDwelling = (building: ErectionEnum): number =>
@@ -276,4 +279,5 @@ export const pointsForDwelling = (building: ErectionEnum): number =>
     .with(SettlementEnum.HilltopVillageG, () => 8)
     .with(SettlementEnum.HilltopVillageB, () => 8)
     .with(SettlementEnum.HilltopVillageW, () => 8)
+    .with(P.when(isAddOnBuilding), (addOn) => addOnCard(addOn).dwelling)
     .exhaustive()

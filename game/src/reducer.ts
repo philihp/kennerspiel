@@ -32,7 +32,7 @@ import {
 const PPlot = P.union('MOUNTAIN', 'COAST')
 const PDistrict = P.union('HILLS', 'PLAINS')
 const PPlayerCount = P.union('1', '2', '3', '4')
-const PCountry = P.union('ireland', 'france')
+const PCountry = P.union('ireland', 'france', 'flanders', 'normandy')
 const PLength = P.union('short', 'long')
 const PVariant = P.union('robbins', 'robbins!')
 

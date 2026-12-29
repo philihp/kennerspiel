@@ -1,4 +1,4 @@
-import { always, assoc, curry, equals, isNil, pathSatisfies, propSatisfies, when } from 'ramda'
+import { __, always, assoc, curry, includes, isNil, pathSatisfies, propSatisfies, when } from 'ramda'
 import { match } from 'ts-pattern'
 import {
   Rondel,
@@ -53,8 +53,11 @@ export const updateRondel = (token: RondelToken) => {
 const introduceToken = (token: 'grape' | 'stone' | 'joker') =>
   withRondel(when(propSatisfies(isNil, token), (rondel: Rondel) => assoc(token, rondel.pointingBefore, rondel)))
 
+// Ireland is the only country without grapes
+const GRAPE_COUNTRIES = ['france', 'flanders', 'normandy']
+
 export const introduceGrapeToken: StateReducer = when(
-  pathSatisfies(equals('france'), ['config', 'country']),
+  pathSatisfies(includes(__, GRAPE_COUNTRIES), ['config', 'country']),
   introduceToken('grape')
 )
 
