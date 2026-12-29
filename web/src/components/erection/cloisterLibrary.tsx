@@ -18,6 +18,9 @@ export const CloisterLibrary = () => {
 
   const player = state?.players[state?.frame?.currentPlayerIndex]
 
+  // the engine breaks a nickel into 5 pennies when the player is short of pennies
+  const pennyAvailable = min(3, (player?.penny ?? 0) + 5 * (player?.nickel ?? 0))
+
   const [pennyUsed, setPennyUsed] = useState(0)
   const [bookUsed, setBookUsed] = useState(0)
 
@@ -42,9 +45,9 @@ export const CloisterLibrary = () => {
       <br />
       {map(
         (n) => (
-          <ItemList key={n} items="Pn" onClick={() => setPennyUsed(min(pennyUsed + 1, player?.penny ?? 0))} />
+          <ItemList key={n} items="Pn" onClick={() => setPennyUsed(min(pennyUsed + 1, pennyAvailable))} />
         ),
-        range(0, min(3, player?.penny ?? 0) - pennyUsed)
+        range(0, pennyAvailable - pennyUsed)
       )}
       <ChevronsRight />
       {map(
