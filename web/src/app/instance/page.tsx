@@ -2,6 +2,7 @@
 
 import { createClient } from '@/utils/supabase/server'
 import { CreateButton } from './createButton'
+import { LoadGameForm } from './loadGameForm'
 import { PublicInstances } from './publicInstances'
 import { YourInstances } from './yourInstances'
 
@@ -18,6 +19,10 @@ const InstancePage = async () => {
       </section>
       <section>
         <CreateButton user={user} />
+      </section>
+      <section>
+        <h2>Load a Game</h2>
+        <LoadGameForm user={user} />
       </section>
     </>
   )

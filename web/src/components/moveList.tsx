@@ -7,6 +7,7 @@ import { Frame } from './frame'
 import { FastForwardIcon, RewindIcon } from 'lucide-react'
 import { buildingName } from './buildingName'
 import { PlayerRing } from './playerRing'
+import { SaveGameButton } from './saveGameButton'
 import { formatTimestamp, splitComment, splitNote } from 'hathora-et-labora-game'
 
 const scrollToBuilding = (id: string) => (e: React.MouseEvent) => {
@@ -166,6 +167,7 @@ export const MoveList = () => {
           <button type="button" disabled={!redo} onClick={handleRedo}>
             <FastForwardIcon size={16} />
           </button>
+          <SaveGameButton />
         </>
       )}
 
