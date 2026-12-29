@@ -27,6 +27,7 @@ import {
   completeBuyPlot,
   completeBuyDistrict,
 } from './commands'
+import { upkeepEvents, upkeepIncome } from './board/frame/flowEvents'
 import { goodsPoints } from './board/resource'
 import { allBuildingPoints, allDwellingPoints } from './board/landscape'
 import { introduceBuildings, roundBuildings } from './board/buildings'
@@ -56,6 +57,8 @@ const computeFlow = (state: GameState) => {
         ...(frame.upkeep?.includes(introduceGrapeToken) ? ['grape' as RondelToken] : []),
         ...(frame.upkeep?.includes(introduceStoneToken) ? ['stone' as RondelToken] : []),
       ],
+      events: upkeepEvents(frame.upkeep),
+      income: upkeepIncome(frame.upkeep),
     })
     frameIndex = frame.next
     frame = frameFlow[frame.next]
