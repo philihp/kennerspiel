@@ -19,6 +19,7 @@ import {
   Controls,
   Frame,
   GameCommandConfigParams,
+  GameCommandEnum,
   GameStatusEnum,
   PlayerColor,
   Rondel,
@@ -39,7 +40,6 @@ import { match } from 'ts-pattern'
 import { equals, last } from 'ramda'
 import { gameStates, moveColors } from '@/components/moveColors'
 import { serverMove } from './actions'
-import { compose } from './compose'
 import { useSupabaseContext } from './SupabaseContext'
 
 // stable reference, so a dropped partial does not invalidate the controls memo every render
@@ -73,6 +73,7 @@ type InstanceContextType = {
   addPartial: (command: string) => void
   setPartial: (commands: string[]) => void
   move: () => Promise<void>
+  commit: () => Promise<void>
   undo?: () => void
   redo?: () => void
 }
@@ -161,12 +162,16 @@ export const InstanceContextProvider = ({
 
   const move = () => send(partial)
 
-  // a complete move goes to the server immediately. the player can rewind it, and COMMIT ends the turn.
-  // the partial is set first, so it shows while the move is in flight, and stays for a retry if the server fails
-  const addPartial = (command: string) => {
-    const { partial: next, complete } = compose(gameState as GameState, partial, command)
+  // COMMIT ends the turn, so it goes to the server with one click. all other moves wait for Send.
+  // the partial is set first, so it stays for a retry with Send if the server fails
+  const commit = () => {
+    const next = [GameCommandEnum.COMMIT]
     setPartial(next)
-    if (complete) void send(next)
+    return send(next)
+  }
+
+  const addPartial = (command: string) => {
+    setPartial([...partial, ...command.split(' ').filter((s) => s)])
   }
 
   const undo =
@@ -210,6 +215,7 @@ export const InstanceContextProvider = ({
         addPartial,
         setPartial,
         move,
+        commit,
         undo,
         redo,
       },

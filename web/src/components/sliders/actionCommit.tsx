@@ -4,10 +4,10 @@ import { GameCommandEnum } from 'hathora-et-labora-game/dist/types'
 import { intersection, isEmpty, isNotEmpty } from 'ramda'
 
 export const ActionCommit = () => {
-  const { state, controls, addPartial, active } = useInstanceContext()
+  const { state, controls, commit, active } = useInstanceContext()
 
-  const handleClick = () => {
-    addPartial('COMMIT')
+  const handleClick = async () => {
+    await commit()
   }
 
   const disabled = !active || !(controls?.completion ?? []).includes('COMMIT')
