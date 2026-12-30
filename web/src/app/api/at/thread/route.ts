@@ -9,7 +9,10 @@ import { failure, headers, newSeed, reader } from '../network'
 //
 // The state of the game at one record, for a client that has no copy of the game engine (the iOS app).
 // With follow=1, the state at the end of the longest line that goes through the record.
+// With follow=game, the state at the end of the main line of the game, which is the same for all the players.
 // The client writes its moves directly to the PDS of the player.
+
+const FOLLOW: Partial<Record<string, 'replies' | 'game'>> = { '1': 'replies', replies: 'replies', game: 'game' }
 
 export const GET = async (request: NextRequest) => {
   const params = request.nextUrl.searchParams
@@ -22,7 +25,7 @@ export const GET = async (request: NextRequest) => {
     tree &&
     view(tree, uri, {
       partial: tokenize(params.get('partial') ?? ''),
-      follow: params.get('follow') === '1',
+      follow: FOLLOW[params.get('follow') ?? ''],
       seed: newSeed(),
       seconds: nowInSeconds(),
     })

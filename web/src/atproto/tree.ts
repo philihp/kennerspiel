@@ -1,4 +1,18 @@
-import { ascend, chain, descend, filter, groupBy, isEmpty, mapObjIndexed, prop, reduce, sortWith, values } from 'ramda'
+import {
+  any,
+  ascend,
+  chain,
+  descend,
+  filter,
+  groupBy,
+  head,
+  isEmpty,
+  mapObjIndexed,
+  prop,
+  reduce,
+  sortWith,
+  values,
+} from 'ramda'
 import { Node } from './records'
 import { EMPTY, step, Thread } from './thread'
 
@@ -80,4 +94,34 @@ export const followFrom = (replies: Replies, isNew: (node: Node) => boolean, uri
   return only !== undefined && isEmpty(others) && isNew(only)
     ? (followFrom(replies, isNew, only.uri) ?? only)
     : undefined
+}
+
+// true if a different account has a record after this record. Then the record is not open to a take-back.
+const isAnswered = (replies: Replies, did: string, node: Node): boolean =>
+  any((next: Node) => next.did !== did || isAnswered(replies, did, next), movesAfter(replies, node.uri))
+
+// the number of records in the longest line after a record
+const height = (replies: Replies, node: Node): number =>
+  reduce((most: number, next: Node) => Math.max(most, 1 + height(replies, next)), 0, movesAfter(replies, node.uri))
+
+const newest = descend<Node>(prop('createdAt'))
+
+// Which of the replies to one record stands. A reply that a different account answered stands (if there is more
+// than one, the reply with the longest line). If no reply was answered, the newest reply stands: the player took
+// back the older replies.
+const standing = (replies: Replies, nodes: Node[]): Node | undefined => {
+  if (nodes.length <= 1) return head(nodes)
+  const answered = filter((node: Node) => isAnswered(replies, node.did, node), nodes)
+  return isEmpty(answered)
+    ? head(sortWith([newest], nodes))
+    : head(sortWith([descend((node: Node) => height(replies, node)), newest], answered))
+}
+
+/**
+ * The end of the main line of the game after a record: the line that all the players continue. A client that
+ * shows only one line of a game shows this line. The result is undefined when the record has no replies.
+ */
+export const mainTip = (replies: Replies, uri: string): Node | undefined => {
+  const next = standing(replies, movesAfter(replies, uri))
+  return next === undefined ? undefined : (mainTip(replies, next.uri) ?? next)
 }

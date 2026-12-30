@@ -10,7 +10,7 @@ import { failure, headers, newSeed, reader } from '../network'
 // GET /api/at/games?did=<DID of an account>
 //
 // The games that have a record in the repo of the account, the newest first. Each game is at the end of its
-// longest line from the first record, thus all the players of a game get the same line.
+// main line, thus all the players of a game get the same line.
 // A game that cannot be read is left out.
 
 const MAX_GAMES = 12

@@ -11,7 +11,7 @@ import {
 } from '@/mcp/engine'
 import { Node, refOf } from './records'
 import { configOf, freeColors, isFull, judge, movers, phaseOf, seatLine, startLine, Seat, Thread } from './thread'
-import { acceptedReplies, lineTo, movesAfter, threadsOf, tipsAfter, Tree } from './tree'
+import { acceptedReplies, lineTo, mainTip, movesAfter, Replies, Threads, threadsOf, tipsAfter, Tree } from './tree'
 
 // What a client with no copy of the game engine must know to show one record of a game, and to make the
 // next record. The iOS app reads this from the server, and writes its records directly to the PDS of the player.
@@ -25,8 +25,11 @@ export type ViewOptions = {
   seed: number
   /** The time of the view, in seconds. Variants with random draws put it on the START command. */
   seconds: number
-  /** Go to the end of the game: the view is of the last record of the longest line through the record. */
-  follow?: boolean
+  /**
+   * Go to the end of a line. `replies`: the longest line that goes through the record.
+   * `game`: the main line of the game from its first record, which is the same for all the players.
+   */
+  follow?: 'replies' | 'game'
 }
 
 const brief = ({ uri, cid, did, command, createdAt }: Node) => ({ uri, cid, did, command, created_at: createdAt })
@@ -80,11 +83,9 @@ const playOf = (thread: Thread, partial: string[]) => {
     : undefined
 }
 
-const viewAt = (tree: Tree, uri: string, options: ViewOptions) => {
+const viewAt = (tree: Tree, threads: Threads, replies: Replies, uri: string, options: ViewOptions) => {
   const line = lineTo(tree, uri)
   if (line === undefined) return undefined
-  const threads = threadsOf(tree)
-  const replies = acceptedReplies(tree, threads)
   // the thread of a record that the rules refuse is the thread of the record before it, with the refusal
   const thread = threads[uri] ?? judge(line)
   const [first] = thread.nodes
@@ -131,19 +132,23 @@ export type View = NonNullable<ReturnType<typeof viewAt>>
  * `reply.parent` = `tip`, and a command from `lobby` or from `completions`.
  */
 export const view = (tree: Tree, uri: string, options: ViewOptions): View | undefined => {
-  const here = viewAt(tree, uri, options)
-  const [end] = options.follow ? (here?.tips ?? []) : []
-  return end === undefined ? here : viewAt(tree, end.uri, options)
+  const threads = threadsOf(tree)
+  const replies = acceptedReplies(tree, threads)
+  const at = (address: string) => viewAt(tree, threads, replies, address, options)
+  const here = at(uri)
+  if (here === undefined || options.follow === undefined) return here
+  const end = options.follow === 'game' ? (mainTip(replies, here.root.uri)?.uri ?? here.root.uri) : here.tips[0]?.uri
+  return end === undefined || end === here.uri ? here : at(end)
 }
 
 const STATUS = { empty: 'SETUP', lobby: 'SETUP', playing: 'PLAYING', finished: 'FINISHED' } as const
 
 /**
- * One line of the list of games of an account: the game at the end of its longest line.
+ * One line of the list of games of an account: the game at the end of its main line.
  * The colors are the names that the website uses for a seat (red, green, blue, white).
  */
 export const listing = (tree: Tree, uri: string, did: string, options: ViewOptions) => {
-  const found = view(tree, uri, { ...options, follow: true })
+  const found = view(tree, uri, { ...options, follow: 'game' })
   return (
     found && {
       instance_id: found.root.uri,

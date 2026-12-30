@@ -2,7 +2,17 @@ import { dropLast, last, pluck } from 'ramda'
 import { describe as d, it as test, expect } from '../../testHelpers'
 import { Node } from '../records'
 import { judge, movers } from '../thread'
-import { acceptedReplies, addNodes, followFrom, lineTo, movesAfter, repliesTo, threadsOf, tipsAfter } from '../tree'
+import {
+  acceptedReplies,
+  addNodes,
+  followFrom,
+  lineTo,
+  mainTip,
+  movesAfter,
+  repliesTo,
+  threadsOf,
+  tipsAfter,
+} from '../tree'
 import { CAROL, extend, playOn, started } from './fixtures'
 
 // one game with two lines: the players made 6 moves, then went back 2 moves and made 4 other moves
@@ -79,5 +89,36 @@ d('tree', () => {
       expect(followFrom(replies, (node) => node.uri !== main[4].uri, main[1].uri)?.uri).toBe(main[3].uri))
     test('gives undefined at the end of a line', () =>
       expect(followFrom(replies, always, last(main)!.uri)).toBeUndefined())
+  })
+
+  d('mainTip', () => {
+    const start = started()
+    const [first] = movers(judge(start))
+    // the first player has two turns in this game. Then the other player makes a move.
+    const answered = playOn(start, 6, 'a')
+    // the first player makes the first move again, in a new record
+    const again = (rkey: string): Node[] => extend(start, first, rkey, answered[start.length].command)
+    const end = (nodes: Node[]): string | undefined => {
+      const known = addNodes({}, nodes)
+      return mainTip(acceptedReplies(known, threadsOf(known)), start[0].uri)?.uri
+    }
+
+    test('is undefined for a record with no replies', () => expect(mainTip(replies, last(main)!.uri)).toBeUndefined())
+    test('the fixture has a move of each player', () =>
+      expect(new Set(pluck('did', answered.slice(start.length))).size).toBe(2))
+    test('is the end of the only line', () => expect(end(answered)).toBe(last(answered)!.uri))
+    test('a newer reply of the same player takes back replies that no other player answered', () => {
+      const turn = answered.slice(0, start.length + 2)
+      const retry = again('b000')
+      expect(end([...turn, ...retry])).toBe(last(retry)!.uri)
+    })
+    test('a reply that a different player answered stands', () =>
+      expect(end([...answered, ...again('z000')])).toBe(last(answered)!.uri))
+    test('of two lines that were answered, the longest line stands', () => {
+      const other = playOn(again('b000'), 8, 'c')
+      expect(end([...answered, ...other])).toBe(last(other)!.uri)
+    })
+    test('does not go to a reply that the rules refuse', () =>
+      expect(mainTip(replies, main[main.length - 2].uri)?.uri).toBe(last(main)!.uri))
   })
 })

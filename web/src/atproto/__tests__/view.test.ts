@@ -5,7 +5,7 @@ import { isPublicUrl } from '../guard'
 import { Node, refOf } from '../records'
 import { createSource } from '../source'
 import { judge, movers } from '../thread'
-import { addNodes } from '../tree'
+import { acceptedReplies, addNodes, mainTip, threadsOf } from '../tree'
 import { legalAfter, listing, view, View } from '../view'
 import { ALICE, BOB, CAROL, extend, gameNode, lobby, playOn, started } from './fixtures'
 import { fakeNetwork } from './network'
@@ -99,7 +99,7 @@ d('view', () => {
   })
 
   d('with follow', () => {
-    const found = view(addNodes({}, all), main[2].uri, { ...options, follow: true }) as View
+    const found = view(addNodes({}, all), main[2].uri, { ...options, follow: 'replies' }) as View
     test('goes to the end of the longest line', () => {
       expect(found.uri).toBe(last(side)!.uri)
       expect(found.tip).toStrictEqual(refOf(last(side)!))
@@ -108,7 +108,15 @@ d('view', () => {
     test('names the record before the end, for a step back', () =>
       expect(found.parent).toStrictEqual(refOf(side[side.length - 2])))
     test('stays at a record that has no replies', () =>
-      expect(view(addNodes({}, main), last(main)!.uri, { ...options, follow: true })?.uri).toBe(last(main)!.uri))
+      expect(view(addNodes({}, main), last(main)!.uri, { ...options, follow: 'replies' })?.uri).toBe(last(main)!.uri))
+  })
+
+  test('with follow of the game, goes to the end of the main line from any record of the game', () => {
+    const tree = addNodes({}, all)
+    const fromSide = view(tree, last(side)!.uri, { ...options, follow: 'game' })
+    const fromRoot = view(tree, main[0].uri, { ...options, follow: 'game' })
+    expect(fromSide?.uri).toBe(fromRoot?.uri)
+    expect(fromRoot?.tips).toStrictEqual([])
   })
 
   test('the first record has no record before it', () => expect(viewOf(lobby(), lobby()[0].uri).parent).toBeUndefined())
@@ -154,13 +162,15 @@ d('legalAfter', () => {
 
 d('listing', () => {
   const tree = addNodes({}, all)
-  test('is the game at the end of its longest line', () => {
-    const found = listing(tree, main[0].uri, ALICE, options)
+  const end = mainTip(acceptedReplies(tree, threadsOf(tree)), main[0].uri) as Node
+  const line = end.uri === last(side)!.uri ? side : main
+  test('is the game at the end of its main line', () => {
+    const found = listing(tree, main[1].uri, ALICE, options)
     expect(found?.instance_id).toBe(main[0].uri)
-    expect(found?.tip).toBe(last(side)!.uri)
+    expect(found?.tip).toBe(last(line)!.uri)
     expect(found?.status).toBe('PLAYING')
-    expect(found?.move_count).toBe(side.length - 2)
-    expect(found?.updated_at).toBe(last(side)!.createdAt)
+    expect(found?.move_count).toBe(line.length - 2)
+    expect(found?.updated_at).toBe(last(line)!.createdAt)
   })
   test('names the seats of the account with the names of the website', () => {
     expect(listing(tree, main[1].uri, ALICE, options)?.my_colors).toStrictEqual(['red'])
@@ -168,7 +178,7 @@ d('listing', () => {
     expect(listing(tree, main[1].uri, CAROL, options)?.my_colors).toStrictEqual([])
   })
   test('says whose turn it is', () => {
-    const [mover] = movers(judge(side))
+    const [mover] = movers(judge(line))
     const other = mover === ALICE ? BOB : ALICE
     expect(listing(tree, main[1].uri, mover, options)?.my_turn).toBe(true)
     expect(listing(tree, main[1].uri, other, options)?.my_turn).toBe(false)
