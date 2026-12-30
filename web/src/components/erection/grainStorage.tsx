@@ -12,8 +12,13 @@ import classes from './index.module.css'
 const id = BuildingEnum.GrainStorage
 
 export const GrainStorage = () => {
-  const { addPartial, controls } = useInstanceContext()
+  const { setPartial, addPartial, controls } = useInstanceContext()
   const [open, setOpen] = useState(partiallyUsed([id], controls?.partial))
+
+  const handleClose = () => {
+    setPartial(['USE'])
+    setOpen(false)
+  }
 
   const sendPartial = (param: string) => () => {
     addPartial(param)
@@ -41,7 +46,7 @@ export const GrainStorage = () => {
   const options = controls?.completion ?? []
 
   return (
-    <Modal title="Grain Storage" openModal={open}>
+    <Modal title="Grain Storage" openModal={open} closeModal={handleClose}>
       <ul className={classes.modal}>{map(button)(options)}</ul>
     </Modal>
   )
