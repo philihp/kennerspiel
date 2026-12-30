@@ -24,9 +24,7 @@ export const register = async (formData: FormData, captchaToken?: string) => {
     return authError?.message
   }
 
-  const { error: profError } = await supabase.from('profile').upsert({ id: user?.id, email })
-  if (profError) {
-    await supabase.auth.signOut({ scope: 'local' })
-    return profError?.message
-  }
+  // The database makes the profile row, with a trigger on auth.users. This code cannot, because
+  // there is no session until the person confirms the email address, and so the row-level security
+  // on profile rejects the write.
 }
