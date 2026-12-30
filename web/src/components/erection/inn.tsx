@@ -1,17 +1,26 @@
 import { useInstanceContext } from '@/context/InstanceContext'
 import { useState } from 'react'
 import { Modal } from '../modal'
+import { parseResourceParam } from 'hathora-et-labora-game/dist/board/resource'
 import { BuildingEnum, ResourceEnum } from 'hathora-et-labora-game/dist/types'
 import Image from 'next/image'
 import { includes, join, map, max, min, repeat } from 'ramda'
 import { ItemList } from '../itemList'
 import { ChevronsRight } from 'lucide-react'
-import { innCoins, normalize, genDenormalize, partiallyUsed } from './util'
+import { foodValue, normalize, genDenormalize, partiallyUsed } from './util'
 import { ItemRange } from '../itemRange'
 
 const id = BuildingEnum.Inn
 
 const multiplier = 0.75
+const COINS_FOR_WINE = 6
+const MAX_FOOD = 7
+
+// The Inn sells one wine for 6 coins, and a maximum of 7 food for 1 coin each. More wine counts as food.
+export const innCoins = (param: string): number => {
+  const wineSold = min(1, parseResourceParam(param).wine ?? 0)
+  return COINS_FOR_WINE * wineSold + min(MAX_FOOD, foodValue(param) - wineSold)
+}
 
 export const Inn = () => {
   const { state, setPartial, addPartial, controls } = useInstanceContext()
