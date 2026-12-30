@@ -54,7 +54,7 @@ const engineColorToEntrantColor = (c?: PlayerColor): Enums<'color'> | undefined 
     .with(undefined, () => undefined)
     .exhaustive()
 
-type InstanceContextType = {
+export type InstanceContextType = {
   instance: Tables<'instance'>
   entrants: Tables<'entrant'>[]
   flags: Record<string, any>
@@ -85,7 +85,7 @@ type InstanceContextProviderProps = {
   children: ReactNode | ReactNode[]
 }
 
-const InstanceContext = createContext<InstanceContextType>(
+export const InstanceContext = createContext<InstanceContextType>(
   {} as InstanceContextType
   // the "as InstanceContextType" here means it is possible instance might have an unchecked undefined
   // however since the InstanceContextProviderProps will always be setting this, it should be fine

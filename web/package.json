@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@atproto/oauth-client-browser": "0.6.2",
     "@marsidev/react-turnstile": "1.7.0",
     "@modelcontextprotocol/server": "^2.0.0",
     "@next/third-parties": "16.5.3",
