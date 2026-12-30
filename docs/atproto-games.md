@@ -91,7 +91,16 @@ GET  /at/ios-client-metadata.json
 ```
 
 `/api/at/thread` gives the state of the game at one record. With `follow=1`, it gives the state at the end of the
-longest line that goes through the record (if two lines have the same length, the line with the newest record).
+longest line that goes through the record. With `follow=game`, it gives the state at the end of the main line of the
+game. The iOS app shows only the main line.
+
+The main line is the same for all the players. It starts at the first record. At a record with more than one reply:
+
+- A reply that a different account answered stands. If there is more than one such reply, the reply with the
+  longest line stands.
+- If no reply was answered, the newest reply stands: the player took back the older replies.
+
+Thus a player can take back a move until a different player replies to it.
 
 | Field                                                   | Contents                                                                                                         |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -107,8 +116,8 @@ longest line that goes through the record (if two lines have the same length, th
 | `refused`                                               | The record that broke a rule, and the reason.                                                                    |
 | `replies`, `tips`                                       | The replies to `tip`, and the ends of the lines that go through it.                                              |
 
-`/api/at/games` gives the games that have a record in the repo of an account. Each game is at the end of its longest
-line from the first record, thus all the players of a game get the same line.
+`/api/at/games` gives the games that have a record in the repo of an account. Each game is at the end of its main
+line.
 
 `/api/at/completions` gives the words that can come next in a command, after a list of commands. It reads nothing
 from the network, thus a client can ask for each word while the player composes a command.
