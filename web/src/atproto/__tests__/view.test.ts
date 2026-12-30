@@ -6,7 +6,7 @@ import { Node, refOf } from '../records'
 import { createSource } from '../source'
 import { judge, movers } from '../thread'
 import { addNodes } from '../tree'
-import { view, View } from '../view'
+import { legalAfter, listing, view, View } from '../view'
 import { ALICE, BOB, CAROL, extend, gameNode, lobby, playOn, started } from './fixtures'
 import { fakeNetwork } from './network'
 
@@ -98,12 +98,90 @@ d('view', () => {
     })
   })
 
+  d('with follow', () => {
+    const found = view(addNodes({}, all), main[2].uri, { ...options, follow: true }) as View
+    test('goes to the end of the longest line', () => {
+      expect(found.uri).toBe(last(side)!.uri)
+      expect(found.tip).toStrictEqual(refOf(last(side)!))
+      expect(found.tips).toStrictEqual([])
+    })
+    test('names the record before the end, for a step back', () =>
+      expect(found.parent).toStrictEqual(refOf(side[side.length - 2])))
+    test('stays at a record that has no replies', () =>
+      expect(view(addNodes({}, main), last(main)!.uri, { ...options, follow: true })?.uri).toBe(last(main)!.uri))
+  })
+
+  test('the first record has no record before it', () => expect(viewOf(lobby(), lobby()[0].uri).parent).toBeUndefined())
+
+  test('names the color of the player whose turn it is', () => {
+    const found = viewOf(main, last(main)!.uri)
+    const [mover] = found.movers
+    expect(found.seats.find(({ did }) => did === mover)?.color).toBe(found.active_color)
+    expect(viewOf(lobby(), lobby()[0].uri).active_color).toBeUndefined()
+  })
+
   test('of a record that the rules refuse shows the game before that record, and the reason', () => {
     const found = viewOf(all, cheat.uri)
     expect(found.tip).toStrictEqual(refOf(last(main)!))
     expect(found.refused?.uri).toBe(cheat.uri)
     expect(found.refused?.reason).toBe('It is not the turn of this player.')
   })
+})
+
+d('legalAfter', () => {
+  const found = viewOf(main, last(main)!.uri)
+  test('gives the same words as the view, with no tree', () => {
+    const { partial, partial_is_complete_command, completions, completions_left_out } = found
+    expect(legalAfter(found.commands, [])).toStrictEqual({
+      partial,
+      partial_is_complete_command,
+      completions,
+      completions_left_out,
+    })
+  })
+  test('gives the words after the first words of a command', () => {
+    const [word] = found.completions ?? []
+    expect(legalAfter(found.commands, [word])?.completions).toStrictEqual(
+      viewOf(main, last(main)!.uri, [word]).completions
+    )
+  })
+  test('is undefined for commands that are not a game that started', () => {
+    expect(legalAfter(['CONFIG 2 france long'], [])).toBeUndefined()
+    expect(legalAfter(['nonsense'], [])).toBeUndefined()
+    expect(legalAfter([], [])).toBeUndefined()
+  })
+})
+
+d('listing', () => {
+  const tree = addNodes({}, all)
+  test('is the game at the end of its longest line', () => {
+    const found = listing(tree, main[0].uri, ALICE, options)
+    expect(found?.instance_id).toBe(main[0].uri)
+    expect(found?.tip).toBe(last(side)!.uri)
+    expect(found?.status).toBe('PLAYING')
+    expect(found?.move_count).toBe(side.length - 2)
+    expect(found?.updated_at).toBe(last(side)!.createdAt)
+  })
+  test('names the seats of the account with the names of the website', () => {
+    expect(listing(tree, main[1].uri, ALICE, options)?.my_colors).toStrictEqual(['red'])
+    expect(listing(tree, main[1].uri, BOB, options)?.my_colors).toStrictEqual(['blue'])
+    expect(listing(tree, main[1].uri, CAROL, options)?.my_colors).toStrictEqual([])
+  })
+  test('says whose turn it is', () => {
+    const [mover] = movers(judge(side))
+    const other = mover === ALICE ? BOB : ALICE
+    expect(listing(tree, main[1].uri, mover, options)?.my_turn).toBe(true)
+    expect(listing(tree, main[1].uri, other, options)?.my_turn).toBe(false)
+    expect(listing(tree, main[1].uri, ALICE, options)?.active_color).toBe(mover === ALICE ? 'red' : 'blue')
+  })
+  test('a game that did not start is in SETUP', () => {
+    const found = listing(addNodes({}, lobby()), lobby()[0].uri, ALICE, options)
+    expect(found?.status).toBe('SETUP')
+    expect(found?.my_turn).toBe(false)
+    expect(found?.active_color).toBeUndefined()
+  })
+  test('is undefined when the record is not known', () =>
+    expect(listing(tree, 'at://x/y/z', ALICE, options)).toBeUndefined())
 })
 
 d('readGame', () => {

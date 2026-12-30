@@ -77,27 +77,44 @@ It cannot read or write posts, follows or messages, and it cannot delete or chan
 The sign-in form resolves a handle with a route of this website (`/xrpc/com.atproto.identity.resolveHandle`), so that
 a handle does not go to a server of a third party.
 
-## The state route, for a client with no game engine
+## The routes for a client with no game engine
+
+The iOS app has no copy of the game engine. It writes its records directly to the PDS of the player, and it reads
+the state of a game from these routes. The routes keep nothing: they read the public records from the network, and
+replay them.
 
 ```
-GET /api/at/thread?uri=<AT-URI>&partial=<first words of a command>
+GET  /api/at/thread?uri=<AT-URI>&partial=<first words of a command>&follow=1
+GET  /api/at/games?did=<DID>
+POST /api/at/completions   { "commands": [...], "partial": [...] }
+GET  /at/ios-client-metadata.json
 ```
 
-The route reads the game from the network, replays it, and gives JSON. It keeps nothing. The iOS app can use it to
-show a game, and write its own records directly to the PDS of the player.
+`/api/at/thread` gives the state of the game at one record. With `follow=1`, it gives the state at the end of the
+longest line that goes through the record (if two lines have the same length, the line with the newest record).
 
 | Field                                                   | Contents                                                                                                         |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `root`, `tip`                                           | The strong references for `reply.root` and `reply.parent` of the next record.                                    |
+| `parent`                                                | The record before `tip`. A reply to it starts a different line (a step back).                                    |
 | `phase`                                                 | `lobby`, `playing` or `finished`.                                                                                |
 | `config`, `seats`, `commands`                           | The setup, the seats (`color`, `did`) and the commands of this line.                                             |
-| `movers`                                                | The DIDs of the accounts that can make the next move.                                                            |
+| `movers`, `active_color`                                | The DIDs of the accounts that can make the next move, and the color whose turn it is.                            |
 | `lobby`                                                 | Before the start: `seat_commands`, `can_start` (DIDs) and `start_command`.                                       |
 | `state`, `score`                                        | The state of the game engine at this record (the same shape as `get_game` with detail `full` of the MCP server). |
 | `partial`, `completions`, `partial_is_complete_command` | The words that can come next in a command (the same as `get_legal_moves`).                                       |
 | `uses_timestamps`                                       | If true, the client must put ` #<ISO 8601 time>` at the end of each command.                                     |
 | `refused`                                               | The record that broke a rule, and the reason.                                                                    |
 | `replies`, `tips`                                       | The replies to `tip`, and the ends of the lines that go through it.                                              |
+
+`/api/at/games` gives the games that have a record in the repo of an account. Each game is at the end of its longest
+line from the first record, thus all the players of a game get the same line.
+
+`/api/at/completions` gives the words that can come next in a command, after a list of commands. It reads nothing
+from the network, thus a client can ask for each word while the player composes a command.
+
+`/at/ios-client-metadata.json` is the description of the iOS app as a native OAuth client. Its callback is the name
+of the host in reverse: `com.kennerspiel:/oauth`.
 
 ## Settings
 

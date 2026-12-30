@@ -1,8 +1,16 @@
 import { control, GameState, GameStatusEnum } from 'hathora-et-labora-game'
-import { isEmpty, last, map, omit, pluck, take, uniq } from 'ramda'
-import { applyCommand, stampCommand, usesTimestamps } from '@/mcp/engine'
+import { filter, isEmpty, last, map, omit, pluck, take, uniq } from 'ramda'
+import {
+  activePlayerColor,
+  applyCommand,
+  asPlaying,
+  engineColorToEntrantColor,
+  replay,
+  stampCommand,
+  usesTimestamps,
+} from '@/mcp/engine'
 import { Node, refOf } from './records'
-import { configOf, freeColors, isFull, judge, movers, phaseOf, seatLine, startLine, Thread } from './thread'
+import { configOf, freeColors, isFull, judge, movers, phaseOf, seatLine, startLine, Seat, Thread } from './thread'
 import { acceptedReplies, lineTo, movesAfter, threadsOf, tipsAfter, Tree } from './tree'
 
 // What a client with no copy of the game engine must know to show one record of a game, and to make the
@@ -17,6 +25,8 @@ export type ViewOptions = {
   seed: number
   /** The time of the view, in seconds. Variants with random draws put it on the START command. */
   seconds: number
+  /** Go to the end of the game: the view is of the last record of the longest line through the record. */
+  follow?: boolean
 }
 
 const brief = ({ uri, cid, did, command, createdAt }: Node) => ({ uri, cid, did, command, created_at: createdAt })
@@ -42,15 +52,11 @@ const lobbyOf = (thread: Thread, options: ViewOptions) =>
         start_command: startCommand(thread, options),
       }
 
-const playOf = (thread: Thread, partial: string[]) => {
-  const { state } = thread
-  if (!isPlayable(state)) return undefined
-  const { completion = [], score } = control(state, partial)
+/** The words that can come next in a command, for a state of the game. */
+export const legal = (state: GameState, partial: string[]) => {
   const playing = state.status === GameStatusEnum.PLAYING
-  const completions = playing ? completion : []
+  const completions = playing ? (control(state, partial).completion ?? []) : []
   return {
-    state: omit(['randGen'], state),
-    score,
     partial,
     partial_is_complete_command: playing && !isEmpty(partial) && applyCommand(state, partial) !== undefined,
     completions: take(MAX_COMPLETIONS, completions),
@@ -59,12 +65,22 @@ const playOf = (thread: Thread, partial: string[]) => {
 }
 
 /**
- * The view of the record at `uri`. The result is undefined when the tree does not have the line to that record.
- *
- * To make the next record, a client writes a `com.kennerspiel.ora.move` record with `reply.root` = `root`,
- * `reply.parent` = `tip`, and a command from `lobby` or from `completions`.
+ * The same as `legal`, for a list of commands. This needs no read from the network, thus a client can ask
+ * for each word of a command while the player composes it. The result is undefined when the commands are not a game.
  */
-export const view = (tree: Tree, uri: string, options: ViewOptions) => {
+export const legalAfter = (commands: string[], partial: string[]) => {
+  const state = replay(commands)
+  return isPlayable(state) ? legal(state, partial) : undefined
+}
+
+const playOf = (thread: Thread, partial: string[]) => {
+  const { state } = thread
+  return isPlayable(state)
+    ? { state: omit(['randGen'], state), score: control(state, partial).score, ...legal(state, partial) }
+    : undefined
+}
+
+const viewAt = (tree: Tree, uri: string, options: ViewOptions) => {
   const line = lineTo(tree, uri)
   if (line === undefined) return undefined
   const threads = threadsOf(tree)
@@ -74,16 +90,23 @@ export const view = (tree: Tree, uri: string, options: ViewOptions) => {
   const [first] = thread.nodes
   const tip = last(thread.nodes)
   if (first === undefined || tip === undefined) return undefined
+  const playing = asPlaying(thread.state)
   const { refused } = thread
+  const before = thread.nodes[thread.nodes.length - 2]
   return {
     uri,
     root: refOf(first),
     tip: refOf(tip),
+    // the record before `tip`. A reply to it starts a different line of the game.
+    parent: before && refOf(before),
+    updated_at: tip.createdAt,
     phase: phaseOf(thread),
     config: configOf(thread),
     seats: thread.seats,
     // the accounts that can make the next move
     movers: movers(thread),
+    // the color of the player whose turn it is
+    active_color: playing?.status === GameStatusEnum.PLAYING ? activePlayerColor(playing) : undefined,
     commands: thread.commands,
     // in such a variant, each command after CONFIG and SEAT must end with ` #<ISO 8601 time, to the second>`
     uses_timestamps: usesTimestamps(thread.commands),
@@ -99,4 +122,43 @@ export const view = (tree: Tree, uri: string, options: ViewOptions) => {
   }
 }
 
-export type View = NonNullable<ReturnType<typeof view>>
+export type View = NonNullable<ReturnType<typeof viewAt>>
+
+/**
+ * The view of the record at `uri`. The result is undefined when the tree does not have the line to that record.
+ *
+ * To make the next record, a client writes a `com.kennerspiel.ora.move` record with `reply.root` = `root`,
+ * `reply.parent` = `tip`, and a command from `lobby` or from `completions`.
+ */
+export const view = (tree: Tree, uri: string, options: ViewOptions): View | undefined => {
+  const here = viewAt(tree, uri, options)
+  const [end] = options.follow ? (here?.tips ?? []) : []
+  return end === undefined ? here : viewAt(tree, end.uri, options)
+}
+
+const STATUS = { empty: 'SETUP', lobby: 'SETUP', playing: 'PLAYING', finished: 'FINISHED' } as const
+
+/**
+ * One line of the list of games of an account: the game at the end of its longest line.
+ * The colors are the names that the website uses for a seat (red, green, blue, white).
+ */
+export const listing = (tree: Tree, uri: string, did: string, options: ViewOptions) => {
+  const found = view(tree, uri, { ...options, follow: true })
+  return (
+    found && {
+      instance_id: found.root.uri,
+      tip: found.tip.uri,
+      my_colors: map(
+        (seat: Seat) => engineColorToEntrantColor(seat.color),
+        filter((seat: Seat) => seat.did === did, found.seats)
+      ),
+      status: STATUS[found.phase],
+      active_color: engineColorToEntrantColor(found.active_color),
+      my_turn: found.movers.includes(did),
+      move_count: found.commands.length,
+      updated_at: found.updated_at,
+    }
+  )
+}
+
+export type Listing = NonNullable<ReturnType<typeof listing>>

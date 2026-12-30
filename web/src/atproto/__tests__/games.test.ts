@@ -1,7 +1,7 @@
 import { last, map, pluck } from 'ramda'
-import { describe as d, it as test, expect } from '../../../testHelpers'
-import { BOB, extend, gameNode, lobby } from '../../../atproto/__tests__/fixtures'
-import { gamesOf } from '../yourGames'
+import { describe as d, it as test, expect } from '../../testHelpers'
+import { BOB, extend, gameNode, lobby } from './fixtures'
+import { gamesOf } from '../games'
 
 // the records in the repo of bob: one game that bob made, and the reply of bob to the game of alice
 const theirs = lobby()

@@ -1,5 +1,14 @@
 import { describe as d, it as test, expect } from '../../testHelpers'
-import { CALLBACK_PATH, clientMetadata, isLoopback, METADATA_PATH, SCOPE } from '../client'
+import {
+  CALLBACK_PATH,
+  clientMetadata,
+  isLoopback,
+  METADATA_PATH,
+  nativeClientMetadata,
+  nativeRedirect,
+  nativeScheme,
+  SCOPE,
+} from '../client'
 import { didOfText, didOfTxt, dnsName, isDid, isHandle, normalizeHandle, wellKnownUrl } from '../handle'
 
 const DID = 'did:plc:ewvi7nxzyoun6zhxrhs64oiz'
@@ -69,5 +78,19 @@ d('client', () => {
     expect(metadata.client_id.startsWith('http://localhost?')).toBe(true)
     expect(metadata.redirect_uris).toStrictEqual(['http://127.0.0.1:3000/at/callback'])
     expect(new URL(metadata.client_id).searchParams.get('scope')).toBe(SCOPE)
+  })
+  test('the callback of a native app has the name of the host in reverse as its scheme', () => {
+    expect(nativeScheme('https://kennerspiel.com')).toBe('com.kennerspiel')
+    expect(nativeScheme('https://www.kennerspiel.com')).toBe('com.kennerspiel.www')
+    expect(nativeRedirect('https://kennerspiel.com')).toBe('com.kennerspiel:/oauth')
+  })
+  test('the iOS app is a native public client', () => {
+    const metadata = nativeClientMetadata('https://kennerspiel.com')
+    expect(metadata.client_id).toBe('https://kennerspiel.com/at/ios-client-metadata.json')
+    expect(metadata.application_type).toBe('native')
+    expect(metadata.redirect_uris).toStrictEqual(['com.kennerspiel:/oauth'])
+    expect(metadata.scope).toBe(SCOPE)
+    expect(metadata.token_endpoint_auth_method).toBe('none')
+    expect(metadata.dpop_bound_access_tokens).toBe(true)
   })
 })

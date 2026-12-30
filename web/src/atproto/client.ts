@@ -44,6 +44,26 @@ const loopback = (origin: string) => {
   }
 }
 
+export const NATIVE_METADATA_PATH = '/at/ios-client-metadata.json'
+
+/** The scheme of the callback of a native app: the name of the host of the client, with its parts in reverse. */
+export const nativeScheme = (origin: string): string => new URL(origin).hostname.split('.').reverse().join('.')
+
+/** The address that the PDS sends the person back to, in the iOS app. */
+export const nativeRedirect = (origin: string): string => `${nativeScheme(origin)}:/oauth`
+
+/** The description of the iOS app as an OAuth client. A native app is a public client too. */
+export const nativeClientMetadata = (origin: string) => ({
+  ...common,
+  client_id: `${origin}${NATIVE_METADATA_PATH}`,
+  client_name: 'Kennerspiel for iOS',
+  client_uri: origin,
+  policy_uri: `${origin}/policy/privacy`,
+  tos_uri: `${origin}/policy/terms`,
+  redirect_uris: [nativeRedirect(origin)],
+  application_type: 'native',
+})
+
 export type ClientMetadata = ReturnType<typeof hosted> | ReturnType<typeof loopback>
 
 export const isLoopback = (origin: string): boolean => LOOPBACK.test(origin)
