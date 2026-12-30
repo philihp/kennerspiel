@@ -25,7 +25,7 @@ export const Instance = ({ instance, entrants = [] }: Props) => {
       </b>
       <hr />
       {(entrants ?? []).map((entrant) => (
-        <div key={entrant.profile_id}>
+        <div key={entrant.color}>
           <PlayerDot color={entrant.color.slice(0, 1).toUpperCase() as PlayerColor} />
           {entrant.profile_id}
         </div>

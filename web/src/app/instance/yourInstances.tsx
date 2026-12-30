@@ -4,6 +4,7 @@ import { Instance } from '@/components/instance'
 import { Tables } from '@/supabase.types'
 import { createClient } from '@/utils/supabase/client'
 import { User } from '@supabase/supabase-js'
+import { uniqBy } from 'ramda'
 import { useCallback, useEffect, useState } from 'react'
 
 type Props = {
@@ -40,7 +41,8 @@ export const YourInstances = ({ user }: Props) => {
               entrant,
             } as InstanceWithEntrants
           }) ?? []
-        setInstances(newData)
+        // a player with more than one seat has one row for each seat
+        setInstances(uniqBy(({ id }) => id, newData))
       })
   }, [setInstances, userId])
 
