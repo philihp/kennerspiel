@@ -82,6 +82,7 @@ a handle does not go to a server of a third party.
 The iOS app has no copy of the game engine. It writes its records directly to the PDS of the player, and it reads
 the state of a game from these routes. The routes keep nothing: they read the public records from the network, and
 replay them.
+[ios/README.md](../ios/README.md) tells how the app uses them.
 
 ```
 GET  /api/at/thread?uri=<AT-URI>&partial=<first words of a command>&follow=1
@@ -109,7 +110,7 @@ Thus a player can take back a move until a different player replies to it.
 | `phase`                                                 | `lobby`, `playing` or `finished`.                                                                                |
 | `config`, `seats`, `commands`                           | The setup, the seats (`color`, `did`) and the commands of this line.                                             |
 | `movers`, `active_color`                                | The DIDs of the accounts that can make the next move, and the color whose turn it is.                            |
-| `lobby`                                                 | Before the start: `seat_commands`, `can_start` (DIDs) and `start_command`.                                       |
+| `lobby`                                                 | Before the start: `free_colors`, `seat_commands`, `can_start` (DIDs) and `start_command`.                        |
 | `state`, `score`                                        | The state of the game engine at this record (the same shape as `get_game` with detail `full` of the MCP server). |
 | `partial`, `completions`, `partial_is_complete_command` | The words that can come next in a command (the same as `get_legal_moves`).                                       |
 | `uses_timestamps`                                       | If true, the client must put ` #<ISO 8601 time>` at the end of each command.                                     |
