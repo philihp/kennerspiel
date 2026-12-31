@@ -7,6 +7,7 @@ import { clientMetadata } from '@/atproto/client'
 import { ALLOW_HTTP, HANDLE_RESOLVER, PLC_URL } from '@/atproto/env'
 import { GAME, gameRecord, MOVE, moveRecord, Node, StrongRef } from '@/atproto/records'
 import { createSource, httpJson, Source } from '@/atproto/source'
+import { CURRENT_RULES } from '@/atproto/rules'
 
 // The atproto account of the person, and the two things that the website does with it:
 // it reads public game records from the network, and it writes game records to the PDS of the person.
@@ -128,7 +129,7 @@ export const AtprotoContextProvider = ({ children }: { children: ReactNode | Rea
   const createGame = useCallback(
     async (command: string): Promise<Node> => {
       if (session === undefined) throw new Error('Sign in to make a game.')
-      return source.learn(await write(session, GAME, gameRecord(command, now())))
+      return source.learn(await write(session, GAME, gameRecord(command, now(), CURRENT_RULES)))
     },
     [session, source]
   )

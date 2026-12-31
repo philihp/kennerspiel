@@ -19,6 +19,10 @@ func threadURL(_ uri: String, follow: Bool = true) -> String {
 
 let createRecordURL = "https://pds.test/xrpc/com.atproto.repo.createRecord"
 
+let rulesURL = Wire.url(site.site, path: "/api/at/rules").absoluteString
+
+let currentRules: Scripted = .ok(#"{"rules":"hathora-et-labora-game@0.22.0"}"#)
+
 @Suite("Games on atproto: the service of the app")
 struct PDSGameServiceTests {
     /// A service of an account. One transport answers for the website and for the PDS.
@@ -200,14 +204,19 @@ struct PDSGameServiceTests {
     @Test func aNewGameIsAGameRecordAndASeatRecord() async throws {
         let root = "at://did:plc:alice/com.kennerspiel.ora.game/000"
         let seat = "at://did:plc:alice/com.kennerspiel.ora.move/001"
-        let transport = ScriptedTransport([created(root), created(seat), .ok(waitingThreadFixture)])
+        let transport = ScriptedTransport([currentRules, created(root), created(seat), .ok(waitingThreadFixture)])
         let lobby = try await makeService(transport).createGame(color: .red, players: 2, setup: LobbySetup(length: "short"))
-        #expect(transport.urls == [createRecordURL, createRecordURL, threadURL(seat)])
+        #expect(transport.urls == [rulesURL, createRecordURL, createRecordURL, threadURL(seat)])
         #expect(transport.bodies == [
             [
                 "repo": .string(alice),
                 "collection": "com.kennerspiel.ora.game",
-                "record": ["$type": "com.kennerspiel.ora.game", "command": "CONFIG 2 france short", "createdAt": "2026-12-30T12:00:00.000Z"],
+                "record": [
+                    "$type": "com.kennerspiel.ora.game",
+                    "command": "CONFIG 2 france short",
+                    "createdAt": "2026-12-30T12:00:00.000Z",
+                    "rules": "hathora-et-labora-game@0.22.0",
+                ],
             ],
             [
                 "repo": .string(alice),
@@ -226,7 +235,7 @@ struct PDSGameServiceTests {
     }
 
     @Test func aSoloVariantIsInTheFirstRecord() async throws {
-        let transport = ScriptedTransport([created(gameURI), created(moveTip), .ok(waitingThreadFixture)])
+        let transport = ScriptedTransport([currentRules, created(gameURI), created(moveTip), .ok(waitingThreadFixture)])
         _ = try await makeService(transport).createGame(color: .green, players: 1, setup: LobbySetup(country: "ireland", variant: "robbins!"))
         #expect(transport.bodies.map { $0["record"]["command"] } == ["CONFIG 1 ireland long robbins!", "SEAT G"])
     }

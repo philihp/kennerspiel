@@ -15,6 +15,11 @@
             "description": "The CONFIG command of the game engine: CONFIG <players 1-4> <france|ireland> <long|short> [variant].",
             "maxLength": 256
           },
+          "rules": {
+            "type": "string",
+            "description": "The version of the game engine whose rules the game uses: <npm package>@<version>, for example hathora-et-labora-game@0.22.0. It does not change after the game starts. A reader that has a different version of the engine must show that the outcome can be different. Records made before 2026-12-31 do not have it.",
+            "maxLength": 128
+          },
           "createdAt": {
             "type": "string",
             "format": "datetime"

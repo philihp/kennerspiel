@@ -9,7 +9,7 @@ A game is a thread of records. The schemas are in [`lexicons/`](../lexicons/com/
 
 | Record                     | Where                                    | Contents                                                          |
 | -------------------------- | ---------------------------------------- | ----------------------------------------------------------------- |
-| `com.kennerspiel.ora.game` | The repo of the person who made the game | `command`: the `CONFIG` command. `createdAt`.                     |
+| `com.kennerspiel.ora.game` | The repo of the person who made the game | `command`: the `CONFIG` command. `rules`. `createdAt`.            |
 | `com.kennerspiel.ora.move` | The repo of the person who replies       | `command`: one command. `reply`: `{ root, parent }`. `createdAt`. |
 
 `reply` has the same shape as the reply of a Bluesky post. `root` is the game record. `parent` is the record before this
@@ -21,6 +21,12 @@ The line of records from the game record to a reply is one line of the game:
 2. `SEAT R`, `SEAT B` (one reply for each seat; the account that writes the reply gets the seat)
 3. `START 23640 R B` (a reply by a player with a seat; the colors are in the sequence in which the seats were taken)
 4. `FELL_TREES 1 0`, `COMMIT`, `USE LR1`, ... (one reply for each command of the game engine)
+
+`rules` is the version of the game engine (the npm package) whose rules the game uses, for example
+`hathora-et-labora-game@0.22.0`. The client writes it when it makes the game, from `GET /api/at/rules`, and it does not
+change. A change to the rules must not change a game that started before it. Game records made before 2026-12-31 do not
+have `rules`. Today the website replays all the games with its one engine. When a game names a different version, the
+page and the `rules_differ` field of `/api/at/thread` say so (see [`web/src/atproto/rules.ts`](../web/src/atproto/rules.ts)).
 
 A reply to an earlier record starts a second line. Thus a game is a tree, and each leaf is a different end of the game.
 
@@ -93,6 +99,7 @@ PDS: the website and the app find the PDS of an account from its DID document.
 GET  /api/at/thread?uri=<AT-URI>&partial=<first words of a command>&follow=1
 GET  /api/at/games?did=<DID>
 POST /api/at/completions   { "commands": [...], "partial": [...] }
+GET  /api/at/rules         the version of the game engine for a new game record
 GET  /at/ios-client-metadata.json
 ```
 

@@ -10,6 +10,7 @@ import {
   usesTimestamps,
 } from '@/mcp/engine'
 import { Node, refOf } from './records'
+import { CURRENT_RULES, rulesDiffer } from './rules'
 import { configOf, freeColors, isFull, judge, movers, phaseOf, seatLine, startLine, Seat, Thread } from './thread'
 import { acceptedReplies, lineTo, mainTip, movesAfter, Replies, Threads, threadsOf, tipsAfter, Tree } from './tree'
 
@@ -103,6 +104,11 @@ const viewAt = (tree: Tree, threads: Threads, replies: Replies, uri: string, opt
     updated_at: tip.createdAt,
     phase: phaseOf(thread),
     config: configOf(thread),
+    // the version of the game engine that the game record names (none on old records), and the version that
+    // this server replays it with. When they differ, the state can be different from the state of its rules.
+    rules: first.rules,
+    replayed_with: CURRENT_RULES,
+    rules_differ: rulesDiffer(first.rules),
     seats: thread.seats,
     // the accounts that can make the next move
     movers: movers(thread),

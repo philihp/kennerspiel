@@ -14,7 +14,8 @@ export const MOVE = 'com.kennerspiel.ora.move'
 export type StrongRef = { uri: string; cid: string }
 export type Reply = { root: StrongRef; parent: StrongRef }
 
-export type GameRecord = { $type: typeof GAME; command: string; createdAt: string }
+// `rules` is the version of the game engine: `hathora-et-labora-game@0.22.0` (see rules.ts). Old records have none.
+export type GameRecord = { $type: typeof GAME; command: string; createdAt: string; rules?: string }
 export type MoveRecord = { $type: typeof MOVE; command: string; createdAt: string; reply: Reply }
 
 // what com.atproto.repo.getRecord and listRecords give for one record
@@ -28,6 +29,8 @@ export type Node = {
   command: string
   createdAt: string
   reply?: Reply
+  // only on the first record of a game
+  rules?: string
 }
 
 export type AtUri = { did: string; collection: string; rkey: string }
@@ -72,6 +75,7 @@ const isMove: (record: RepoRecord) => boolean = both(inCollection(MOVE), propSat
 export const toNode = (record: RepoRecord): Node | undefined => {
   if (!isGame(record) && !isMove(record)) return undefined
   const { command, createdAt, reply } = record.value as MoveRecord
+  const { rules } = record.value as GameRecord
   const { did } = parseAtUri(record.uri) as AtUri
   return {
     uri: record.uri,
@@ -80,10 +84,16 @@ export const toNode = (record: RepoRecord): Node | undefined => {
     command,
     createdAt,
     ...(reply ? { reply: { root: refOf(reply.root), parent: refOf(reply.parent) } } : {}),
+    ...(reply === undefined && isString(rules) ? { rules } : {}),
   }
 }
 
-export const gameRecord = (command: string, createdAt: string): GameRecord => ({ $type: GAME, command, createdAt })
+export const gameRecord = (command: string, createdAt: string, rules: string): GameRecord => ({
+  $type: GAME,
+  command,
+  createdAt,
+  rules,
+})
 
 export const moveRecord = (command: string, createdAt: string, root: StrongRef, parent: StrongRef): MoveRecord => ({
   $type: MOVE,
