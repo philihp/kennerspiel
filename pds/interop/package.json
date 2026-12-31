@@ -1,0 +1,12 @@
+{
+  "name": "pds-interop",
+  "private": true,
+  "type": "module",
+  "description": "Checks the repositories of the Elixir PDS with the reference TypeScript libraries.",
+  "dependencies": {
+    "@atproto/crypto": "^0.4.5",
+    "@atproto/lex-cbor": "*",
+    "@atproto/lex-data": "*",
+    "@atproto/repo": "^0.13.0"
+  }
+}
