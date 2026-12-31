@@ -32,6 +32,9 @@ defmodule Pds.HttpClient do
           {:error, reason}
       end
     end
+  rescue
+    # A board has no certificate store of its own: set `:cacertfile`.
+    error -> {:error, error}
   end
 
   defp ssl do

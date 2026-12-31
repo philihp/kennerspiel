@@ -65,26 +65,61 @@ log('session: ok (login, refresh)')
 // ---- records ------------------------------------------------------------------------------
 
 const repo = agent.com.atproto.repo
-const root = (await repo.createRecord({ repo: did, collection: game, record: { command: 'CONFIG 2 france long', createdAt: new Date().toISOString() } })).data
+const root = (
+  await repo.createRecord({
+    repo: did,
+    collection: game,
+    record: {
+      command: 'CONFIG 2 france long',
+      createdAt: new Date().toISOString(),
+    },
+  })
+).data
 const ref = { uri: root.uri, cid: root.cid }
 const commands = ['SEAT R', 'START 1 RG', 'COMMIT']
 const moves = await commands.reduce(
   async (done, command) => {
     const list = await done
     const parent = list.at(-1)
-    const made = await repo.createRecord({ repo: did, collection: move, record: { command, reply: { root: ref, parent } } })
+    const made = await repo.createRecord({
+      repo: did,
+      collection: move,
+      record: { command, reply: { root: ref, parent } },
+    })
     return [...list, { uri: made.data.uri, cid: made.data.cid }]
   },
-  Promise.resolve([ref]),
+  Promise.resolve([ref])
 )
 const listed = (await repo.listRecords({ repo: handle, collection: move, reverse: true })).data.records
-assert.deepEqual(listed.map(({ value }) => value.command), commands)
+assert.deepEqual(
+  listed.map(({ value }) => value.command),
+  commands
+)
 assert.deepEqual(listed.at(-1).value.reply.parent, moves.at(-2))
 const rkey = root.uri.split('/').at(-1)
 assert.equal((await repo.getRecord({ repo: did, collection: game, rkey })).data.cid, root.cid)
-await repo.putRecord({ repo: did, collection: game, rkey: 'self', record: { command: 'one' } })
-await repo.putRecord({ repo: did, collection: game, rkey: 'self', record: { command: 'two' } })
-await repo.applyWrites({ repo: did, writes: [{ $type: 'com.atproto.repo.applyWrites#create', collection: move, value: { command: 'x' } }] })
+await repo.putRecord({
+  repo: did,
+  collection: game,
+  rkey: 'self',
+  record: { command: 'one' },
+})
+await repo.putRecord({
+  repo: did,
+  collection: game,
+  rkey: 'self',
+  record: { command: 'two' },
+})
+await repo.applyWrites({
+  repo: did,
+  writes: [
+    {
+      $type: 'com.atproto.repo.applyWrites#create',
+      collection: move,
+      value: { command: 'x' },
+    },
+  ],
+})
 await repo.deleteRecord({ repo: did, collection: game, rkey: 'self' })
 assert.deepEqual((await repo.describeRepo({ repo: did })).data.collections, [game, move])
 log('records: ok (create, list, get, put, batch, delete)')
@@ -111,8 +146,14 @@ const events = await new Promise((resolve, reject) => {
     return frames.length === 11 ? (socket.close(), resolve(frames)) : undefined
   }
 })
-assert.deepEqual(events.map(([, body]) => body.seq), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
-assert.deepEqual(events.slice(0, 3).map(([header]) => header.t), ['#identity', '#account', '#commit'])
+assert.deepEqual(
+  events.map(([, body]) => body.seq),
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+)
+assert.deepEqual(
+  events.slice(0, 3).map(([header]) => header.t),
+  ['#identity', '#account', '#commit']
+)
 const undo = async (treePromise, { action, path, prev }) => {
   const tree = await treePromise
   return action === 'create' ? tree.delete(path) : action === 'update' ? tree.update(path, prev) : tree.add(path, prev)
@@ -126,7 +167,7 @@ const checks = await Promise.all(
       const tree = MST.load(new MemoryBlockstore(blocks), decode(blocks.get(head)).data)
       const before = await body.ops.toReversed().reduce(undo, Promise.resolve(tree))
       return (await before.getPointer()).toString() === body.prevData.toString()
-    }),
+    })
 )
 assert.equal(checks.length, 8)
 assert.ok(checks.every(Boolean))
@@ -136,11 +177,18 @@ log('events: ok (11 events from cursor 0, each commit goes back to prevData)')
 
 const store = () => {
   const map = new Map()
-  return { set: async (key, value) => void map.set(key, value), get: async (key) => map.get(key), del: async (key) => void map.delete(key) }
+  return {
+    set: async (key, value) => void map.set(key, value),
+    get: async (key) => map.get(key),
+    del: async (key) => void map.delete(key),
+  }
 }
 const scope = `atproto repo:${game}?action=create repo:${move}?action=create`
 const client = new NodeOAuthClient({
-  clientMetadata: buildAtprotoLoopbackClientMetadata({ scope, redirect_uris: ['http://127.0.0.1:53999/callback'] }),
+  clientMetadata: buildAtprotoLoopbackClientMetadata({
+    scope,
+    redirect_uris: ['http://127.0.0.1:53999/callback'],
+  }),
   allowHttp: true,
   plcDirectoryUrl: plcUrl,
   handleResolver: pds,
@@ -151,8 +199,17 @@ const authorizeUrl = await client.authorize(handle, { scope })
 const page = await fetch(authorizeUrl)
 assert.equal(page.status, 200)
 const [, request] = (await page.text()).match(/name="request" value="([^"]+)"/)
-const form = new URLSearchParams({ request, identifier: handle, password, action: 'allow' })
-const answer = await fetch(`${pds}/oauth/authorize`, { method: 'POST', redirect: 'manual', body: form })
+const form = new URLSearchParams({
+  request,
+  identifier: handle,
+  password,
+  action: 'allow',
+})
+const answer = await fetch(`${pds}/oauth/authorize`, {
+  method: 'POST',
+  redirect: 'manual',
+  body: form,
+})
 assert.equal(answer.status, 303)
 const location = new URL(answer.headers.get('location'))
 const params = location.hash ? new URLSearchParams(location.hash.slice(1)) : location.searchParams
@@ -160,13 +217,33 @@ const { session } = await client.callback(params)
 assert.equal(session.did, did)
 
 const signedIn = new Agent(session)
-const made = await signedIn.com.atproto.repo.createRecord({ repo: did, collection: move, record: { command: 'BUILD', reply: { root: ref, parent: moves.at(-1) } } })
+const made = await signedIn.com.atproto.repo.createRecord({
+  repo: did,
+  collection: move,
+  record: { command: 'BUILD', reply: { root: ref, parent: moves.at(-1) } },
+})
 assert.match(made.data.uri, new RegExp(`^at://${did}/${move}/`))
-await assert.rejects(signedIn.com.atproto.repo.createRecord({ repo: did, collection: 'com.example.other', record: {} }))
-await assert.rejects(signedIn.com.atproto.repo.deleteRecord({ repo: did, collection: move, rkey: made.data.uri.split('/').at(-1) }))
+await assert.rejects(
+  signedIn.com.atproto.repo.createRecord({
+    repo: did,
+    collection: 'com.example.other',
+    record: {},
+  })
+)
+await assert.rejects(
+  signedIn.com.atproto.repo.deleteRecord({
+    repo: did,
+    collection: move,
+    rkey: made.data.uri.split('/').at(-1),
+  })
+)
 
 const restored = await client.restore(did, true)
-await new Agent(restored).com.atproto.repo.createRecord({ repo: did, collection: game, record: { command: 'CONFIG 1 france short' } })
+await new Agent(restored).com.atproto.repo.createRecord({
+  repo: did,
+  collection: game,
+  record: { command: 'CONFIG 1 france short' },
+})
 await restored.signOut()
 await assert.rejects(client.restore(did, true))
 log('oauth: ok (PAR, sign-in page, token, DPoP writes, scope limits, refresh, sign-out)')

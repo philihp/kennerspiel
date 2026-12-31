@@ -13,6 +13,15 @@ defmodule Pds.Admin do
          do: {:ok, account.did}
   end
 
+  @doc """
+  Asks a relay to read the event stream of this server, for example `"bsky.network"`.
+  Do this one time, after the server has its public HTTPS name.
+  """
+  def request_crawl(relay) do
+    body = Pds.Json.encode(%{"hostname" => Pds.config().hostname})
+    Pds.HttpClient.post_json("https://" <> relay <> "/xrpc/com.atproto.sync.requestCrawl", body)
+  end
+
   @doc "The accounts as `{handle, did, rev}`."
   def accounts do
     state = Store.state()

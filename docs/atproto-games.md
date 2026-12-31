@@ -84,6 +84,11 @@ the state of a game from these routes. The routes keep nothing: they read the pu
 replay them.
 [ios/README.md](../ios/README.md) tells how the app uses them.
 
+## A PDS of our own
+
+[pds/](../pds/README.md) is a PDS in Elixir for a GRiSP 2 board. Accounts on it can play as accounts on any other
+PDS: the website and the app find the PDS of an account from its DID document.
+
 ```
 GET  /api/at/thread?uri=<AT-URI>&partial=<first words of a command>&follow=1
 GET  /api/at/games?did=<DID>
@@ -143,16 +148,16 @@ All settings are optional. The defaults are the public services.
 `@atproto/dev-env` starts a PDS and a PLC directory on one computer:
 
 ```js
-import { TestNetworkNoAppView } from "@atproto/dev-env";
+import { TestNetworkNoAppView } from '@atproto/dev-env'
 const network = await TestNetworkNoAppView.create({
-  pds: { port: 2583, hostname: "localhost" },
+  pds: { port: 2583, hostname: 'localhost' },
   plc: { port: 2582 },
-});
-await network.getSeedClient().createAccount("alice", {
-  handle: "alice.test",
-  email: "alice@test.com",
-  password: "alice-pass",
-});
+})
+await network.getSeedClient().createAccount('alice', {
+  handle: 'alice.test',
+  email: 'alice@test.com',
+  password: 'alice-pass',
+})
 ```
 
 Then start the website on the loopback address, with the settings of that network:

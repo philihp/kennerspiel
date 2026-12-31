@@ -12,8 +12,7 @@ const dir = process.argv[2]
 const read = (name) => readFile(join(dir, name))
 const keypairs = { p256: P256Keypair, k256: Secp256k1Keypair }
 
-const paths = ({ creates }) =>
-  creates.map(({ collection, rkey, cid }) => `${collection}/${rkey} ${cid}`).sort()
+const paths = ({ creates }) => creates.map(({ collection, rkey, cid }) => `${collection}/${rkey} ${cid}`).sort()
 
 // The reverse of one write, as a relay does it to check `prevData`.
 const undo = async (treePromise, { action, path, prev }) => {

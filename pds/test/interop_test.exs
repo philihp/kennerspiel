@@ -110,7 +110,9 @@ defmodule Pds.InteropServerTest do
 
   # Plain HTTP to the local PLC directory of the test. `Pds.HttpClient` refuses local hosts.
   defp post(url, body) do
-    case :httpc.request(:post, {String.to_charlist(url), [], ~c"application/json", body}, [], body_format: :binary) do
+    case :httpc.request(:post, {String.to_charlist(url), [], ~c"application/json", body}, [],
+           body_format: :binary
+         ) do
       {:ok, {{_, status, _}, _, reply}} -> {:ok, status, reply}
       error -> error
     end
@@ -135,12 +137,23 @@ defmodule Pds.InteropServerTest do
     }
 
     context = fn ->
-      %{config: config, now: System.os_time(:microsecond), rand: &:crypto.strong_rand_bytes/1, get: fn _ -> {:error, :none} end, post: &post/2}
+      %{
+        config: config,
+        now: System.os_time(:microsecond),
+        rand: &:crypto.strong_rand_bytes/1,
+        get: fn _ -> {:error, :none} end,
+        post: &post/2
+      }
     end
 
     start_supervised!({Http, port: port, handler: &Api.call(&1, context.()), name: :interop_http})
-    {output, status} = System.cmd("node", ["interop/e2e.mjs", "#{port}", "#{plc}"], stderr_to_stdout: true)
+
+    {output, status} =
+      System.cmd("node", ["interop/e2e.mjs", "#{port}", "#{plc}"], stderr_to_stdout: true)
+
     assert status == 0, output
-    for part <- ~w(account session records export events oauth), do: assert(output =~ part <> ": ok", output)
+
+    for part <- ~w(account session records export events oauth),
+        do: assert(output =~ part <> ": ok", output)
   end
 end
