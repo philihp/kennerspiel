@@ -478,3 +478,65 @@ defmodule Pds.OAuthTest do
     assert check.(h <> "." <> c <> "." <> b64(<<0::512>>), 1000) == {:error, :invalid_dpop_proof}
   end
 end
+
+defmodule Pds.OAuthLimitTest do
+  use Pds.ApiCase
+  alias Pds.{Keys, Store}
+
+  test "old sign-in requests go away, and their number has a limit" do
+    key = Keys.generate(:p256)
+    nonce = get("/xrpc/_health").headers["dpop-nonce"]
+
+    push = fn ->
+      body = %{
+        client_id: "http://localhost",
+        redirect_uri: "http://127.0.0.1/",
+        response_type: "code",
+        code_challenge: "c",
+        code_challenge_method: "S256",
+        state: "s",
+        scope: "atproto"
+      }
+
+      post("/oauth/par",
+        body: body,
+        headers: %{"dpop" => dpop(key, "POST", "https://pds.test/oauth/par", %{"nonce" => nonce})}
+      )
+    end
+
+    assert push.().status == 201
+
+    full =
+      Enum.reduce(1..500, Store.state().requests, fn n, map ->
+        Map.put(map, "r#{n}", %{exp: div(Process.get(:clock), 1_000_000) + 100})
+      end)
+
+    :ok =
+      Store.transact(fn _, _ ->
+        {:ok, %{events: Enum.map(full, fn {id, request} -> {:request, id, request} end)}}
+      end)
+
+    assert push.().json["error"] == "temporarily_unavailable"
+
+    wait(240)
+    nonce = get("/xrpc/_health").headers["dpop-nonce"]
+
+    push = fn ->
+      post("/oauth/par",
+        body: %{
+          client_id: "http://localhost",
+          redirect_uri: "http://127.0.0.1/",
+          response_type: "code",
+          code_challenge: "c",
+          code_challenge_method: "S256",
+          state: "s",
+          scope: "atproto"
+        },
+        headers: %{"dpop" => dpop(key, "POST", "https://pds.test/oauth/par", %{"nonce" => nonce})}
+      )
+    end
+
+    assert push.().status == 201
+    assert map_size(Store.state().requests) == 2
+  end
+end

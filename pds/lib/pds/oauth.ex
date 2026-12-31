@@ -18,6 +18,7 @@ defmodule Pds.OAuth do
 
   @request_life 300
   @code_life 60
+  @max_requests 500
   @prefix "urn:ietf:params:oauth:request_uri:"
 
   def resource_metadata(config) do
@@ -100,16 +101,27 @@ defmodule Pds.OAuth do
          {:ok, client} <- client(input["client_id"], context),
          {:ok, grant} <- check_request(input, client) do
       id = token(context)
+      now = seconds(context)
+      request = Map.merge(grant, %{client: client, jkt: jkt, exp: now + @request_life})
 
-      event =
-        {:request, id,
-         Map.merge(grant, %{client: client, jkt: jkt, exp: seconds(context) + @request_life})}
+      Store.transact(fn state, _load ->
+        # Requests and codes that are too old go away with each new request.
+        old =
+          for {kind, map} <- [request: state.requests, code: state.codes],
+              {key, %{exp: exp}} <- map,
+              exp <= now,
+              do: {kind, key, nil}
 
-      :ok = Store.transact(fn _, _ -> {:ok, %{events: [event]}} end)
+        if map_size(state.requests) - length(old) < @max_requests do
+          reply = %{"request_uri" => @prefix <> id, "expires_in" => @request_life}
 
-      json(201, %{"request_uri" => @prefix <> id, "expires_in" => @request_life}, [
-        {"cache-control", "no-store"}
-      ])
+          {json(201, reply, [{"cache-control", "no-store"}]),
+           %{events: [{:request, id, request} | old]}}
+        else
+          description = "Too many sign-ins are in progress. Try again in some minutes."
+          {oauth_error(400, "temporarily_unavailable", description), %{events: old}}
+        end
+      end)
     else
       {:reply, reply} -> reply
       {:error, description} -> oauth_error(400, "invalid_request", description)

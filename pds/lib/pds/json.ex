@@ -6,6 +6,8 @@ defmodule Pds.Json do
   `encode/1` writes map keys in sorted sequence, thus equal values give equal text.
   """
 
+  @max_depth 64
+
   @spec encode(term) :: binary
   def encode(value), do: value |> enc() |> IO.iodata_to_binary()
 
@@ -45,7 +47,7 @@ defmodule Pds.Json do
 
   @spec decode(binary) :: {:ok, term} | :error
   def decode(text) when is_binary(text) do
-    {value, rest} = text |> ws() |> value()
+    {value, rest} = text |> ws() |> value(0)
     if ws(rest) == "", do: {:ok, value}, else: :error
   catch
     :bad_json -> :error
@@ -56,37 +58,39 @@ defmodule Pds.Json do
   defp ws(<<c, rest::binary>>) when c in ~c" \t\n\r", do: ws(rest)
   defp ws(rest), do: rest
 
-  defp value(<<"null", rest::binary>>), do: {nil, rest}
-  defp value(<<"true", rest::binary>>), do: {true, rest}
-  defp value(<<"false", rest::binary>>), do: {false, rest}
-  defp value(<<?", rest::binary>>), do: string(rest, "")
-  defp value(<<?[, rest::binary>>), do: rest |> ws() |> array([])
-  defp value(<<?{, rest::binary>>), do: rest |> ws() |> object([])
-  defp value(<<c, _::binary>> = text) when c == ?- or c in ?0..?9, do: number(text)
-  defp value(_), do: throw(:bad_json)
+  # A limit on the depth keeps the memory of a hostile body small.
+  defp value(_text, depth) when depth > @max_depth, do: throw(:bad_json)
+  defp value(<<"null", rest::binary>>, _depth), do: {nil, rest}
+  defp value(<<"true", rest::binary>>, _depth), do: {true, rest}
+  defp value(<<"false", rest::binary>>, _depth), do: {false, rest}
+  defp value(<<?", rest::binary>>, _depth), do: string(rest, "")
+  defp value(<<?[, rest::binary>>, depth), do: rest |> ws() |> array([], depth + 1)
+  defp value(<<?{, rest::binary>>, depth), do: rest |> ws() |> object([], depth + 1)
+  defp value(<<c, _::binary>> = text, _depth) when c == ?- or c in ?0..?9, do: number(text)
+  defp value(_, _depth), do: throw(:bad_json)
 
-  defp array(<<?], rest::binary>>, []), do: {[], rest}
+  defp array(<<?], rest::binary>>, [], _depth), do: {[], rest}
 
-  defp array(text, acc) do
-    {item, rest} = value(text)
+  defp array(text, acc, depth) do
+    {item, rest} = value(text, depth)
 
     case ws(rest) do
-      <<?,, rest::binary>> -> rest |> ws() |> array([item | acc])
+      <<?,, rest::binary>> -> rest |> ws() |> array([item | acc], depth)
       <<?], rest::binary>> -> {Enum.reverse([item | acc]), rest}
       _ -> throw(:bad_json)
     end
   end
 
-  defp object(<<?}, rest::binary>>, []), do: {%{}, rest}
+  defp object(<<?}, rest::binary>>, [], _depth), do: {%{}, rest}
 
-  defp object(<<?", rest::binary>>, acc) do
+  defp object(<<?", rest::binary>>, acc, depth) do
     {key, rest} = string(rest, "")
 
     with <<?:, rest::binary>> <- ws(rest),
-         {item, rest} = rest |> ws() |> value(),
+         {item, rest} = rest |> ws() |> value(depth),
          acc = [{key, item} | acc] do
       case ws(rest) do
-        <<?,, rest::binary>> -> rest |> ws() |> object(acc)
+        <<?,, rest::binary>> -> rest |> ws() |> object(acc, depth)
         <<?}, rest::binary>> -> {Map.new(acc), rest}
         _ -> throw(:bad_json)
       end
@@ -95,7 +99,7 @@ defmodule Pds.Json do
     end
   end
 
-  defp object(_, _), do: throw(:bad_json)
+  defp object(_, _, _), do: throw(:bad_json)
 
   defp string(<<?", rest::binary>>, acc), do: {acc, rest}
   defp string(<<?\\, ?u, rest::binary>>, acc), do: unicode(rest, acc)

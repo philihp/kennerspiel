@@ -41,6 +41,7 @@ defmodule Pds.Http do
     options = [
       :binary,
       packet: :http_bin,
+      packet_size: 16_384,
       active: false,
       reuseaddr: true,
       backlog: 128,
@@ -51,8 +52,11 @@ defmodule Pds.Http do
     {:ok, listener} = :gen_tcp.listen(Keyword.fetch!(opts, :port), options)
     handler = Keyword.fetch!(opts, :handler)
 
+    open = :counters.new(1, [])
+    limit = Keyword.get(opts, :connections, 200)
+
     for _ <- 1..Keyword.get(opts, :acceptors, 4),
-        do: spawn_link(fn -> accept(listener, handler) end)
+        do: spawn_link(fn -> accept(listener, handler, open, limit) end)
 
     {:ok, listener}
   end
@@ -61,19 +65,35 @@ defmodule Pds.Http do
   def handle_call(:port, _from, listener),
     do: {:reply, listener |> :inet.port() |> elem(1), listener}
 
-  defp accept(listener, handler) do
+  # At most `limit` connections are open: the board has little memory.
+  defp accept(listener, handler, open, limit) do
     case :gen_tcp.accept(listener) do
       {:ok, socket} ->
-        pid = spawn(fn -> receive(do: (:start -> serve(socket, handler))) end)
-        :ok = :gen_tcp.controlling_process(socket, pid)
-        send(pid, :start)
-        accept(listener, handler)
+        if :counters.get(open, 1) < limit do
+          :counters.add(open, 1, 1)
+
+          pid =
+            spawn(fn ->
+              receive do
+                :start -> serve(socket, handler)
+              end
+
+              :counters.sub(open, 1, 1)
+            end)
+
+          :ok = :gen_tcp.controlling_process(socket, pid)
+          send(pid, :start)
+        else
+          :gen_tcp.close(socket)
+        end
+
+        accept(listener, handler, open, limit)
 
       {:error, :closed} ->
         :ok
 
       {:error, _} ->
-        accept(listener, handler)
+        accept(listener, handler, open, limit)
     end
   end
 

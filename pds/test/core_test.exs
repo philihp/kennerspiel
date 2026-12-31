@@ -116,6 +116,13 @@ defmodule Pds.CoreTest do
            )
   end
 
+  test "JSON that is too deep is refused" do
+    deep = fn n -> String.duplicate("[", n) <> String.duplicate("]", n) end
+    assert {:ok, _} = Json.decode(deep.(60))
+    assert Json.decode(deep.(70)) == :error
+    assert Json.decode(String.duplicate("[", 1_000_000)) == :error
+  end
+
   test "links and bytes change form between JSON and CBOR data" do
     cid = Cid.of(:raw, "blob")
 
