@@ -41,7 +41,7 @@ defmodule Pds.CoreTest do
     assert Cbor.decode!(Cbor.encode(value)) == value
     assert Cbor.decode(<<0x9F, 0xFF>>) == :error
     assert Cbor.decode(<<0x62, 0xFF, 0xFF>>) == :error
-    assert_raise FunctionClauseError, fn -> Cbor.encode(1.5) end
+    assert_raise FunctionClauseError, fn -> apply(Cbor, :encode, [1.5]) end
   end
 
   test "a CID has the text form of the network" do

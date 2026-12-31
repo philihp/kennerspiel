@@ -21,12 +21,11 @@ code in this folder. Only the build for the board adds the `grisp` runtime and t
 | Routes `com.atproto.repo`, `sync`, `server`, `identity`                | Tested with the official client           |
 | OAuth sign-in: PAR, PKCE, DPoP, public clients                         | Tested with the official client           |
 | Event stream `subscribeRepos` (WebSocket) with proof blocks            | Tested with the reference libraries       |
-| Build for the board with `mix_grisp`                                   | **Not run. No board and no tool here**    |
+| Build for the board with `mix_grisp` (`mix grisp.deploy`)              | Release builds (19 MB). Not run on a board |
 | A relay that reads this server; the website and the iOS app against it | **Not tested**                            |
 
-The tests ran on Elixir 1.14 with Erlang/OTP 25. The board uses Elixir 1.20 with OTP 29:
-the code uses no function that changed, but that compile was not possible where this was
-written.
+The tests pass with no warnings on Elixir 1.20.5 / Erlang/OTP 29.2.1 (the versions of the
+board) and on Elixir 1.14 / Erlang/OTP 24.
 
 ## Run on a computer
 
@@ -64,18 +63,23 @@ mix test --include interop
 
 ## Build for the board
 
-These steps come from the documentation of `mix_grisp` 1.2.1. They were not run.
+These steps ran on Ubuntu 24.04 (x86_64) on 2026-12-31, with `GRISP_SD` set to an empty
+local folder in place of an SD card. They were not run on a board.
 
-1. Install Elixir 1.20 and Erlang/OTP 29 on the computer, and the build tool:
-   `mix archive.install hex grisp_new`.
-2. Make the board files. `mix_grisp` reads `grisp/grisp2/common/deploy/files/grisp.ini.mustache`
-   (the start command of the VM and the network settings). The generator writes the correct
-   file for its version: run `mix grisp.new scratch` in a different folder, then copy its
-   `grisp/` folder into `pds/`. Set `hostname` in that file. For Wi-Fi, put
+1. Install Erlang/OTP 29 and Elixir 1.20 on the computer. The versions used were OTP 29.2.1
+   and Elixir 1.20.5 (`v1.20.5-otp-29`), the builds from `builds.hex.pm`. Then:
+   `mix local.hex --force && mix local.rebar --force`.
+   `mix_grisp` does not use the OTP of the computer for the board: it downloads a pre-built
+   OTP 29.2 for RTEMS on ARM (kept in `~/.cache/grisp`, about 300 MB after extraction).
+2. The board files are in `grisp/grisp2/common/deploy/files/`. They come from
+   `mix grisp.new --no-interactive` of `grisp_new` 1.1.1, with `hostname=pds`.
+   `grisp.ini.mustache` holds the start command of the VM and the network settings (DHCP).
+   For Wi-Fi, add the lines `wlan=enable` and `wpa=wpa_supplicant.conf` to its `[network]`
+   section (this is what `mix grisp.new` writes when you ask for Wi-Fi), and put
    `wpa_supplicant.conf` next to it (git ignores this file).
 3. Copy `config/secret.example.exs` to `config/secret.exs` and set the host name and the
    public URL.
-4. Build and write the SD card:
+4. Build and write the SD card (FAT32):
 
    ```sh
    export MIX_TARGET=grisp2 MIX_ENV=prod
@@ -83,10 +87,24 @@ These steps come from the documentation of `mix_grisp` 1.2.1. They were not run.
    GRISP_SD=/Volumes/GRISP mix grisp.deploy
    ```
 
-5. Put the card in the board and open the serial console. Make the first account with
-   `Pds.Admin.create_account/2`.
+   The card then holds `grisp.ini`, `erl_inetrc`, `loader/`, `etc/` and the release in `pds/`.
+5. Put the card in the board and open the serial console. The console is an `iex` shell.
+   Make the first account with `Pds.Admin.create_account/2`.
 
-The data is on the SD card in `/media/mmcsd-0-0/pds` (`data_dir` in `config/prod.exs`).
+The data is on the SD card in `/media/mmcsd-1-0/pds` (`data_dir` in `config/prod.exs`).
+On a GRiSP 2, `/media/mmcsd-1-0` is the SD card; `/media/mmcsd-0-0` and `/media/mmcsd-0-1`
+are the two system partitions of the internal eMMC (see `grisp_info.erl` in the `grisp`
+package).
+
+The board release has no `config/runtime.exs` (`runtime_config_path: false` in `mix.exs`):
+the board starts the VM without the release scripts, thus `RELEASE_ROOT` is not set, and
+the board has no environment variables. Put the settings for the board in
+`config/prod.exs` and `config/secret.exs`.
+
+`mix.lock` pins the board dependencies (`grisp` 2.13.1, `mix_grisp` 1.2.1,
+`grisp_tools` 2.12.2). `mix deps.get` reports a security advisory for `hackney` and a
+retired `erlexec`: both are dependencies of the build tool on the computer, not of the
+release on the board.
 
 ### What the board needs around it
 

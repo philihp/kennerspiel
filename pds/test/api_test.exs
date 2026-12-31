@@ -51,7 +51,12 @@ defmodule Pds.ApiTest do
 
     test "a did:plc account sends its first operation to the directory" do
       sent = self()
-      post = fn url, body -> send(sent, {:plc, url, Pds.Json.decode(body)}) && {:ok, 200, ""} end
+
+      post = fn url, body ->
+        send(sent, {:plc, url, Pds.Json.decode(body)})
+        {:ok, 200, ""}
+      end
+
       context = context(%{config: %{config() | did_method: :plc}, post: post})
 
       assert {:ok, %{did: "did:plc:" <> id = did, key: key}} =

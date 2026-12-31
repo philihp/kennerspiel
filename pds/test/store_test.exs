@@ -65,8 +65,9 @@ defmodule Pds.StoreTest do
       assert File.stat!(path).size == good
 
       # A bit that changed in the last frame.
-      <<head::binary-size(good - 1), last>> = File.read!(path)
-      File.write!(path, <<head::binary, Bitwise.bxor(last, 1)>>)
+      data = File.read!(path)
+      last = :binary.last(data)
+      File.write!(path, <<binary_part(data, 0, good - 1)::binary, Bitwise.bxor(last, 1)>>)
       assert {size, ["one", ""]} = read.()
       assert size < good
 

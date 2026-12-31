@@ -39,15 +39,12 @@ defmodule Pds.Http.WebSocket do
   def parse(<<_::8, 0::1, _::7, _::binary>>), do: :error
   def parse(_), do: :more
 
-  defp masked(opcode, size, rest) do
-    case rest do
-      <<mask::binary-4, payload::binary-size(size), rest::binary>> ->
-        {opcode, unmask(payload, mask), rest}
+  defp masked(opcode, size, <<mask::binary-4, rest::binary>>) when byte_size(rest) >= size,
+    do:
+      {opcode, unmask(binary_part(rest, 0, size), mask),
+       binary_part(rest, size, byte_size(rest) - size)}
 
-      _ ->
-        :more
-    end
-  end
+  defp masked(_, _, _), do: :more
 
   defp unmask(payload, <<a, b, c, d>>) do
     payload

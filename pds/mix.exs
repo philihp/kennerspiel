@@ -26,7 +26,9 @@ defmodule Pds.MixProject do
   defp elixirc_paths(:test), do: ["lib", "test/support"]
   defp elixirc_paths(_), do: ["lib"]
 
-  defp deps(:grisp2), do: [{:grisp, "~> 2.12"}, {:mix_grisp, "~> 1.0", runtime: false}]
+  defp deps(:grisp2),
+    do: [{:grisp, "~> 2.13"}, {:mix_grisp, ">= 1.2.1 and < 2.0.0", runtime: false}]
+
   defp deps(_), do: []
 
   defp grisp do
@@ -45,6 +47,9 @@ defmodule Pds.MixProject do
         include_erts: &MixGrisp.Release.erts/0,
         steps: [&MixGrisp.Release.init/1, :assemble],
         include_executables_for: [],
+        # The board starts the VM without the release scripts, thus RELEASE_ROOT is not set
+        # and config/runtime.exs (environment variables) cannot run there.
+        runtime_config_path: false,
         strip_beams: Mix.env() == :prod
       ]
     ]

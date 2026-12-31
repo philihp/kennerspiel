@@ -172,10 +172,16 @@ defmodule Pds.Json do
       else: String.replace(digits, ~r/[eE]/, ".0e", global: false)
   end
 
-  defp span(text, n) do
-    case text do
-      <<_::binary-size(n), c, _::binary>> when c in ~c"+-.eE" or c in ?0..?9 -> span(text, n + 1)
-      _ -> {binary_part(text, 0, n), binary_part(text, n, byte_size(text) - n)}
-    end
+  # No `size(n)` in a pattern: Elixir 1.20 wants `^n` there and Elixir 1.14 refuses it.
+  defp span(text, n) when n < byte_size(text) do
+    if number_char?(:binary.at(text, n)),
+      do: span(text, n + 1),
+      else: split_at(text, n)
   end
+
+  defp span(text, n), do: split_at(text, n)
+
+  defp number_char?(c), do: c in ~c"+-.eE" or c in ?0..?9
+
+  defp split_at(text, n), do: {binary_part(text, 0, n), binary_part(text, n, byte_size(text) - n)}
 end
