@@ -1,0 +1,26 @@
+{
+  "lexicon": 1,
+  "id": "com.kennerspiel.ora.game",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "The first record of a game of Ora et Labora. It has the configuration of the game. The players reply to it with com.kennerspiel.ora.move records.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["command", "createdAt"],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The CONFIG command of the game engine: CONFIG <players 1-4> <france|ireland> <long|short> [variant].",
+            "maxLength": 256
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

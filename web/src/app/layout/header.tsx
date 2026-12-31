@@ -45,6 +45,9 @@ const Header = async () => {
           {' ] '}
         </>
       )}
+      {' [ '}
+      <Link href="/at">Games on atproto</Link>
+      {' ] '}
     </header>
   )
 }

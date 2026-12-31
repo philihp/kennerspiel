@@ -167,45 +167,38 @@ struct LobbyStoreTests {
         return store
     }
 
-    @Test func loadsTheSeatsAndTheModes() async {
+    @Test func loadsTheSeats() async {
         let store = await lobby(FakeService(lobby: FakeService.lobby(mine: [.red], others: [.green])))
         #expect(store.lobby?.seats.map(\.color) == [.red, .green])
         #expect(store.mySeat == .red)
+        #expect(store.seatsLeft == 1)
         #expect(!store.started)
-        #expect(store.choices == LobbySetup.choices(players: 2))
     }
 
-    @Test func aTapOnAFreeSeatMovesThisPlayerThere() async {
-        let service = FakeService(lobby: FakeService.lobby(mine: [.red], others: [.green]))
+    @Test func aTapOnAFreeSeatTakesIt() async {
+        let service = FakeService(lobby: FakeService.lobby(mine: [], others: [.green]))
         let store = await lobby(service)
         await store.tapped(.blue)
-        #expect(service.sent == ["join blue", "leave red"])
+        #expect(service.sent == ["join blue"])
         #expect(store.lobby?.myColors == [.blue])
         #expect(!store.busy)
     }
 
-    @Test func aTapOnTheSeatOfADifferentPlayerDoesNothing() async {
+    @Test func aTapOnATakenSeatDoesNothing() async {
         let service = FakeService(lobby: FakeService.lobby(mine: [.red], others: [.green]))
         let store = await lobby(service)
         await store.tapped(.green)
+        await store.tapped(.red)
         #expect(service.sent == [])
     }
 
-    @Test func aTapOnTheSeatOfThisPlayerGivesItUp() async {
-        let service = FakeService(lobby: FakeService.lobby(mine: [.red], others: [.green]))
+    @Test func aTapDoesNothingWhenAllTheSeatsAreTaken() async {
+        let service = FakeService(lobby: FakeService.lobby(mine: [.red], others: [.green], players: 2))
         let store = await lobby(service)
-        await store.tapped(.red)
-        #expect(service.sent == ["leave red"])
-        #expect(store.lobby?.myColors == [])
-        #expect(store.mySeat == nil)
-    }
-
-    @Test func sendsANewModeToTheServer() async {
-        let service = FakeService(lobby: FakeService.lobby(mine: [.red], others: [.green]))
-        let store = await lobby(service)
-        await store.choose(LobbySetup(length: "short"))
-        #expect(service.sent == ["configure short -"])
-        #expect(store.lobby?.setup == LobbySetup(length: "short"))
+        await store.tapped(.blue)
+        #expect(service.sent == [])
+        #expect(store.seatsLeft == 0)
+        #expect(store.lobby?.canStart == true)
     }
 
     @Test func theStartOpensTheGame() async {
@@ -220,10 +213,10 @@ struct LobbyStoreTests {
     @Test func showsTheReasonWhenTheServerRefuses() async {
         let service = FakeService(lobby: FakeService.lobby(mine: [.red], others: []))
         let store = await lobby(service)
-        service.refuse = .tool("Ireland is not available.")
-        await store.choose(LobbySetup(country: "ireland"))
-        #expect(store.message == "Ireland is not available.")
-        #expect(store.lobby?.setup == LobbySetup())
+        service.refuse = .refused("That seat is not free.")
+        await store.tapped(.blue)
+        #expect(store.message == "That seat is not free.")
+        #expect(store.lobby?.myColors == [.red])
         #expect(!store.started)
     }
 
@@ -233,13 +226,27 @@ struct LobbyStoreTests {
         await hall.load()
         #expect(hall.loaded)
         #expect(hall.games.map(\.instanceId) == ["g1"])
-        let made = await hall.create(color: .green, setup: LobbySetup(variant: "robbins"))
+        let made = await hall.create(color: .green, players: 1, setup: LobbySetup(variant: "robbins"))
         #expect(made?.myColors == [.green])
-        #expect(service.sent == ["list", "create green france long robbins"])
+        #expect(made?.config?.players == 1)
+        #expect(service.sent == ["list", "create green 1 france long robbins"])
         #expect(!hall.busy)
     }
 
-    @Test func theHallAsksForANewSignInWhenTheTokenIsOld() async {
+    @Test func theHallOpensAGameFromItsAddress() async {
+        let waiting = FakeService(lobby: FakeService.lobby(mine: [], others: [.green]))
+        let lobby = await HallStore(service: waiting).open("at://did:plc:bob/com.kennerspiel.ora.game/1")
+        #expect(lobby?.hasStarted == false)
+        #expect(lobby?.lobby?.freeColors == [.red, .blue, .white])
+        let playing = await HallStore(service: FakeService(snapshots: [decodeSnapshot(myTurnFixture)])).open("x")
+        #expect(playing?.hasStarted == true)
+        let hall = HallStore(service: FakeService())
+        #expect(await hall.open("x") == nil)
+        #expect(hall.message == "no snapshot")
+        #expect(!hall.busy)
+    }
+
+    @Test func theHallAsksForANewSignInWhenTheSessionEnded() async {
         let service = FakeService()
         service.refuse = .unauthorized
         let hall = HallStore(service: service)
@@ -272,24 +279,24 @@ struct DemoServiceTests {
 
     @Test func doesNotTakeMoves() async throws {
         let service = try demo()
-        await #expect(throws: MCPError.self) { try await service.makeMove(DemoService.townId, command: "COMMIT") }
+        await #expect(throws: ServerError.self) { try await service.makeMove(DemoService.townId, command: "COMMIT") }
         #expect(try await service.legalMoves(DemoService.townId, partial: []).completions == [])
     }
 
     @Test func keepsLobbiesInMemory() async throws {
         let service = try demo()
-        let made = try await service.createGame(color: .green, setup: LobbySetup(variant: "robbins"))
+        let made = try await service.createGame(color: .green, players: 2, setup: LobbySetup(length: "short"))
         #expect(made.instanceId == "demo-lobby-2")
-        #expect(made.config == GameConfig(players: 1, length: "long", country: "france", variant: "robbins"))
+        #expect(made.config == GameConfig(players: 2, length: "short", country: "france"))
+        #expect(!made.canStart)
         try await service.join(made.instanceId, color: .blue)
         let two = try await service.game(made.instanceId)
         #expect(two.hasStarted == false)
         #expect(two.lobby?.seats.map(\.color) == [.green, .blue])
-        // A variant is only for one player.
-        #expect(two.lobby?.config?.variant == nil)
-        let one = try await service.leave(made.instanceId, color: .green)
-        #expect(one.myColors == [.blue])
-        #expect(try await service.configure(made.instanceId, setup: LobbySetup(variant: "robbins!")).setup.variant == "robbins!")
+        #expect(two.lobby?.freeColors == [])
+        #expect(two.lobby?.canStart == true)
+        // All the seats are taken.
+        await #expect(throws: ServerError.self) { try await service.join(made.instanceId, color: .white) }
         try await service.start(made.instanceId)
         #expect(try await service.game(made.instanceId).hasStarted)
     }

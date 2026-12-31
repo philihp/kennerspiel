@@ -1,7 +1,7 @@
 import Foundation
 @testable import KennerspielKit
 
-/// The reply of `get_game` for a game that did not start.
+/// A saved game that did not start: the lobby fields, with no state.
 let lobbyFixture = #"""
 {"instance_id":"i1","status":"SETUP","is_owner":true,"config":{"players":2,"country":"france","length":"long"},"seats":[{"color":"red","is_me":true},{"color":"green","is_me":false}],"my_colors":["red"],"free_colors":["blue","white"],"can_start":true,"commands":["CONFIG 2 france long"],"note":"n"}
 """#
@@ -32,7 +32,7 @@ final class FakeService: GameServing, @unchecked Sendable {
     private var _legal: [[String]: [String]]
     private var _sent: [String] = []
     private var _lobby: Lobby?
-    private var _refuse: MCPError?
+    private var _refuse: ServerError?
 
     init(snapshots: [GameSnapshot] = [], legal: [[String]: [String]] = [:], lobby: Lobby? = nil) {
         _snapshots = snapshots
@@ -41,7 +41,7 @@ final class FakeService: GameServing, @unchecked Sendable {
     }
 
     var sent: [String] { lock.withLock { _sent } }
-    var refuse: MCPError? {
+    var refuse: ServerError? {
         get { lock.withLock { _refuse } }
         set { lock.withLock { _refuse = newValue } }
     }
@@ -70,7 +70,7 @@ final class FakeService: GameServing, @unchecked Sendable {
             if let lobby = _lobby {
                 return GameSnapshot(instanceId: instanceId, myColors: lobby.myColors, state: nil, status: "SETUP", lobby: lobby)
             }
-            guard let first = _snapshots.first else { throw MCPError.tool("no snapshot") }
+            guard let first = _snapshots.first else { throw ServerError.refused("no snapshot") }
             return first
         }
     }
@@ -93,37 +93,20 @@ final class FakeService: GameServing, @unchecked Sendable {
         GameEvents(events: [], timedOut: true)
     }
 
-    func createGame(color: Seat, setup: LobbySetup) async throws -> Lobby {
-        try record("create \(color.rawValue) \(setup.country) \(setup.length) \(setup.variant ?? "-")")
-        return FakeService.lobby(mine: [color], others: [])
+    func createGame(color: Seat, players: Int, setup: LobbySetup) async throws -> Lobby {
+        try record("create \(color.rawValue) \(players) \(setup.country) \(setup.length) \(setup.variant ?? "-")")
+        return FakeService.lobby(mine: [color], others: [], players: players, setup: setup)
     }
 
     func join(_: String, color: Seat) async throws {
         try record("join \(color.rawValue)")
         lock.withLock {
-            _lobby = _lobby.map { FakeService.lobby(mine: $0.myColors + [color], others: $0.seats.filter { !$0.isMe }.map(\.color), setup: $0.setup) }
-        }
-    }
-
-    func leave(_: String, color: Seat?) async throws -> Lobby {
-        try record("leave \(color?.rawValue ?? "all")")
-        return lock.withLock {
-            let old = _lobby ?? FakeService.lobby(mine: [], others: [])
-            let next = FakeService.lobby(
-                mine: old.myColors.filter { color != nil && $0 != color }, others: old.seats.filter { !$0.isMe }.map(\.color), setup: old.setup
-            )
-            _lobby = next
-            return next
-        }
-    }
-
-    func configure(_: String, setup: LobbySetup) async throws -> Lobby {
-        try record("configure \(setup.length) \(setup.variant ?? "-")")
-        return lock.withLock {
-            let old = _lobby ?? FakeService.lobby(mine: [], others: [])
-            let next = FakeService.lobby(mine: old.myColors, others: old.seats.filter { !$0.isMe }.map(\.color), setup: setup)
-            _lobby = next
-            return next
+            _lobby = _lobby.map {
+                FakeService.lobby(
+                    mine: $0.myColors + [color], others: $0.seats.filter { !$0.isMe }.map(\.color),
+                    players: $0.config?.players ?? 4, setup: $0.setup
+                )
+            }
         }
     }
 
@@ -133,14 +116,98 @@ final class FakeService: GameServing, @unchecked Sendable {
         lock.withLock { _lobby = nil }
     }
 
-    static func lobby(mine: [Seat], others: [Seat], setup: LobbySetup = LobbySetup()) -> Lobby {
+    /// A lobby as the service gives it: no seat is free when all the seats of the game are taken.
+    static func lobby(mine: [Seat], others: [Seat], players: Int = 3, setup: LobbySetup = LobbySetup()) -> Lobby {
         let seats = mine.map { LobbySeat(color: $0, isMe: true) } + others.map { LobbySeat(color: $0, isMe: false) }
+        let full = seats.count >= players
         return Lobby(
             instanceId: "i1", isOwner: true,
-            config: GameConfig(players: max(seats.count, 1), length: setup.length, country: setup.country, variant: setup.variant),
+            config: GameConfig(players: players, length: setup.length, country: setup.country, variant: setup.variant),
             seats: seats, myColors: mine,
-            freeColors: Seat.allCases.filter { seat in !seats.contains { $0.color == seat } },
-            canStart: !seats.isEmpty
+            freeColors: full ? [] : Seat.allCases.filter { seat in !seats.contains { $0.color == seat } },
+            canStart: full && !mine.isEmpty
         )
     }
 }
+
+/// One reply of a server in a test.
+struct Scripted {
+    let status: Int
+    let body: String
+    let headers: [String: String]
+
+    static func ok(_ body: String, headers: [String: String] = [:]) -> Scripted {
+        Scripted(status: 200, body: body, headers: headers)
+    }
+
+    static func failure(_ status: Int, _ body: String = "", headers: [String: String] = [:]) -> Scripted {
+        Scripted(status: status, body: body, headers: headers)
+    }
+}
+
+/// A transport that answers from a list, and keeps the requests. A request with no reply in the list fails.
+final class ScriptedTransport: HTTPTransport, @unchecked Sendable {
+    private let lock = NSLock()
+    private var replies: [Scripted]
+    private var _sent: [URLRequest] = []
+
+    init(_ replies: [Scripted]) {
+        self.replies = replies
+    }
+
+    var sent: [URLRequest] { lock.withLock { _sent } }
+    /// The addresses of the requests, in the sequence in which they came.
+    var urls: [String] { sent.map { $0.url?.absoluteString ?? "" } }
+    /// The JSON bodies of the requests that have one.
+    var bodies: [JSONValue] { sent.compactMap { $0.httpBody.flatMap { try? JSONDecoder().decode(JSONValue.self, from: $0) } } }
+
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let reply = lock.withLock { () -> Scripted? in
+            _sent.append(request)
+            return replies.isEmpty ? nil : replies.removeFirst()
+        }
+        guard let reply, let url = request.url,
+              let response = HTTPURLResponse(url: url, statusCode: reply.status, httpVersion: "HTTP/1.1", headerFields: reply.headers)
+        else { throw ServerError.malformed("the test has no reply for \(request.url?.absoluteString ?? "a request")") }
+        return (Data(reply.body.utf8), response)
+    }
+}
+
+/// A value that a `@Sendable` closure of a test can write.
+final class Box<Value>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _value: Value
+
+    init(_ value: Value) {
+        _value = value
+    }
+
+    var value: Value {
+        get { lock.withLock { _value } }
+        set { lock.withLock { _value = newValue } }
+    }
+}
+
+/// The parts of a signed text (JWT), decoded. The tests read the proofs of the requests with it.
+func jwtParts(_ token: String) -> [JSONValue] {
+    token.split(separator: ".").prefix(2).compactMap { part in
+        base64URLData(String(part)).flatMap { try? JSONDecoder().decode(JSONValue.self, from: $0) }
+    }
+}
+
+func base64URLData(_ text: String) -> Data? {
+    let plain = text.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+    return Data(base64Encoded: plain + String(repeating: "=", count: (4 - plain.count % 4) % 4))
+}
+
+extension JSONValue {
+    /// A field of an object, or null.
+    subscript(key: String) -> JSONValue {
+        if case let .object(fields) = self { return fields[key] ?? .null }
+        return .null
+    }
+}
+
+/// 2026-12-30 12:00:00 UTC.
+let noon = Date(timeIntervalSince1970: 1_798_632_000)
+let site = ATClient(site: URL(string: "https://kennerspiel.com")!)

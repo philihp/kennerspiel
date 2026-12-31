@@ -1,0 +1,10 @@
+/_build/
+/deps/
+/data/
+/_grisp/
+*.ez
+erl_crash.dump
+wpa_supplicant.conf
+/config/secret.exs
+/interop/node_modules/
+/interop/package-lock.json
