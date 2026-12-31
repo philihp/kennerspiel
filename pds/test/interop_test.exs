@@ -95,3 +95,52 @@ defmodule Pds.InteropTest do
     assert output =~ "k256: ok (136 records)"
   end
 end
+
+defmodule Pds.InteropServerTest do
+  @moduledoc "Runs the server on a local port and uses it with the official TypeScript clients."
+  use ExUnit.Case
+  alias Pds.{Api, Http, Store}
+
+  defp free_port do
+    {:ok, socket} = :gen_tcp.listen(0, [])
+    {:ok, port} = :inet.port(socket)
+    :gen_tcp.close(socket)
+    port
+  end
+
+  # Plain HTTP to the local PLC directory of the test. `Pds.HttpClient` refuses local hosts.
+  defp post(url, body) do
+    case :httpc.request(:post, {String.to_charlist(url), [], ~c"application/json", body}, [], body_format: :binary) do
+      {:ok, {{_, status, _}, _, reply}} -> {:ok, status, reply}
+      error -> error
+    end
+  end
+
+  @tag :interop
+  @tag timeout: 120_000
+  test "the official clients can use the server" do
+    start_supervised!({Store, data_dir: nil})
+    plc = free_port()
+    port = free_port()
+
+    config = %{
+      hostname: "localhost",
+      public_url: "http://localhost:#{port}",
+      port: port,
+      data_dir: nil,
+      invite_code: "interop",
+      did_method: :plc,
+      plc_url: "http://localhost:#{plc}",
+      listen: true
+    }
+
+    context = fn ->
+      %{config: config, now: System.os_time(:microsecond), rand: &:crypto.strong_rand_bytes/1, get: fn _ -> {:error, :none} end, post: &post/2}
+    end
+
+    start_supervised!({Http, port: port, handler: &Api.call(&1, context.()), name: :interop_http})
+    {output, status} = System.cmd("node", ["interop/e2e.mjs", "#{port}", "#{plc}"], stderr_to_stdout: true)
+    assert status == 0, output
+    for part <- ~w(account session records export events oauth), do: assert(output =~ part <> ": ok", output)
+  end
+end
