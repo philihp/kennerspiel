@@ -32,7 +32,7 @@ written.
 
 ```sh
 cd pds
-mix test                      # 54 tests, no network, no dependencies
+mix test                      # 56 tests, no network, no dependencies
 iex -S mix                    # the server on http://localhost:2583, data in pds/data
 ```
 
