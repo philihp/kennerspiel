@@ -10,8 +10,8 @@ import Foundation
 /// A game can have more than one line, because two records can reply to the same record. The app shows the
 /// main line of the game, which is the same for all the players.
 public actor PDSGameService: GameServing {
-    public static let gameCollection = "com.kennerspiel.ora.game"
-    public static let moveCollection = "com.kennerspiel.ora.move"
+    public static let gameCollection = "com.kennerspiel.game"
+    public static let moveCollection = "com.kennerspiel.move"
 
     let client: ATClient
     let session: ATSession

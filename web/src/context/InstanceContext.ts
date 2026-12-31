@@ -1,6 +1,6 @@
 'use client'
 
-import { control, GameState } from 'hathora-et-labora-game'
+import { control, GameState } from '@kennerspiel/ora'
 import {
   createContext,
   createElement,
@@ -23,7 +23,7 @@ import {
   PlayerColor,
   Rondel,
   Tableau,
-} from 'hathora-et-labora-game/dist/types'
+} from '@kennerspiel/ora/dist/types'
 
 type GameStatePlaying = GameState & {
   config: GameCommandConfigParams

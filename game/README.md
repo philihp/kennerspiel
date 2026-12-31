@@ -1,8 +1,10 @@
-[![Version](https://img.shields.io/npm/v/hathora-et-labora-game.svg)](https://www.npmjs.com/package/hathora-et-labora-game)
+[![Version](https://img.shields.io/npm/v/@kennerspiel/ora.svg)](https://www.npmjs.com/package/@kennerspiel/ora)
 [![Tests](https://github.com/philihp/kennerspiel/actions/workflows/game.yml/badge.svg)](https://github.com/philihp/kennerspiel/actions/workflows/game.yml)
 [![Coverage](https://coveralls.io/repos/github/philihp/kennerspiel/badge.svg?branch=main)](https://coveralls.io/github/philihp/hathora-et-labora-game?branch=main)
-![Downloads](https://img.shields.io/npm/dt/hathora-et-labora-game)
-![License](https://img.shields.io/npm/l/hathora-et-labora-game)
+![Downloads](https://img.shields.io/npm/dt/@kennerspiel/ora)
+![License](https://img.shields.io/npm/l/@kennerspiel/ora)
+
+Before version 0.22.0 this package was `hathora-et-labora-game` on npm.
 
 ## Kennerspiel Game Logic Library
 
@@ -13,7 +15,7 @@ logic separate from UI should also make it simpler to build an offline trainer a
 Each game state should start out with a state
 
 ```js
-import { initialState, GameStateSetup } from 'hathora-et-labora-game'
+import { initialState, GameStateSetup } from '@kennerspiel/ora'
 
 const s0: GameStateSetup = initialState
 ```
@@ -21,7 +23,7 @@ const s0: GameStateSetup = initialState
 From here, the game is of type `GameStateSetup`, and various configuration can happen before it starts, where the number of players are set, and the game config dictates which country variant and the game length.
 
 ```js
-import { reducer, GameConfigPlayers, GameConfigLength, GameConfigCountry, GameStateSetup } from 'hathora-et-labora-game'
+import { reducer, GameConfigPlayers, GameConfigLength, GameConfigCountry, GameStateSetup } from '@kennerspiel/ora'
 
 const players = 3
 const length = 'long'
@@ -33,7 +35,7 @@ const s1 = reducer(state, ['CONFIG', players, length, country]) as GameStateSetu
 You could continue to send more `CONFIG` commands at it if the user decides to change the parameters of the game, but when you're ready to begin issue a `START`. Seed should be a string that parses into a number. Colors should be one of these 4 characters, where your players might have chosen a color. These colors will be shuffled according to seed, and in the solitare game an additional player will be created of one of the colors not chosen by the player. That's really all that's random in this game, but that random state is there if a new country variant had a card that needed it.
 
 ```js
-import { GameStatePlaying } from 'hathora-et-labora-game'
+import { GameStatePlaying } from '@kennerspiel/ora'
 
 const seed = '12345'
 const colors = ['R', 'G', 'B', 'W']
@@ -43,7 +45,7 @@ const s2 = reducer(state, ['START', seed, ...colors]) as GameStatePlaying
 After this point, we can use a function `control` to help figure out what possible next moves are available, which could either steer a new player into seeing what moves they might be able to do, or guide some kind of computer player into enumerating all of its possible moves. **reducer and control are functionally pure**, which makes it easy for a bot to explore down any state transition.
 
 ```js
-import { control } from 'hathora-et-labora-game'
+import { control } from '@kennerspiel/ora'
 
 const partialCommand: string[] = []
 const playerIndex: number = 0

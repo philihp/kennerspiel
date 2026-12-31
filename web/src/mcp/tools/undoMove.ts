@@ -1,4 +1,4 @@
-import { GameStatusEnum } from 'hathora-et-labora-game/dist/types'
+import { GameStatusEnum } from '@kennerspiel/ora/dist/types'
 import { activePlayerColor, asPlaying, engineColorToEntrantColor, replay } from '../engine'
 import { renderSummary } from '../render'
 import { errorResult, jsonResult, ToolResult } from '../content'

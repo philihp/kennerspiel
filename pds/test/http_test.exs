@@ -223,7 +223,7 @@ defmodule Pds.HttpTest do
 
     post("/xrpc/com.atproto.repo.createRecord",
       headers: bearer(alice.access),
-      body: %{repo: alice.did, collection: "com.kennerspiel.ora.game", record: %{command: "CONFIG"}}
+      body: %{repo: alice.did, collection: "com.kennerspiel.game", record: %{command: "CONFIG"}}
     )
 
     assert {2, payload, rest} = frame(socket, rest)

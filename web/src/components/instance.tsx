@@ -1,7 +1,7 @@
 import { intlFormatDistance } from 'date-fns'
 import { Tables } from '@/supabase.types'
 import { PlayerDot } from './playerDot'
-import { PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { PlayerColor } from '@kennerspiel/ora/dist/types'
 
 type Props = {
   instance: Tables<'instance'>

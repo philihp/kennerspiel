@@ -7,7 +7,7 @@ defmodule Pds.InteropTest do
   use ExUnit.Case, async: true
   alias Pds.{Car, Json, Keys, Repo, Tid}
 
-  @collection "com.kennerspiel.ora.move"
+  @collection "com.kennerspiel.move"
 
   defp record(n),
     do: %{"$type" => @collection, "command" => "MOVE #{n}", "createdAt" => "2026-12-31T00:00:00Z"}
@@ -37,8 +37,8 @@ defmodule Pds.InteropTest do
         Enum.map([3, 60, 119], &{:update, @collection, rkey(&1), record(-&1)}) ++
         Enum.map([1, 2, 59, 61, 120], &{:delete, @collection, rkey(&1)}) ++
         [
-          {:create, "com.kennerspiel.ora.game", rkey(0),
-           %{"$type" => "com.kennerspiel.ora.game", "command" => "CONFIG 2 france long"}}
+          {:create, "com.kennerspiel.game", rkey(0),
+           %{"$type" => "com.kennerspiel.game", "command" => "CONFIG 2 france long"}}
         ]
 
     {:ok, two} = Repo.apply_writes(one.head, writes, context.(2, one.blocks))

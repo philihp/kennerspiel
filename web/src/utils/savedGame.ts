@@ -1,4 +1,4 @@
-import { GameState, initialState, stripComment, Tableau } from 'hathora-et-labora-game'
+import { GameState, initialState, stripComment, Tableau } from '@kennerspiel/ora'
 import {
   findIndex,
   head,

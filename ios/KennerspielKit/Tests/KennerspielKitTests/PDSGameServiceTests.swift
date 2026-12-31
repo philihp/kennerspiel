@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import KennerspielKit
 
-let moveTip = "at://did:plc:alice/com.kennerspiel.ora.move/a002"
-let moveParent = "at://did:plc:alice/com.kennerspiel.ora.move/a001"
+let moveTip = "at://did:plc:alice/com.kennerspiel.move/a002"
+let moveParent = "at://did:plc:alice/com.kennerspiel.move/a001"
 
 func created(_ uri: String) -> Scripted {
     .ok(#"{"uri":"\#(uri)","cid":"cid-of-\#(uri)","validationStatus":"unknown"}"#)
@@ -21,7 +21,7 @@ let createRecordURL = "https://pds.test/xrpc/com.atproto.repo.createRecord"
 
 let rulesURL = Wire.url(site.site, path: "/api/at/rules").absoluteString
 
-let currentRules: Scripted = .ok(#"{"rules":"hathora-et-labora-game@0.22.0"}"#)
+let currentRules: Scripted = .ok(#"{"rules":"kennerspiel/ora@0.22.0"}"#)
 
 @Suite("Games on atproto: the service of the app")
 struct PDSGameServiceTests {
@@ -85,7 +85,7 @@ struct PDSGameServiceTests {
         let service = makeService(transport)
         let games = try await service.listMyGames(onlyMyTurn: false)
         #expect(transport.urls.first == "https://kennerspiel.com/api/at/games?did=did%3Aplc%3Aalice")
-        #expect(games.map(\.instanceId) == [gameURI, "at://did:plc:alice/com.kennerspiel.ora.game/100"])
+        #expect(games.map(\.instanceId) == [gameURI, "at://did:plc:alice/com.kennerspiel.game/100"])
         #expect(games.map(\.isLobby) == [false, true])
         #expect(games.first?.myColors == [.red])
         #expect(games.first?.activeColor == .red)
@@ -133,7 +133,7 @@ struct PDSGameServiceTests {
     }
 
     @Test func aMoveIsAReplyToTheLastRecord() async throws {
-        let made = "at://did:plc:alice/com.kennerspiel.ora.move/new1"
+        let made = "at://did:plc:alice/com.kennerspiel.move/new1"
         let transport = ScriptedTransport([.ok(playingThreadFixture), created(made), .ok(playingThreadFixture)])
         let service = makeService(transport)
         try await service.makeMove(gameURI, command: "COMMIT")
@@ -145,9 +145,9 @@ struct PDSGameServiceTests {
         #expect(write.value(forHTTPHeaderField: "DPoP") != nil)
         #expect(transport.bodies == [[
             "repo": .string(alice),
-            "collection": "com.kennerspiel.ora.move",
+            "collection": "com.kennerspiel.move",
             "record": [
-                "$type": "com.kennerspiel.ora.move",
+                "$type": "com.kennerspiel.move",
                 "command": "COMMIT",
                 "createdAt": "2026-12-30T12:00:00.000Z",
                 "reply": ["root": ref(gameURI), "parent": ref(moveTip)],
@@ -157,7 +157,7 @@ struct PDSGameServiceTests {
 
     @Test func aMoveHasItsTimeWhenTheVariantUsesTheTime() async throws {
         let timed = playingThreadFixture.replacingOccurrences(of: #""uses_timestamps":false"#, with: #""uses_timestamps":true"#)
-        let transport = ScriptedTransport([.ok(timed), created("at://did:plc:alice/com.kennerspiel.ora.move/new1")])
+        let transport = ScriptedTransport([.ok(timed), created("at://did:plc:alice/com.kennerspiel.move/new1")])
         try await makeService(transport).makeMove(gameURI, command: "COMMIT")
         #expect(transport.bodies.first?["record"]["command"] == "COMMIT #2026-12-30T12:00:00Z")
     }
@@ -182,7 +182,7 @@ struct PDSGameServiceTests {
     }
 
     @Test func aMoveAfterATakeBackGoesBackToTheMainLine() async throws {
-        let made = "at://did:plc:alice/com.kennerspiel.ora.move/new1"
+        let made = "at://did:plc:alice/com.kennerspiel.move/new1"
         let transport = ScriptedTransport([
             .ok(playingThreadFixture), .ok(playingThreadFixture), created(made), .ok(playingThreadFixture),
         ])
@@ -202,27 +202,27 @@ struct PDSGameServiceTests {
     }
 
     @Test func aNewGameIsAGameRecordAndASeatRecord() async throws {
-        let root = "at://did:plc:alice/com.kennerspiel.ora.game/000"
-        let seat = "at://did:plc:alice/com.kennerspiel.ora.move/001"
+        let root = "at://did:plc:alice/com.kennerspiel.game/000"
+        let seat = "at://did:plc:alice/com.kennerspiel.move/001"
         let transport = ScriptedTransport([currentRules, created(root), created(seat), .ok(waitingThreadFixture)])
         let lobby = try await makeService(transport).createGame(color: .red, players: 2, setup: LobbySetup(length: "short"))
         #expect(transport.urls == [rulesURL, createRecordURL, createRecordURL, threadURL(seat)])
         #expect(transport.bodies == [
             [
                 "repo": .string(alice),
-                "collection": "com.kennerspiel.ora.game",
+                "collection": "com.kennerspiel.game",
                 "record": [
-                    "$type": "com.kennerspiel.ora.game",
+                    "$type": "com.kennerspiel.game",
                     "command": "CONFIG 2 france short",
                     "createdAt": "2026-12-30T12:00:00.000Z",
-                    "rules": "hathora-et-labora-game@0.22.0",
+                    "rules": "kennerspiel/ora@0.22.0",
                 ],
             ],
             [
                 "repo": .string(alice),
-                "collection": "com.kennerspiel.ora.move",
+                "collection": "com.kennerspiel.move",
                 "record": [
-                    "$type": "com.kennerspiel.ora.move",
+                    "$type": "com.kennerspiel.move",
                     "command": "SEAT R",
                     "createdAt": "2026-12-30T12:00:00.000Z",
                     "reply": ["root": ref(root), "parent": ref(root)],
@@ -241,13 +241,13 @@ struct PDSGameServiceTests {
     }
 
     @Test func aSeatIsAReplyToTheLastRecordOfTheLobby() async throws {
-        let made = "at://did:plc:bob/com.kennerspiel.ora.move/s1"
+        let made = "at://did:plc:bob/com.kennerspiel.move/s1"
         let transport = ScriptedTransport([.ok(waitingThreadFixture), created(made)])
         try await makeService(transport, did: bob).join(gameURI, color: .blue)
         let record = transport.bodies.first?["record"] ?? .null
         #expect(transport.bodies.first?["repo"] == .string(bob))
         #expect(record["command"] == "SEAT B")
-        #expect(record["reply"] == ["root": ref(gameURI), "parent": ref("at://did:plc:alice/com.kennerspiel.ora.move/001")])
+        #expect(record["reply"] == ["root": ref(gameURI), "parent": ref("at://did:plc:alice/com.kennerspiel.move/001")])
     }
 
     @Test func aPlayerCannotTakeASeatAfterTheStart() async {
@@ -257,7 +257,7 @@ struct PDSGameServiceTests {
     }
 
     @Test func theStartIsTheCommandThatTheWebsiteGives() async throws {
-        let transport = ScriptedTransport([.ok(fullThreadFixture), created("at://did:plc:alice/com.kennerspiel.ora.move/s2")])
+        let transport = ScriptedTransport([.ok(fullThreadFixture), created("at://did:plc:alice/com.kennerspiel.move/s2")])
         try await makeService(transport).start(gameURI)
         #expect(transport.bodies.first?["record"]["command"] == "START 7 R B")
     }
@@ -270,8 +270,8 @@ struct PDSGameServiceTests {
 
     @Test func tellsWhenTheGameHasANewLastRecord() async throws {
         let next = playingThreadFixture.replacingOccurrences(
-            of: #""tip":{"uri":"at://did:plc:alice/com.kennerspiel.ora.move/a002""#,
-            with: #""tip":{"uri":"at://did:plc:bob/com.kennerspiel.ora.move/a003""#
+            of: #""tip":{"uri":"at://did:plc:alice/com.kennerspiel.move/a002""#,
+            with: #""tip":{"uri":"at://did:plc:bob/com.kennerspiel.move/a003""#
         )
         let transport = ScriptedTransport([.ok(playingThreadFixture), .ok(playingThreadFixture), .ok(next)])
         let service = makeService(transport)

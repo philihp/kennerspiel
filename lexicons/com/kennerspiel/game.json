@@ -1,14 +1,14 @@
 {
   "lexicon": 1,
-  "id": "com.kennerspiel.ora.game",
+  "id": "com.kennerspiel.game",
   "defs": {
     "main": {
       "type": "record",
-      "description": "The first record of a game of Ora et Labora. It has the configuration of the game. The players reply to it with com.kennerspiel.ora.move records.",
+      "description": "The first record of a game of Ora et Labora. It has the configuration of the game. The players reply to it with com.kennerspiel.move records.",
       "key": "tid",
       "record": {
         "type": "object",
-        "required": ["command", "createdAt"],
+        "required": ["command", "rules", "createdAt"],
         "properties": {
           "command": {
             "type": "string",
@@ -17,7 +17,7 @@
           },
           "rules": {
             "type": "string",
-            "description": "The version of the game engine whose rules the game uses: <npm package>@<version>, for example hathora-et-labora-game@0.22.0. It does not change after the game starts. A reader that has a different version of the engine must show that the outcome can be different. Records made before 2026-12-31 do not have it.",
+            "description": "The rules module and its version: kennerspiel/<module>@<version>, for example kennerspiel/ora@0.22.0. The module ora is the npm package @kennerspiel/ora. It does not change after the game starts. A reader with a different version of the rules must show that the outcome can be different.",
             "maxLength": 128
           },
           "createdAt": {

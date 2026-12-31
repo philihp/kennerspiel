@@ -1,4 +1,4 @@
-import { completions, GameState } from 'hathora-et-labora-game'
+import { completions, GameState } from '@kennerspiel/ora'
 import { equals, includes, isEmpty, reject, split } from 'ramda'
 
 const tokens = (command: string): string[] => reject<string, string[]>(isEmpty, split(' ', command))

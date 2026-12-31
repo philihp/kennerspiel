@@ -1,4 +1,4 @@
-import { BuildingEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum } from '@kennerspiel/ora/dist/types'
 
 export const STANDARD_BUILDING: BuildingEnum[] = [
   BuildingEnum.FarmYardR,

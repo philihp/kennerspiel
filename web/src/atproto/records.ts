@@ -2,19 +2,19 @@ import { allPass, both, is, isNil, propIs, propSatisfies } from 'ramda'
 
 // A game on a PDS is a tree of records, like a thread of posts.
 //
-//   com.kennerspiel.ora.game   the first record. Its command is the CONFIG of the game.
-//   com.kennerspiel.ora.move   a reply. It points to the first record (root) and to the record before it (parent).
+//   com.kennerspiel.game   the first record. Its command is the CONFIG of the game.
+//   com.kennerspiel.move   a reply. It points to the first record (root) and to the record before it (parent).
 //
 // The replies of one line of the tree are, in sequence: one SEAT for each player, then START, then the moves.
 // Two replies to the same parent make two lines, thus the tree keeps each variation of a game.
 
-export const GAME = 'com.kennerspiel.ora.game'
-export const MOVE = 'com.kennerspiel.ora.move'
+export const GAME = 'com.kennerspiel.game'
+export const MOVE = 'com.kennerspiel.move'
 
 export type StrongRef = { uri: string; cid: string }
 export type Reply = { root: StrongRef; parent: StrongRef }
 
-// `rules` is the version of the game engine: `hathora-et-labora-game@0.22.0` (see rules.ts). Old records have none.
+// `rules` is the rules module and its version: `kennerspiel/ora@0.22.0` (see rules.ts). Old records have none.
 export type GameRecord = { $type: typeof GAME; command: string; createdAt: string; rules?: string }
 export type MoveRecord = { $type: typeof MOVE; command: string; createdAt: string; reply: Reply }
 

@@ -2,7 +2,7 @@ defmodule Pds.StoreTest do
   use ExUnit.Case
   alias Pds.{Accounts, Car, Cbor, Cid, Keys, Log, Mst, Records, Repo, Store}
 
-  @move "com.kennerspiel.ora.move"
+  @move "com.kennerspiel.move"
   @start 1_798_675_200_000_000
 
   defp tmp do
@@ -187,7 +187,7 @@ defmodule Pds.StoreTest do
       assert [
                %{
                  "action" => "create",
-                 "path" => "com.kennerspiel.ora.move/move-41",
+                 "path" => "com.kennerspiel.move/move-41",
                  "cid" => record
                }
              ] = body["ops"]

@@ -1,14 +1,14 @@
 import { addIndex, collectBy, find, flatten, identity, map, not, range, reverse } from 'ramda'
 import React, { useState } from 'react'
 import { useInstanceContext } from '@/context/InstanceContext'
-import { Flower, PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { Flower, PlayerColor } from '@kennerspiel/ora/dist/types'
 import { Tables } from '@/supabase.types'
 import { Frame } from './frame'
 import { ArrowDownUpIcon, FastForwardIcon, RewindIcon } from 'lucide-react'
 import { buildingName } from './buildingName'
 import { PlayerRing } from './playerRing'
 import { SaveGameButton } from './saveGameButton'
-import { formatTimestamp, splitComment, splitNote } from 'hathora-et-labora-game'
+import { formatTimestamp, splitComment, splitNote } from '@kennerspiel/ora'
 
 const scrollToBuilding = (id: string) => (e: React.MouseEvent) => {
   e.preventDefault()

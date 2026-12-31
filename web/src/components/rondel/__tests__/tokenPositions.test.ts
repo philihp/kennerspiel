@@ -1,5 +1,5 @@
 import { describe as d, it as test, expect } from '../../../testHelpers'
-import { GameCommandConfigParams, Rondel } from 'hathora-et-labora-game'
+import { GameCommandConfigParams, Rondel } from '@kennerspiel/ora'
 import {
   computeTokenPositions,
   getWedgePolygon,

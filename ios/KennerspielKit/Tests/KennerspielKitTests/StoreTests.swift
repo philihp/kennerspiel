@@ -235,7 +235,7 @@ struct LobbyStoreTests {
 
     @Test func theHallOpensAGameFromItsAddress() async {
         let waiting = FakeService(lobby: FakeService.lobby(mine: [], others: [.green]))
-        let lobby = await HallStore(service: waiting).open("at://did:plc:bob/com.kennerspiel.ora.game/1")
+        let lobby = await HallStore(service: waiting).open("at://did:plc:bob/com.kennerspiel.game/1")
         #expect(lobby?.hasStarted == false)
         #expect(lobby?.lobby?.freeColors == [.red, .blue, .white])
         let playing = await HallStore(service: FakeService(snapshots: [decodeSnapshot(myTurnFixture)])).open("x")

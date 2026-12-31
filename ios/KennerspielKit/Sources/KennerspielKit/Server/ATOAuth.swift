@@ -13,7 +13,7 @@ public struct ATClient: Equatable, Sendable {
 
     /// The app can create game records and move records, and nothing else: no posts, no follows, no messages.
     public static let scope =
-        "atproto repo:com.kennerspiel.ora.game?action=create repo:com.kennerspiel.ora.move?action=create"
+        "atproto repo:com.kennerspiel.game?action=create repo:com.kennerspiel.move?action=create"
 
     public var clientId: String { Wire.url(site, path: "/at/ios-client-metadata.json").absoluteString }
 

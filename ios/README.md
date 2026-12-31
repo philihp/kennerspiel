@@ -15,8 +15,8 @@ The game engine stays in JavaScript, on the website. The app holds no rules.
 
 A game is a thread of records in the atproto accounts of its players. The app has no database and no game server. [docs/atproto-games.md](../docs/atproto-games.md) describes the records and the rules of a thread.
 
-- The first record (`com.kennerspiel.ora.game`) has the `CONFIG` command. It is in the account of the player who made the game.
-- Each other record (`com.kennerspiel.ora.move`) has one command and names the record before it: a seat (`SEAT R`), the start (`START`), or a move. It is in the account of the player who wrote it.
+- The first record (`com.kennerspiel.game`) has the `CONFIG` command. It is in the account of the player who made the game.
+- Each other record (`com.kennerspiel.move`) has one command and names the record before it: a seat (`SEAT R`), the start (`START`), or a move. It is in the account of the player who wrote it.
 - The id of a game in the app is the address (AT-URI) of its first record.
 
 The app writes records directly to the data server (PDS) of the player. It reads the state from the website, because the website has the engine. The website keeps nothing: it reads the public records and replays them.
