@@ -8,7 +8,7 @@ import { useInstanceContext } from '@/context/InstanceContext'
 import { Modal } from '../modal'
 import { equals, findIndex, flatten, includes, join, map, max, min, range, repeat } from 'ramda'
 import { useState } from 'react'
-import { BuildingEnum, ResourceEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum, ResourceEnum } from '@kennerspiel/ora/dist/types'
 import { normalize, partiallyUsed } from './util'
 
 import { ChevronsRight } from 'lucide-react'

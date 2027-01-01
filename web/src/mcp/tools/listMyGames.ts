@@ -1,4 +1,4 @@
-import { GameStatusEnum } from 'hathora-et-labora-game/dist/types'
+import { GameStatusEnum } from '@kennerspiel/ora/dist/types'
 import { Enums } from '@/supabase.types'
 import { createServiceClient } from '@/utils/supabase/service'
 import { activePlayerColor, asPlaying, engineColorToEntrantColor, replay } from '../engine'
@@ -20,10 +20,7 @@ export const listMyGames = async ({
 
   // One profile can hold several seats in the same instance (MCP only), so
   // group by instance and union the colors.
-  const byInstance = new Map<
-    string,
-    { commands: string[]; updated_at: string; colors: Enums<'color'>[] }
-  >()
+  const byInstance = new Map<string, { commands: string[]; updated_at: string; colors: Enums<'color'>[] }>()
   for (const row of data ?? []) {
     if (row.instance === null) continue
     const existing = byInstance.get(row.instance.id)
@@ -49,9 +46,7 @@ export const listMyGames = async ({
         status: state?.status ?? 'UNKNOWN',
         active_color: activeColor,
         my_turn:
-          playing?.status === GameStatusEnum.PLAYING &&
-          activeColor !== undefined &&
-          colors.includes(activeColor),
+          playing?.status === GameStatusEnum.PLAYING && activeColor !== undefined && colors.includes(activeColor),
         move_count: commands.length,
         updated_at,
       }

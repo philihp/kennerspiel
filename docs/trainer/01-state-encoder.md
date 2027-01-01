@@ -166,7 +166,7 @@ symmetries to exploit.
 ## Outputs
 
 - `encode(state, perspective?) → Float32Array(FEATURE_LEN)`
-- `featureSpec`, `FEATURE_LEN` exported from `hathora-et-labora-game`.
+- `featureSpec`, `FEATURE_LEN` exported from `@kennerspiel/ora`.
 
 ## How it runs / verification
 

@@ -1,5 +1,5 @@
-import { costFood, parseResourceParam } from 'hathora-et-labora-game/dist/board/resource'
-import { BuildingEnum } from 'hathora-et-labora-game/dist/types'
+import { costFood, parseResourceParam } from '@kennerspiel/ora/dist/board/resource'
+import { BuildingEnum } from '@kennerspiel/ora/dist/types'
 import { ascend, join, sort, identity, pipe, splitEvery, reduce } from 'ramda'
 
 export const partiallyUsed = (buildingIs: BuildingEnum[], partial: string[] = []): boolean => {

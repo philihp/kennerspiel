@@ -5,8 +5,8 @@
 // states (the enumeration cost is heavy-tailed, so a mean would hide the p99
 // states that actually stall self-play workers).
 
-import type { GameState } from 'hathora-et-labora-game'
-import { control, completions, scores, encode, encodeInto, FEATURE_LEN } from 'hathora-et-labora-game'
+import type { GameState } from '@kennerspiel/ora'
+import { control, completions, scores, encode, encodeInto, FEATURE_LEN } from '@kennerspiel/ora'
 import { enumerateMoves, sampleMove } from '../moves'
 import { pcg32 } from '../rng'
 import type { Corpus } from './corpus'

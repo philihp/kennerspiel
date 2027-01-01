@@ -3,7 +3,7 @@ import { Modal } from '../modal'
 import { match, P } from 'ts-pattern'
 import { filter, includes, join, map, max, min, range, reduce, repeat, splitEvery } from 'ramda'
 import { useState } from 'react'
-import { BuildingEnum, ResourceEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum, ResourceEnum } from '@kennerspiel/ora/dist/types'
 import { genDenormalize, normalize, partiallyUsed } from './util'
 import { ItemList } from '../itemList'
 

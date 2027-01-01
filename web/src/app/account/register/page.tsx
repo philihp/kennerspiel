@@ -1,8 +1,6 @@
 'use client'
 
-import { ChangeEvent, useEffect, useRef, useState } from 'react'
-import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
-import { captchaToken, resetCaptcha } from '@/utils/captcha'
+import { ChangeEvent, useEffect, useState } from 'react'
 
 import { emailUsed, register } from './actions'
 import { CheckCircle2, XCircle } from 'lucide-react'
@@ -15,7 +13,6 @@ const RegisterPage = () => {
   const [disabled, setDisabled] = useState(false)
   const [color, setColor] = useState('#000000')
   const [response, setResponse] = useState('')
-  const turnstile = useRef<TurnstileInstance>(undefined)
   const [email, setEmail] = useState<string>('')
   const [valid, setValid] = useState<undefined | boolean>(undefined)
 
@@ -41,8 +38,7 @@ const RegisterPage = () => {
   const signupAndReturn = async (formData: FormData) => {
     setResponse('')
     setDisabled(true)
-    const error = await register(formData, await captchaToken(turnstile))
-    resetCaptcha(turnstile)
+    const error = await register(formData)
     if (error) {
       setDisabled(false)
       setResponse(error)
@@ -88,21 +84,6 @@ const RegisterPage = () => {
       <br />
       <input id="confirm" name="confirm" type="password" required autoComplete="new-password" />
       <br />
-      <br />
-      {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-        <>
-          <br />
-          <Turnstile
-            ref={turnstile}
-            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-            options={{
-              action: 'register',
-              theme: 'light',
-              size: 'normal',
-            }}
-          />
-        </>
-      )}
       <br />
       <button className="primary" type="submit" disabled={disabled}>
         Register
