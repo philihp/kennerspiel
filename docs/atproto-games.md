@@ -95,11 +95,6 @@ the state of a game from these routes. The routes keep nothing: they read the pu
 replay them.
 [ios/README.md](../ios/README.md) tells how the app uses them.
 
-## A PDS of our own
-
-[pds/](../pds/README.md) is a PDS in Elixir for a GRiSP 2 board. Accounts on it can play as accounts on any other
-PDS: the website and the app find the PDS of an account from its DID document.
-
 ```
 GET  /api/at/thread?uri=<AT-URI>&partial=<first words of a command>&follow=1
 GET  /api/at/games?did=<DID>

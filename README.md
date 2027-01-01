@@ -11,7 +11,7 @@ This is an implementation of Uwe Rosenberg's game [Ora et Labora](https://amzn.t
 
 ## Games on atproto
 
-The [`/at`](https://kennerspiel.com/at) part of the website keeps a game as a thread of records in the data stores (PDS) of its players: the first record has the config, the first replies take the seats, and each reply after them is one move. A person signs in with an atproto account. See [docs/atproto-games.md](docs/atproto-games.md). The folder [pds/](pds/README.md) has a PDS in Elixir for a GRiSP 2 board.
+The [`/at`](https://kennerspiel.com/at) part of the website keeps a game as a thread of records in the data stores (PDS) of its players: the first record has the config, the first replies take the seats, and each reply after them is one move. A person signs in with an atproto account. See [docs/atproto-games.md](docs/atproto-games.md).
 
 ## Playing with AI
 
