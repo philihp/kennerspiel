@@ -4,6 +4,8 @@ import { activeLens, clergyForColor, getCost, payCost, withActivePlayer } from '
 import { costMoney, parseResourceParam } from '../board/resource'
 import { GameCommandConfigParams, GameState, StateReducer, Tableau, Tile } from '../types'
 
+// This takes back only the clergy of the player who uses the building. In a solo game, the clergy of the neutral player
+// stay where they are. https://boardgamegeek.com/thread/774331/article/8649589#8649589
 const takeBackAllClergy =
   (config: GameCommandConfigParams) =>
   (player: Tableau | undefined): Tableau | undefined => {

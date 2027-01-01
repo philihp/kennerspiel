@@ -44,7 +44,7 @@ The hub at \`/api/mcp\` exposes every tool. Per-instance endpoints at \`/instanc
 
 ## Optional
 
-- [npm: hathora-et-labora-game](https://www.npmjs.com/package/hathora-et-labora-game): Stateless game-logic library (GPL-3.0).
+- [npm: @kennerspiel/ora](https://www.npmjs.com/package/@kennerspiel/ora): Stateless game-logic library (GPL-3.0).
 - [Ora et Labora on BoardGameGeek](https://boardgamegeek.com/boardgame/70149/ora-et-labora): The published game this implements.
 `
   return new Response(body, {

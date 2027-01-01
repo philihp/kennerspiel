@@ -120,7 +120,7 @@ a SETUP state is a caller bug; `replay` gives no diagnostics on failure.
 
 ## Inputs
 
-- The `hathora-et-labora-game` package: `reducer`, `control`, `initialState`,
+- The `@kennerspiel/ora` package: `reducer`, `control`, `initialState`,
   `GameStatusEnum`.
 
 ## Outputs

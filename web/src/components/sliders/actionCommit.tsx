@@ -1,6 +1,6 @@
 import { useInstanceContext } from '@/context/InstanceContext'
 import classes from './actions.module.css'
-import { GameCommandEnum } from 'hathora-et-labora-game/dist/types'
+import { GameCommandEnum } from '@kennerspiel/ora/dist/types'
 import { intersection, isEmpty, isNotEmpty } from 'ramda'
 
 export const ActionCommit = () => {

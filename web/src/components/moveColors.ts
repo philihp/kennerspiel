@@ -1,5 +1,5 @@
-import { GameState, initialState, reducer } from 'hathora-et-labora-game'
-import { PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { GameState, initialState, reducer } from '@kennerspiel/ora'
+import { PlayerColor } from '@kennerspiel/ora/dist/types'
 import { drop, dropLast, map, path, scan, split } from 'ramda'
 
 type Reducer = (state: GameState | undefined, command: string[]) => GameState | undefined

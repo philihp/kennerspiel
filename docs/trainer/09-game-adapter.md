@@ -38,7 +38,7 @@ The agent is already layered, but the layers are hard-wired to Ora et Labora:
 - `agent/src/mcts/search.ts` — synchronous UCT `search(state, rng, options)`
   importing `engine`/`moves` directly.
 
-Every one of these imports `hathora-et-labora-game` or a sibling directly.
+Every one of these imports `@kennerspiel/ora` or a sibling directly.
 The refactor threads a single adapter value through instead; `engine.ts` and
 `moves.ts` **stay as internal modules** that the OeL adapter delegates to.
 
@@ -166,7 +166,7 @@ change no rng-call ordering — same seeds produce the same games.
   seeds ⇒ same command lists as before the refactor); the golden-game
   regression test pins this.
 - Grep-level check: nothing under `agent/src/` outside `game/`,
-  `engine.ts`/`moves.ts`, and `bench/` imports `hathora-et-labora-game`. The
+  `engine.ts`/`moves.ts`, and `bench/` imports `@kennerspiel/ora`. The
   search/self-play/arena/CLI core is game-blind. `bench/` is the intentional
   exception — it benchmarks the raw engine API directly (`control` vs
   `completions`, `encode` vs `encodeInto`), which the adapter deliberately

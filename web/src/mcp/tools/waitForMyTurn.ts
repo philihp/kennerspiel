@@ -1,4 +1,4 @@
-import { GameStatusEnum } from 'hathora-et-labora-game/dist/types'
+import { GameStatusEnum } from '@kennerspiel/ora/dist/types'
 import { Enums } from '@/supabase.types'
 import { createServiceClient } from '@/utils/supabase/service'
 import { activePlayerColor, asPlaying, engineColorToEntrantColor, replay } from '../engine'

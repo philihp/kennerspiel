@@ -1,11 +1,12 @@
 import { FrameFlow, GameCommandEnum, NextUseClergy, SettlementRound } from '../../types'
 import { introduceBuildings } from '../buildings'
-import { getCost, withEachPlayer } from '../player'
+import { withEachPlayer } from '../player'
 import { introduceGrapeToken, introduceStoneToken } from '../rondel'
 import { allPriorsComeBack } from './allPriorsComeBack'
 import { gameEnd } from '../state'
 import { returnClergyIfPlaced } from './returnClergyIfPlaced'
 import { rotateRondel } from './rotateRondel'
+import { roundIncome } from './roundIncome'
 import { introduceSettlements } from '../settlements'
 import { removeHomelandForestMoor } from './removeHomelandForestMoor'
 import { standardResources } from './standardResources'
@@ -20,7 +21,7 @@ export const nextFrame3Short: FrameFlow = {
     settlementRound: SettlementRound.S,
     upkeep: [
       rotateRondel,
-      withEachPlayer(getCost({ grain: 1, sheep: 1 })),
+      roundIncome({ grain: 1, sheep: 1 }),
       introduceBuildings,
       introduceSettlements,
       withEachPlayer(removeHomelandForestMoor),
@@ -45,7 +46,7 @@ export const nextFrame3Short: FrameFlow = {
     round: 2,
     startingPlayer: 1,
     currentPlayerIndex: 1,
-    upkeep: [rotateRondel, returnClergyIfPlaced, withEachPlayer(getCost({ grain: 1, clay: 1 }))],
+    upkeep: [rotateRondel, returnClergyIfPlaced, roundIncome({ grain: 1, clay: 1 })],
     next: 7,
   },
   7: {
@@ -90,7 +91,7 @@ export const nextFrame3Short: FrameFlow = {
     upkeep: [
       rotateRondel,
       returnClergyIfPlaced,
-      withEachPlayer(getCost({ grain: 1, wood: 1 })),
+      roundIncome({ grain: 1, wood: 1 }),
       introduceBuildings,
       introduceSettlements,
     ],
@@ -113,7 +114,7 @@ export const nextFrame3Short: FrameFlow = {
     round: 4,
     startingPlayer: 0,
     currentPlayerIndex: 0,
-    upkeep: [rotateRondel, returnClergyIfPlaced, withEachPlayer(getCost({ grain: 1, stone: 1 })), introduceGrapeToken],
+    upkeep: [rotateRondel, returnClergyIfPlaced, roundIncome({ grain: 1, stone: 1 }), introduceGrapeToken],
     next: 18,
   },
   18: {
@@ -158,7 +159,7 @@ export const nextFrame3Short: FrameFlow = {
     upkeep: [
       rotateRondel,
       returnClergyIfPlaced,
-      withEachPlayer(getCost({ peat: 1, stone: 1 })),
+      roundIncome({ peat: 1, stone: 1 }),
       introduceBuildings,
       introduceSettlements,
     ],
@@ -181,7 +182,7 @@ export const nextFrame3Short: FrameFlow = {
     round: 6,
     startingPlayer: 2,
     currentPlayerIndex: 2,
-    upkeep: [rotateRondel, returnClergyIfPlaced, withEachPlayer(getCost({ clay: 1, stone: 1 })), introduceStoneToken],
+    upkeep: [rotateRondel, returnClergyIfPlaced, roundIncome({ clay: 1, stone: 1 }), introduceStoneToken],
     next: 29,
   },
   29: {
@@ -225,7 +226,7 @@ export const nextFrame3Short: FrameFlow = {
     upkeep: [
       rotateRondel,
       returnClergyIfPlaced,
-      withEachPlayer(getCost({ wood: 1, stone: 1 })),
+      roundIncome({ wood: 1, stone: 1 }),
       introduceBuildings,
       introduceSettlements,
     ],
@@ -248,7 +249,7 @@ export const nextFrame3Short: FrameFlow = {
     round: 8,
     startingPlayer: 1,
     currentPlayerIndex: 1,
-    upkeep: [rotateRondel, returnClergyIfPlaced, withEachPlayer(getCost({ stone: 1, nickel: 1 }))],
+    upkeep: [rotateRondel, returnClergyIfPlaced, roundIncome({ stone: 1, nickel: 1 })],
     next: 40,
   },
   40: {
@@ -292,7 +293,7 @@ export const nextFrame3Short: FrameFlow = {
     upkeep: [
       rotateRondel,
       returnClergyIfPlaced,
-      withEachPlayer(getCost({ stone: 1, meat: 1 })),
+      roundIncome({ stone: 1, meat: 1 }),
       introduceBuildings,
       introduceSettlements,
     ],
@@ -315,7 +316,7 @@ export const nextFrame3Short: FrameFlow = {
     round: 10,
     startingPlayer: 0,
     currentPlayerIndex: 0,
-    upkeep: [rotateRondel, returnClergyIfPlaced, withEachPlayer(getCost({ book: 1, grain: 1 }))],
+    upkeep: [rotateRondel, returnClergyIfPlaced, roundIncome({ book: 1, grain: 1 })],
     next: 51,
   },
   51: {
@@ -335,7 +336,7 @@ export const nextFrame3Short: FrameFlow = {
     round: 11,
     startingPlayer: 1,
     currentPlayerIndex: 1,
-    upkeep: [rotateRondel, returnClergyIfPlaced, withEachPlayer(getCost({ ceramic: 1, clay: 1 }))],
+    upkeep: [rotateRondel, returnClergyIfPlaced, roundIncome({ ceramic: 1, clay: 1 })],
     next: 55,
   },
   55: {
@@ -355,7 +356,7 @@ export const nextFrame3Short: FrameFlow = {
     round: 12,
     startingPlayer: 2,
     currentPlayerIndex: 2,
-    upkeep: [rotateRondel, returnClergyIfPlaced, withEachPlayer(getCost({ ornament: 1, wood: 1 }))],
+    upkeep: [rotateRondel, returnClergyIfPlaced, roundIncome({ ornament: 1, wood: 1 })],
     next: 59,
   },
   59: {

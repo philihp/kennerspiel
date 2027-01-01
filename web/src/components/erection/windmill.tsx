@@ -3,7 +3,7 @@ import { Modal } from '../modal'
 import { match, P } from 'ts-pattern'
 import { map } from 'ramda'
 import { useState } from 'react'
-import { BuildingEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum } from '@kennerspiel/ora/dist/types'
 import { partiallyUsed } from './util'
 import { ItemList } from '../itemList'
 
