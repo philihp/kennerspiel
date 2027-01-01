@@ -41,6 +41,9 @@ jobs:
         with:
           node-version: 26.x
           package-manager-cache: false # cache injection is a fun attack to debug
+          # writes an .npmrc that sends NODE_AUTH_TOKEN (the NPM_TOKEN secret) to npm. Without it the token is not
+          # used, and only a trusted publisher set up on npmjs.com can publish, which a new package cannot have.
+          registry-url: https://registry.npmjs.org
       - name: Read the version
         id: version
         run: |
