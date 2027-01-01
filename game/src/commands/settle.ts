@@ -1,16 +1,18 @@
-import { filter, pipe, view } from 'ramda'
+import { assoc, filter, pipe, view, when, whereEq } from 'ramda'
 import { P, match } from 'ts-pattern'
 import { addErectionAtLandscape } from '../board/erections'
-import { clearNeutralBuildingPhase, onlyViaBonusActions } from '../board/frame'
+import { clearNeutralBuildingPhase, onlyViaBonusActions, withFrame } from '../board/frame'
 import { checkLandscapeFree, checkLandTypeMatches, erectableLocations, erectableLocationsCol } from '../board/landscape'
 import { activeLens, payCost, withActivePlayer } from '../board/player'
 import { costEnergy, costFood, parseResourceParam, settlementCostOptions } from '../board/resource'
 import { costForSettlement } from '../board/settlements'
 import {
   Cost,
+  Frame,
   GameCommandEnum,
   GameCommandSettleParams,
   GameState,
+  NextUseClergy,
   SettlementEnum,
   StateReducer,
 } from '../types'
@@ -38,6 +40,15 @@ const removeSettlementFromUnbuilt = (settlement: SettlementEnum): StateReducer =
     }
   })
 
+// In the solo neutral building phase, usableBuildings holds the neutral buildings which can take a work contract. That
+// option ends with the settlement. If a contract is already paid, nextUse is Free, and the building stays usable.
+const clearUncontractedBuildings: StateReducer = withFrame(
+  when<Frame, Frame>(
+    whereEq({ neutralBuildingPhase: true, nextUse: NextUseClergy.OnlyPrior }),
+    assoc('usableBuildings', [])
+  )
+)
+
 export const settle = ({ row, col, settlement, resources }: GameCommandSettleParams) => {
   const input = parseResourceParam(resources)
   return pipe(
@@ -48,6 +59,7 @@ export const settle = ({ row, col, settlement, resources }: GameCommandSettlePar
     payForSettlement(settlement, input),
     removeSettlementFromUnbuilt(settlement),
     addErectionAtLandscape(row, col, settlement),
+    clearUncontractedBuildings,
     clearNeutralBuildingPhase
   )
 }
