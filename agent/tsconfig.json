@@ -19,7 +19,7 @@
       // that only a bundler resolves. Point the package name at the game's
       // TypeScript source so tsx/tsc consume it directly — no build step, which
       // also means instant iteration across game + agent.
-      "hathora-et-labora-game": ["../game/src/index.ts"]
+      "@kennerspiel/ora": ["../game/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts"]

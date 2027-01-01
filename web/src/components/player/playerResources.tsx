@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { range, repeat } from 'ramda'
 import { useState } from 'react'
-import { ResourceEnum } from 'hathora-et-labora-game/dist/types'
+import { ResourceEnum } from '@kennerspiel/ora/dist/types'
 import { resourceStyle } from '../resourceStyle'
 
 interface Props {

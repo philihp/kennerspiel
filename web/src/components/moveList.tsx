@@ -1,13 +1,16 @@
-import { addIndex, collectBy, find, flatten, map, range } from 'ramda'
+import { find, identity, map, not, range, reverse } from 'ramda'
 import React, { useState } from 'react'
 import { useInstanceContext } from '@/context/InstanceContext'
-import { Flower, PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { PlayerColor } from '@kennerspiel/ora/dist/types'
 import { Tables } from '@/supabase.types'
 import { Frame } from './frame'
-import { FastForwardIcon, RewindIcon } from 'lucide-react'
+import { flowSteps } from './flowSteps'
+import { RoundEnd } from './roundEnd'
+import { ArrowDownUpIcon, FastForwardIcon, RewindIcon } from 'lucide-react'
 import { buildingName } from './buildingName'
 import { PlayerRing } from './playerRing'
-import { formatTimestamp, splitComment, splitNote } from 'hathora-et-labora-game'
+import { SaveGameButton } from './saveGameButton'
+import { formatTimestamp, splitComment, splitNote } from '@kennerspiel/ora'
 
 const scrollToBuilding = (id: string) => (e: React.MouseEvent) => {
   e.preventDefault()
@@ -91,8 +94,9 @@ const colorToStyle = (c?: string): ColorStyle => {
 }
 
 export const MoveList = () => {
-  const { controls, state, commands, moveColors, entrants, instance, undo, redo } = useInstanceContext()
+  const { controls, state, commands, moveColors, automaMoves, entrants, instance, undo, redo } = useInstanceContext()
   const [showAll, setShowAll] = useState(false)
+  const [newestFirst, setNewestFirst] = useState(false)
 
   if (controls === undefined) return <>Missing Controls</>
 
@@ -109,7 +113,10 @@ export const MoveList = () => {
     redo?.()
   }
 
-  const flow = collectBy((f) => `${f.round}`, controls?.flow ?? [])
+  const orderLog = newestFirst ? reverse<React.ReactNode> : identity<React.ReactNode[]>
+  const orderLabel = newestFirst ? 'Show oldest moves first' : 'Show newest moves first'
+
+  const steps = flowSteps(controls?.flow ?? [])
 
   return (
     <div>
@@ -166,36 +173,58 @@ export const MoveList = () => {
           <button type="button" disabled={!redo} onClick={handleRedo}>
             <FastForwardIcon size={16} />
           </button>
+          <SaveGameButton />
         </>
       )}
+      <button type="button" title={orderLabel} aria-label={orderLabel} onClick={() => setNewestFirst(not)}>
+        <ArrowDownUpIcon size={16} />
+      </button>
 
       <hr />
 
       <ul style={resetStyle}>
-        {hiddenCount > 0 && (
-          <li>
-            <button type="button" onClick={() => setShowAll(true)}>
-              ↑ Show {hiddenCount} older move{hiddenCount !== 1 ? 's' : ''}
-            </button>
-          </li>
-        )}
-        {visibleCommands.map((m, i) => (
-          <li key={`${hiddenCount + i}:${m}`}>
-            <PlayerRing color={moveColors[hiddenCount + i]} />
-            <CommandDisplay command={m} />
-          </li>
-        ))}
+        {orderLog([
+          hiddenCount > 0 && (
+            <li key="older">
+              <button type="button" onClick={() => setShowAll(true)}>
+                {newestFirst ? '↓' : '↑'} Show {hiddenCount} older move{hiddenCount !== 1 ? 's' : ''}
+              </button>
+            </li>
+          ),
+          ...visibleCommands.map((m, i) => (
+            <li key={`${hiddenCount + i}:${m}`}>
+              {orderLog([
+                <div key="move">
+                  <PlayerRing color={moveColors[hiddenCount + i]} />
+                  <CommandDisplay command={m} />
+                </div>,
+                ...(automaMoves[hiddenCount + i] ?? []).map((move) => (
+                  <div key={move} title="Automa">
+                    <PlayerRing color={state?.players?.[1]?.color} />
+                    <CommandDisplay command={move} />
+                  </div>
+                )),
+              ])}
+            </li>
+          )),
+        ])}
         <li>
           <hr />
         </li>
-        {addIndex(map<Flower, React.JSX.Element>)(
-          (frame: Flower, n: number) => (
-            <li key={JSON.stringify({ n, frame })}>
-              <Frame frame={frame} />
-            </li>
-          ),
-          flatten(flow)
-        )}
+        {steps.map(({ turns, ...step }, n) => (
+          <React.Fragment key={n}>
+            {step.title && (
+              <li>
+                <RoundEnd {...step} />
+              </li>
+            )}
+            {turns.map((frame, i) => (
+              <li key={i}>
+                <Frame frame={frame} />
+              </li>
+            ))}
+          </React.Fragment>
+        ))}
       </ul>
     </div>
   )

@@ -77,13 +77,9 @@ export const Actions = () => {
             paddingBottom: 5,
           }}
         />
-        {controls?.completion?.includes('') && (
-          <button
-            type="button"
-            disabled={!active || !completion?.includes('')}
-            className={`primary ${classes.action}`}
-            onClick={handleSend}
-          >
+        {/* complete moves send themselves. this is for a move that could stop here or take more, or for a retry */}
+        {active && completion.includes('') && (
+          <button type="button" className={`primary ${classes.action}`} onClick={handleSend}>
             Send &#x25B6;
           </button>
         )}

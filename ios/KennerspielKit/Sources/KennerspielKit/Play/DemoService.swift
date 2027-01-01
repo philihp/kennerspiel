@@ -15,10 +15,10 @@ public actor DemoService: GameServing {
         self.snapshot = GameSnapshot(
             instanceId: Self.townId, myColors: snapshot.myColors, state: snapshot.state, status: snapshot.status
         )
-        lobbies = [Self.firstLobbyId: Self.lobby(id: Self.firstLobbyId, seats: [.red, .blue], setup: LobbySetup())]
+        lobbies = [Self.firstLobbyId: Self.lobby(id: Self.firstLobbyId, seats: [.red, .blue], players: 3, setup: LobbySetup())]
     }
 
-    /// Reads a reply of `get_game` with detail "full".
+    /// Reads a saved game: `instance_id`, `my_colors` and the `state` of the engine.
     public init(json: Data) throws {
         self.init(snapshot: try JSONDecoder().decode(GameSnapshot.self, from: json))
     }
@@ -45,11 +45,11 @@ public actor DemoService: GameServing {
     }
 
     public func makeMove(_: String, command _: String) async throws {
-        throw MCPError.tool("The demo town does not take moves.")
+        throw ServerError.refused("The demo town does not take moves.")
     }
 
     public func undo(_: String) async throws {
-        throw MCPError.tool("The demo town does not take moves.")
+        throw ServerError.refused("The demo town does not take moves.")
     }
 
     public func nextEvents(_: String, timeoutSeconds: Int) async throws -> GameEvents {
@@ -57,24 +57,16 @@ public actor DemoService: GameServing {
         return GameEvents(events: [], timedOut: true)
     }
 
-    public func createGame(color: Seat, setup: LobbySetup) async throws -> Lobby {
+    public func createGame(color: Seat, players: Int, setup: LobbySetup) async throws -> Lobby {
         made += 1
-        return save(Self.lobby(id: "demo-lobby-\(made)", seats: [color], setup: setup))
+        return save(Self.lobby(id: "demo-lobby-\(made)", seats: [color], players: players, setup: setup))
     }
 
     public func join(_ instanceId: String, color: Seat) async throws {
         let lobby = try found(instanceId)
-        _ = save(Self.lobby(id: instanceId, seats: lobby.seats.map(\.color) + [color], setup: lobby.setup))
-    }
-
-    public func leave(_ instanceId: String, color: Seat?) async throws -> Lobby {
-        let lobby = try found(instanceId)
-        return save(Self.lobby(id: instanceId, seats: lobby.seats.map(\.color).filter { color != nil && $0 != color }, setup: lobby.setup))
-    }
-
-    public func configure(_ instanceId: String, setup: LobbySetup) async throws -> Lobby {
-        let lobby = try found(instanceId)
-        return save(Self.lobby(id: instanceId, seats: lobby.seats.map(\.color), setup: setup))
+        guard lobby.freeColors.contains(color) else { throw ServerError.refused("That seat is not free.") }
+        let players = lobby.config?.players ?? lobby.seats.count + 1
+        _ = save(Self.lobby(id: instanceId, seats: lobby.seats.map(\.color) + [color], players: players, setup: lobby.setup))
     }
 
     /// The start of a demo lobby opens the demo town.
@@ -84,7 +76,7 @@ public actor DemoService: GameServing {
     }
 
     func found(_ instanceId: String) throws -> Lobby {
-        guard let lobby = lobbies[instanceId] else { throw MCPError.tool("Instance \(instanceId) not found.") }
+        guard let lobby = lobbies[instanceId] else { throw ServerError.refused("Game \(instanceId) not found.") }
         return lobby
     }
 
@@ -94,8 +86,8 @@ public actor DemoService: GameServing {
     }
 
     /// In the demo, all seats are seats of this player.
-    static func lobby(id: String, seats: [Seat], setup: LobbySetup) -> Lobby {
-        let players = max(seats.count, 1)
+    static func lobby(id: String, seats: [Seat], players: Int, setup: LobbySetup) -> Lobby {
+        let full = seats.count >= players
         return Lobby(
             instanceId: id,
             isOwner: true,
@@ -105,8 +97,8 @@ public actor DemoService: GameServing {
             ),
             seats: seats.map { LobbySeat(color: $0, isMe: true) },
             myColors: seats,
-            freeColors: Seat.allCases.filter { !seats.contains($0) },
-            canStart: !seats.isEmpty
+            freeColors: full ? [] : Seat.allCases.filter { !seats.contains($0) },
+            canStart: full
         )
     }
 }

@@ -40,7 +40,8 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        # The server that holds the game engine. Change it to http://localhost:3000 to play against a local server.
+        # The website: it has the game engine and the description of the app as an OAuth client.
+        # A preview deployment (HTTPS) can go here. A website on localhost cannot do the sign-in.
         KennerspielServer: https://kennerspiel.com
         UILaunchScreen: {}
 schemes:

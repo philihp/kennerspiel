@@ -1,10 +1,19 @@
 import Foundation
+import KennerspielKit
 import Security
 
 enum Keychain {
-    static let tokenKey = "access-token"
-    static let clientKey = "oauth-client-id"
+    /// The session of the atproto account: its tokens, and the key that signs the proofs of the requests.
+    static let sessionKey = "atproto-session"
     static let service = "com.kennerspiel.app"
+
+    static func readSession() -> ATSessionState? {
+        read(sessionKey).flatMap { try? JSONDecoder().decode(ATSessionState.self, from: Data($0.utf8)) }
+    }
+
+    static func write(session: ATSessionState) {
+        (try? JSONEncoder().encode(session)).flatMap { String(data: $0, encoding: .utf8) }.map { write($0, for: sessionKey) }
+    }
 
     static func query(_ key: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: key]

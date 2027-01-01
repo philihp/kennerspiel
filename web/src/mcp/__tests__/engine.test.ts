@@ -1,5 +1,5 @@
 import { describe as d, it as test, expect } from '../../testHelpers'
-import { BuildingEnum, PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum, PlayerColor } from '@kennerspiel/ora/dist/types'
 import { GameStatePlaying, pendingWorkContract } from '../engine'
 
 const state = (currentPlayerIndex: number, activePlayerIndex: number, usableBuildings: BuildingEnum[]) =>

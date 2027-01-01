@@ -1,0 +1,310 @@
+/* The landing page. It uses the look of the site: a gray page, serif headings, hairlines, and frosted glass. */
+
+.home h2 {
+  margin-top: 0.9em;
+}
+
+.lead {
+  max-width: 50em;
+}
+
+/* The picture of the town, with the welcome on frosted glass above the sea. */
+.hero {
+  position: relative;
+}
+
+.hero picture {
+  display: block;
+}
+
+.town {
+  width: 100%;
+  height: clamp(23rem, 43vw, 40rem);
+  object-fit: cover;
+  object-position: 30% 50%;
+  border: 1px solid #b3b3b3;
+  border-radius: 16px;
+}
+
+.welcome {
+  position: absolute;
+  right: 3%;
+  bottom: 8%;
+  width: min(26em, 42%);
+  padding: 18px 22px;
+  border: 1px solid white;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
+}
+
+.welcome h1 {
+  margin: 0 0 8px;
+  font-size: 2.4em;
+  line-height: 1.1;
+}
+
+.welcome p {
+  margin: 0 0 14px;
+  line-height: 1.4;
+}
+
+.welcome .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 0;
+}
+
+/* The one large button of the site. The color comes from the primary class. */
+.start {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 10px;
+  font:
+    bold 19px -apple-system,
+    BlinkMacSystemFont,
+    Helvetica,
+    Arial,
+    sans-serif;
+  text-decoration: none;
+}
+
+.start:active {
+  filter: brightness(0.85);
+}
+
+/* the same card as on the games page */
+.ways,
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.way,
+.platforms > div {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  background: #f0f0f0;
+}
+
+.way > img {
+  width: min(100%, 268px);
+  height: auto;
+  margin: -6px auto 0;
+}
+
+/* the name of the way, and the clergy of the people at the table */
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.title h3,
+.platforms h3 {
+  margin: 0;
+}
+
+.way p,
+.platforms p {
+  margin: 6px 0 4px;
+}
+
+.seats {
+  display: flex;
+  gap: 2px;
+}
+
+.seats span {
+  display: flex;
+}
+
+.seats svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* the picture of a platform is at the left of its words */
+.platforms > div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.platforms img {
+  grid-row: span 2;
+  width: 100%;
+  height: auto;
+}
+
+.platforms h3 {
+  align-self: end;
+}
+
+.platforms p {
+  align-self: start;
+}
+
+/* the wheel and the chains of goods, side by side when there is room */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+
+.figures figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #b3b3b3;
+  border-radius: 16px;
+  background: #fcfcfc;
+}
+
+.figures figcaption {
+  max-width: 34em;
+  color: #4a4a4a;
+}
+
+.wheel {
+  width: min(100%, 380px);
+  height: auto;
+  margin: 0 auto;
+}
+
+/* One grid for all chains: a good, an arrow, a building, and so on. The first chain fills a row. */
+.chains {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 64fr) minmax(0, 24fr) minmax(0, 160fr) minmax(0, 24fr)) minmax(0, 64fr);
+  align-content: center;
+  align-items: end;
+  flex: 1 1 auto;
+  gap: 10px 0;
+  width: 100%;
+  max-width: 610px;
+  margin: 0 auto;
+}
+
+.chain {
+  display: contents;
+}
+
+/* a step of a chain: the picture, and its name below */
+.good,
+.building,
+.arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.chain img,
+.chain svg {
+  width: 100%;
+  height: auto;
+  margin-bottom: 6px;
+}
+
+/* a goods tile is at the height of the middle of the ground of a building */
+.good img {
+  margin-bottom: 12%;
+}
+
+/* The arrow is as high as a goods tile, and 24/64 as wide. Thus 32% of its width is 12% of the width of a tile. */
+.arrow svg {
+  margin-bottom: 32%;
+}
+
+.good img {
+  border-radius: 14%;
+}
+
+.arrow {
+  color: #8a8a8a;
+}
+
+/* the scriptorium is at the right of the words, when there is room */
+.ai {
+  display: flow-root;
+}
+
+.ai > img {
+  float: right;
+  width: clamp(180px, 24%, 300px);
+  height: auto;
+  margin: 0 0 8px 16px;
+}
+
+/* the words to say to the AI, as speech of the red player to the green and the white player */
+.talk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 50em;
+}
+
+.talk svg {
+  width: 30px;
+  height: 30px;
+}
+
+.talk blockquote {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #ccc;
+  border-radius: 16px;
+  background: #fcfcfc;
+  overflow-wrap: anywhere;
+}
+
+/* the same two colors as in the header */
+.atproto {
+  font-weight: bold;
+  color: #0055c8;
+}
+
+.server {
+  font-weight: bold;
+  color: #520039;
+}
+
+/* On a phone, the welcome goes below the town and covers its lower edge. */
+@media (max-width: 760px) {
+  .town {
+    height: auto;
+    aspect-ratio: 142 / 110;
+    object-position: center;
+  }
+
+  .welcome {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    margin: -64px 10px 0;
+  }
+
+  .welcome h1 {
+    font-size: 2em;
+  }
+
+  .ai > img {
+    display: none;
+  }
+}

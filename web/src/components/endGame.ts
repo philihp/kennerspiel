@@ -1,6 +1,6 @@
-import { GameCommandConfigParams, Score, Tableau } from 'hathora-et-labora-game'
-import { roundBuildings } from 'hathora-et-labora-game/dist/board/buildings'
-import { BuildingEnum, Frame, SettlementRound, Tile } from 'hathora-et-labora-game/dist/types'
+import { GameCommandConfigParams, Score, Tableau } from '@kennerspiel/ora'
+import { roundBuildings } from '@kennerspiel/ora/dist/board/buildings'
+import { BuildingEnum, Frame, SettlementRound, Tile } from '@kennerspiel/ora/dist/types'
 import { addIndex, any, chain, includes, map, sortBy, union } from 'ramda'
 
 // In a 2-player game there is no fixed last round. After the D buildings come

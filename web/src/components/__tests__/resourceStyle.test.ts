@@ -1,4 +1,4 @@
-import { ResourceEnum } from 'hathora-et-labora-game'
+import { ResourceEnum } from '@kennerspiel/ora'
 import { filter, values } from 'ramda'
 import { describe, expect, it } from '../../testHelpers'
 import { isBasicResource, resourceStyle } from '../resourceStyle'

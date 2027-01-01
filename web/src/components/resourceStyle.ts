@@ -1,4 +1,4 @@
-import { basicResources } from 'hathora-et-labora-game/dist/board/resource'
+import { basicResources } from '@kennerspiel/ora/dist/board/resource'
 import { always, flip, ifElse, includes } from 'ramda'
 import type { CSSProperties } from 'react'
 

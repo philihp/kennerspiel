@@ -1,5 +1,5 @@
 import { match } from 'ts-pattern'
-import { always, head, map, pipe, sum } from 'ramda'
+import { always, chain, head, includes, map, pipe, split, sum, tryCatch, without } from 'ramda'
 import { pickFrameFlow } from './board/frame'
 import {
   Flower,
@@ -27,10 +27,12 @@ import {
   completeBuyPlot,
   completeBuyDistrict,
 } from './commands'
+import { upkeepEvents, upkeepIncome } from './board/frame/flowEvents'
 import { goodsPoints } from './board/resource'
 import { allBuildingPoints, allDwellingPoints } from './board/landscape'
 import { introduceBuildings, roundBuildings } from './board/buildings'
 import { introduceGrapeToken, introduceStoneToken } from './board/rondel'
+import { reducer } from './reducer'
 
 const computeFlow = (state: GameState) => {
   const frameFlow = pickFrameFlow(state.config!)
@@ -56,6 +58,8 @@ const computeFlow = (state: GameState) => {
         ...(frame.upkeep?.includes(introduceGrapeToken) ? ['grape' as RondelToken] : []),
         ...(frame.upkeep?.includes(introduceStoneToken) ? ['stone' as RondelToken] : []),
       ],
+      events: upkeepEvents(frame.upkeep),
+      income: upkeepIncome(frame.upkeep),
     })
     frameIndex = frame.next
     frame = frameFlow[frame.next]
@@ -63,11 +67,15 @@ const computeFlow = (state: GameState) => {
   return flow
 }
 
-// The completion enumeration extracted from control(). Move enumeration in the
-// agent hits this once per DFS node — hundreds of times per position — so it is
-// exposed on its own to skip the flow + score work control() also does.
-// control() is defined in terms of this (below), so parity is structural.
-export const completions = (state: GameState, partial: string[] = []): string[] =>
+// The reducer rejects a command with undefined, or throws if it cannot parse it.
+const isAccepted: (state: GameState, command: string[]) => boolean = tryCatch(
+  (state: GameState, command: string[]) => reducer(state, command) !== undefined,
+  always(false)
+)
+
+// The next tokens each command offers. These check the shape of the partial, so
+// '' here only means that no more tokens are necessary.
+const nextTokens = (state: GameState, partial: string[]): string[] =>
   match(head(partial))
     .with(undefined, () =>
       state.status === GameStatusEnum.FINISHED
@@ -103,6 +111,22 @@ export const completions = (state: GameState, partial: string[] = []): string[] 
     .with(GameCommandEnum.WITH_PRIOR, () => completeWithPrior(state)(partial))
     .with(GameCommandEnum.COMMIT, () => completeCommit(state)(partial))
     .otherwise(always([]))
+
+// The completion enumeration extracted from control(). Move enumeration in the
+// agent hits this once per DFS node — hundreds of times per position — so it is
+// exposed on its own to skip the flow + score work control() also does.
+// control() is defined in terms of this (below), so parity is structural.
+//
+// Some tokens offered for a coordinate are a pair, such as '3 1'. The partial is
+// split again so that the pair counts as a col and a row, as in the reducer.
+//
+// '' tells the caller to send the partial as it is, so it is only kept when the
+// reducer accepts the partial. The reducer only runs when '' is offered.
+export const completions = (state: GameState, partial: string[] = []): string[] => {
+  const command = chain(split(' '), partial)
+  const tokens = nextTokens(state, command)
+  return includes('', tokens) && !isAccepted(state, command) ? without([''], tokens) : tokens
+}
 
 // Per-player scoring extracted from control(). engine.ts reads this every
 // rollout cutoff and terminal outcome, so it is exposed without the completion
