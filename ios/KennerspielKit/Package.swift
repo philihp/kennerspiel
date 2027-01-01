@@ -1,8 +1,9 @@
 // swift-tools-version: 5.10
 import PackageDescription
 
-// KennerspielKit holds no game rules. It speaks to the server, decodes the
-// state that the server sends, and calculates where things go on the screen.
+// KennerspielKit holds no game rules. It writes game records to the atproto
+// account of the player, decodes the state that the website gives, and
+// calculates where things go on the screen.
 let package = Package(
     name: "KennerspielKit",
     platforms: [.iOS(.v17), .macOS(.v14)],

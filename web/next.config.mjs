@@ -12,6 +12,9 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/api/[transport]': ['docs/ora-et-labora-strategy-SKILL.md'],
   },
+  // Reset password emails sent from the older Supabase template land on
+  // /account/settings, which has never been a page.
+  redirects: async () => [{ source: '/account/settings', destination: '/account/changePassword', permanent: false }],
   images: {
     remotePatterns: [
       {

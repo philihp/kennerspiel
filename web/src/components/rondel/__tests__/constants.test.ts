@@ -1,5 +1,5 @@
 import { all, chain, map, pipe, split, values } from 'ramda'
-import { GameCommandConfigParams } from 'hathora-et-labora-game'
+import { GameCommandConfigParams } from '@kennerspiel/ora'
 import { describe as d, it as test, expect } from '../../../testHelpers'
 import { INCOME_HALF_WIDTH, INCOME_RADIUS, rot, viewBox } from '../constants'
 

@@ -1,6 +1,6 @@
 import { join, map, pipe, range } from 'ramda'
 import { match, P } from 'ts-pattern'
-import { GameCommandConfigParams } from 'hathora-et-labora-game'
+import { GameCommandConfigParams } from '@kennerspiel/ora'
 import sin from '@stdlib/math/base/special/sin'
 import cos from '@stdlib/math/base/special/cos'
 

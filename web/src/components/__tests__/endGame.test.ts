@@ -1,6 +1,6 @@
 import { describe as d, it as test, expect } from '../../testHelpers'
-import { GameCommandConfigParams, Score, Tableau } from 'hathora-et-labora-game'
-import { BuildingEnum, Frame, LandEnum, PlayerColor, SettlementRound } from 'hathora-et-labora-game/dist/types'
+import { GameCommandConfigParams, Score, Tableau } from '@kennerspiel/ora'
+import { BuildingEnum, Frame, LandEnum, PlayerColor, SettlementRound } from '@kennerspiel/ora/dist/types'
 import { dBuildingsOut, endGamePhase, endGameThreshold, rankScores } from '../endGame'
 
 const long2: GameCommandConfigParams = { players: 2, length: 'long', country: 'france' }

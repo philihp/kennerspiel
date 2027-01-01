@@ -1,7 +1,7 @@
 import { useInstanceContext } from '@/context/InstanceContext'
 import { ChangeEventHandler, ReactNode, useState } from 'react'
 import { Modal } from '../modal'
-import { BuildingEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum } from '@kennerspiel/ora/dist/types'
 import Image from 'next/image'
 import { map, range, repeat, reverse } from 'ramda'
 import { partiallyUsed } from './util'

@@ -1,7 +1,8 @@
 import Foundation
 import Observation
 
-/// The lobby of one game on the screen: seats, mode, and the start. All changes go to the server.
+/// The lobby of one game on the screen: seats, mode, and the start. Each change is a record that the service writes.
+/// The mode and the number of players are in the first record of the game, thus the lobby cannot change them.
 @MainActor
 @Observable
 public final class LobbyStore {
@@ -21,7 +22,8 @@ public final class LobbyStore {
     }
 
     public var mySeat: Seat? { lobby?.myColors.first }
-    public var choices: [LobbySetup] { LobbySetup.choices(players: lobby?.seats.count ?? 1) }
+    /// The number of seats that are free. The game can start when it is 0.
+    public var seatsLeft: Int { max(0, (lobby?.config?.players ?? 0) - (lobby?.seats.count ?? 0)) }
 
     public func load() async {
         await attempt {
@@ -39,20 +41,10 @@ public final class LobbyStore {
         }
     }
 
-    /// A tap on a seat: take a free seat (and give up the old one), or give up the seat of this player.
+    /// A tap on a seat: take the seat if it is free. A player keeps a seat: the record of the seat stays in the game.
     public func tapped(_ seat: Seat) async {
-        guard let lobby, !busy else { return }
-        let mine = lobby.myColors
-        if mine.contains(seat) { return await change { _ = try await self.service.leave(self.instanceId, color: seat) } }
-        guard lobby.seat(seat) == nil else { return }
-        await change {
-            try await self.service.join(self.instanceId, color: seat)
-            if let old = mine.first { _ = try await self.service.leave(self.instanceId, color: old) }
-        }
-    }
-
-    public func choose(_ setup: LobbySetup) async {
-        await change { _ = try await self.service.configure(self.instanceId, setup: setup) }
+        guard let lobby, !busy, lobby.freeColors.contains(seat) else { return }
+        await change { try await self.service.join(self.instanceId, color: seat) }
     }
 
     public func start() async {
@@ -85,7 +77,7 @@ public final class HallStore {
     public private(set) var loaded = false
     public private(set) var busy = false
     public var message: String?
-    /// True if the server refused the token. Then the app asks the player to sign in again.
+    /// True if the session of the account ended. Then the app asks the player to sign in again.
     public private(set) var unauthorized = false
 
     public init(service: any GameServing) {
@@ -96,19 +88,32 @@ public final class HallStore {
         do {
             games = try await service.listMyGames(onlyMyTurn: false)
             loaded = true
-        } catch MCPError.unauthorized {
+        } catch ServerError.unauthorized {
             unauthorized = true
         } catch {
             message = error.localizedDescription
         }
     }
 
-    /// Makes a new game on the server, with a seat for this player. Returns its lobby.
-    public func create(color: Seat = .red, setup: LobbySetup = LobbySetup()) async -> Lobby? {
+    /// Reads a game from the address of one of its records, for example from an invite link.
+    /// The id of the game is in the result: it is the address of the first record of the game.
+    public func open(_ uri: String) async -> GameSnapshot? {
         busy = true
         defer { busy = false }
         do {
-            return try await service.createGame(color: color, setup: setup)
+            return try await service.game(uri)
+        } catch {
+            message = error.localizedDescription
+            return nil
+        }
+    }
+
+    /// Makes a new game, with a seat for this player. Returns its lobby.
+    public func create(color: Seat = .red, players: Int = 1, setup: LobbySetup = LobbySetup()) async -> Lobby? {
+        busy = true
+        defer { busy = false }
+        do {
+            return try await service.createGame(color: color, players: players, setup: setup)
         } catch {
             message = error.localizedDescription
             return nil

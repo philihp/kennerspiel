@@ -3,7 +3,7 @@ import { match } from 'ts-pattern'
 import { useInstanceContext } from '@/context/InstanceContext'
 import { RondelSettlements } from './settlements'
 import { mask, wedge, arrowPath, armPath, points, rot, armTextY, viewBox } from './constants'
-import { GameCommandConfigParams } from 'hathora-et-labora-game'
+import { GameCommandConfigParams } from '@kennerspiel/ora'
 import { allTokenKeys, computeTokenPositions, TokenKey } from './tokenPositions'
 
 import styles from './rondel.module.css'

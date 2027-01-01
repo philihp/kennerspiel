@@ -1,6 +1,6 @@
 import { describe as d, it as test, expect } from '../../testHelpers'
 import { last } from 'ramda'
-import { PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { PlayerColor } from '@kennerspiel/ora/dist/types'
 import { gameStates, moveColors } from '../moveColors'
 
 d('moveColors', () => {

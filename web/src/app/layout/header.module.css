@@ -1,0 +1,68 @@
+.header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.wordmark {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 1.4em;
+  font-weight: bold;
+  color: inherit;
+  text-decoration: none;
+}
+
+.spacer {
+  flex: 1 1 0;
+}
+
+.chip {
+  display: inline-flex;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid #b3b3b3;
+  border-radius: 8px;
+  background: #f0f0f0;
+}
+
+/* the two platforms have a name and a color each, and the name always shows */
+.atproto {
+  font-weight: bold;
+  color: #0055c8;
+}
+
+.server {
+  font-weight: bold;
+  color: #520039;
+}
+
+.panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  width: min(760px, 100%);
+  padding: 16px;
+  border: 1px solid #b3b3b3;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px) saturate(120%);
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 1.2em;
+}
+
+.panel p {
+  margin: 0 0 8px;
+}
+
+.panel input {
+  width: 100%;
+}

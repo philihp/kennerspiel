@@ -1,7 +1,7 @@
 import { compose, filter, fromPairs, map, pipe, toPairs, transduce, zip } from 'ramda'
 import { pointille } from 'pointille'
 import { match, P } from 'ts-pattern'
-import { GameCommandConfigParams, Rondel } from 'hathora-et-labora-game'
+import { GameCommandConfigParams, Rondel } from '@kennerspiel/ora'
 
 export type TokenKey = 'clay' | 'coin' | 'grain' | 'grape' | 'joker' | 'peat' | 'sheep' | 'stone' | 'wood'
 

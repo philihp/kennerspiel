@@ -1,4 +1,4 @@
-import { ResourceEnum } from 'hathora-et-labora-game/dist/types'
+import { ResourceEnum } from '@kennerspiel/ora/dist/types'
 import Image from 'next/image'
 import { addIndex, map, splitEvery } from 'ramda'
 import { ReactNode } from 'react'

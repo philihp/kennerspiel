@@ -18,7 +18,7 @@ The whole design falls out of three facts about the current system:
    (`web/src/context/InstanceContext.ts:106-112`).
 
 2. **The engine is a pure package the web app already depends on.**
-   [`hathora-et-labora-game`](https://www.npmjs.com/package/hathora-et-labora-game)
+   [`@kennerspiel/ora`](https://www.npmjs.com/package/@kennerspiel/ora)
    (lives in `game/`, already in `web/package.json`) exports everything the MCP
    server needs:
    - `initialState` + `reducer(state, [command, ...params])` — replay & validate
@@ -34,7 +34,7 @@ The whole design falls out of three facts about the current system:
 
 So the MCP server is thin: **Postgres + engine + a handful of tools**. No game
 logic is reimplemented, and because the tools import the exact same
-`hathora-et-labora-game` dependency the UI renders with, the agent and the
+`@kennerspiel/ora` dependency the UI renders with, the agent and the
 website can never disagree about a replay.
 
 Note: Ora et Labora is a perfect-information game, so reading full state with a
@@ -57,7 +57,7 @@ Claude (claude.ai connector / Claude Code)
 │         get_legal_moves · make_move              │
 │         (phase 2: create/join/start lobby)       │
 │                                                  │
-│  hathora-et-labora-game  (already a dependency)  │
+│  @kennerspiel/ora  (already a dependency)  │
 │  @supabase/supabase-js   (service-role client)   │
 └──────────────────┬───────────────────────────────┘
                    │ PostgREST (HTTPS)
@@ -76,7 +76,7 @@ directory, so nothing collides.
 - One deploy, one set of env vars, one domain: the MCP endpoint is
   `https://kennerspiel.com/api/mcp`.
 - The engine version-skew problem disappears structurally: the MCP tools and
-  the UI resolve the *same* `hathora-et-labora-game` entry in
+  the UI resolve the *same* `@kennerspiel/ora` entry in
   `web/package.json`, so they can't drift apart.
 - Tradeoffs accepted: the website project now holds the service-role key (it's
   a server-only env var, never bundled client-side, and only the MCP modules
@@ -303,7 +303,7 @@ supabase/migrations/<ts>_append_command_rpc.sql
 
 New dependencies in `web/package.json`: `mcp-handler`, `@modelcontextprotocol/server`
 (peer of `mcp-handler` v2), `zod`.
-Already present: `@supabase/supabase-js`, `hathora-et-labora-game`.
+Already present: `@supabase/supabase-js`, `@kennerspiel/ora`.
 
 New env vars on the existing `kennerspiel` Vercel project:
 

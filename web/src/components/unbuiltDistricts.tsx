@@ -2,7 +2,7 @@ import { useInstanceContext } from '@/context/InstanceContext'
 import { join } from 'ramda'
 import { match, P } from 'ts-pattern'
 import { TinyLandscape } from './sliders/tinyLandscape'
-import { BuildingEnum, LandEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum, LandEnum } from '@kennerspiel/ora/dist/types'
 
 export const UnbuiltDistricts = () => {
   const { state } = useInstanceContext()

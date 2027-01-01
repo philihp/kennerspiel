@@ -1,4 +1,4 @@
-import { GameCommandConfigParams } from 'hathora-et-labora-game'
+import { GameCommandConfigParams } from '@kennerspiel/ora'
 
 export const armValues = ({ length, players }: GameCommandConfigParams) => {
   if (players === 2 && length === 'short') {

@@ -1,6 +1,6 @@
-import { control } from 'hathora-et-labora-game'
-import { RondelToken, Tableau, Tile } from 'hathora-et-labora-game/dist/types'
-import { take } from 'hathora-et-labora-game/dist/board/rondel'
+import { control } from '@kennerspiel/ora'
+import { RondelToken, Tableau, Tile } from '@kennerspiel/ora/dist/types'
+import { take } from '@kennerspiel/ora/dist/board/rondel'
 import { activePlayerColor, engineColorToEntrantColor, GameStatePlaying, pendingWorkContract } from './engine'
 
 const RONDEL_TOKENS: RondelToken[] = ['wood', 'clay', 'coin', 'joker', 'grain', 'peat', 'sheep', 'grape', 'stone']

@@ -5,3 +5,10 @@
 .frameModal::backdrop {
   background: rgba(0, 0, 0, 0.5);
 }
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  padding: 6px;
+}
