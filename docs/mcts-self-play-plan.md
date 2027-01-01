@@ -30,7 +30,7 @@ self-play, and is ultimately served for real-time human-vs-computer play.
 | Action-space blowup | **Curate** `SETTLE`/`USE`/`CONVERT` resource params | Median branching is 18; the fat tail (≤1,662) is all resource-combination explosion (see benchmarks). |
 | State encoder perspective | **Keep egocentric** (`encode(state, perspective?)`, mover → slot 0) | Bakes player symmetry into the input → big sample-efficiency win. See below. |
 
-## Existing assets we reuse (`game/`, npm `hathora-et-labora-game`)
+## Existing assets we reuse (`game/`, npm `@kennerspiel/ora`)
 
 - **Pure transition function** — `reducer(state, command[]) → state`
   (`game/src/reducer.ts`). A game is just an ordered list of command strings
@@ -176,7 +176,7 @@ strength tracking across generations.
 ## Phase 1–3 file-by-file breakdown
 
 New `agent/` package (sibling to `game/` and `web/`), depending on
-`hathora-et-labora-game`. Phases 1–3 are stack-agnostic (no PyTorch/ONNX yet).
+`@kennerspiel/ora`. Phases 1–3 are stack-agnostic (no PyTorch/ONNX yet).
 
 ### Phase 1 — Search harness
 

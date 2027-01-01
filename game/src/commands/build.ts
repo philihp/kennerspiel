@@ -144,7 +144,7 @@ export const complete =
               // the same prefix as the column
               erectableLocationsCol(building as BuildingEnum, col, player)
         )
-        // TODO: only show '' if the command is ultimately valid
+        // completions() drops this '' if the reducer rejects the command
         .with([GameCommandEnum.BUILD, P._, P._, P._], always(['']))
         .otherwise(always([]))
     )

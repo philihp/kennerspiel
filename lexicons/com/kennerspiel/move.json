@@ -1,0 +1,47 @@
+{
+  "lexicon": 1,
+  "id": "com.kennerspiel.move",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "One step of a game of Ora et Labora, as a reply to the step before it. The first replies take the seats (SEAT <R|G|B|W>), the next reply starts the game (START <seed> <colors>), and each reply after that is one command of the game engine. Two replies to the same record make two lines of the game.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["command", "reply", "createdAt"],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "One command, as text. A command can end with a comment: # <ISO 8601 time> [note]. Variants with random draws must have the time.",
+            "maxLength": 256
+          },
+          "reply": {
+            "type": "ref",
+            "ref": "#replyRef"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    },
+    "replyRef": {
+      "type": "object",
+      "description": "The same shape as the reply of app.bsky.feed.post.",
+      "required": ["root", "parent"],
+      "properties": {
+        "root": {
+          "type": "ref",
+          "ref": "com.atproto.repo.strongRef",
+          "description": "The com.kennerspiel.game record of the game."
+        },
+        "parent": {
+          "type": "ref",
+          "ref": "com.atproto.repo.strongRef",
+          "description": "The record before this one: the game record, or a move record of the same game."
+        }
+      }
+    }
+  }
+}

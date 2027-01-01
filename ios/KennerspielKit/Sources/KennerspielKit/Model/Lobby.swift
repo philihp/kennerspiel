@@ -1,7 +1,7 @@
 import Foundation
 
 /// The mode of a game: what the CONFIG command holds, without the number of players.
-/// The server adds the number of players from the seats, and the engine on the server is the judge of a mode.
+/// The first record of a game has the CONFIG command. The engine on the website is the judge of a mode.
 public struct LobbySetup: Equatable, Hashable, Sendable {
     public var country: String
     public var length: String
@@ -25,8 +25,8 @@ public struct LobbySetup: Equatable, Hashable, Sendable {
         }
     }
 
-    /// The modes that the lobby offers for a number of players. These are the choices of the website lobby.
-    /// This list is not a rule: the server refuses a mode that the engine does not accept.
+    /// The modes that the app offers for a number of players. These are the choices of the website.
+    /// This list is not a rule: the engine on the website refuses a mode that it does not accept.
     public static func choices(players: Int) -> [LobbySetup] {
         players <= 1
             ? [LobbySetup(), LobbySetup(variant: "robbins"), LobbySetup(variant: "robbins!")]
@@ -49,8 +49,7 @@ public struct LobbySeat: Decodable, Equatable, Sendable {
     }
 }
 
-/// A game that did not start: its seats and its mode. This is the reply of `create_game`, `configure_game`,
-/// `leave_game`, and of `get_game` before the start.
+/// A game that did not start: its seats and its mode.
 public struct Lobby: Decodable, Equatable, Sendable {
     public let instanceId: String
     public let isOwner: Bool

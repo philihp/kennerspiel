@@ -1,6 +1,6 @@
 import { useInstanceContext } from '@/context/InstanceContext'
 import { Clergy } from '../clergy'
-import { PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { PlayerColor } from '@kennerspiel/ora/dist/types'
 
 interface Props {
   color: PlayerColor

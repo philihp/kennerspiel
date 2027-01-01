@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import { Presence } from './presence'
 import { createClient } from '@/utils/supabase/server'
-import { Login } from './login'
-import { Settings } from './settings'
+import { Accounts } from './accounts'
+import styles from './header.module.css'
+import { Presence } from './presence'
 
 const Header = async () => {
   const supabase = await createClient()
@@ -12,39 +12,20 @@ const Header = async () => {
     // error,
   } = await supabase.auth.getUser()
 
+  // an anonymous user has no email to show
+  const server = user?.email === undefined ? undefined : user.is_anonymous ? 'a guest' : user.email
+
   return (
-    <header>
-      <Presence user={user} />
-      {process.env.NODE_ENV === 'development' ? process.env.NODE_ENV : 'Kennerspiel'}
-      {user?.email === undefined && (
-        <>
-          {' [ '}
-          <Login />
-          {' | '}
-          <Link href="/account/register">Register</Link>
-          {' ] '}
-        </>
-      )}
-      {user?.email !== undefined && user?.is_anonymous === true && (
-        <>
-          {' [ '}
-          <Link href="/instance/">Instances</Link>
-          {' | '}
-          <Settings />
-          {' ] '}
-        </>
-      )}
-      {user?.email !== undefined && user?.is_anonymous === false && (
-        <>
-          {' [ '}
-          {user?.email}
-          {' | '}
-          <Link href="/instance/">Instances</Link>
-          {' | '}
-          <Settings />
-          {' ] '}
-        </>
-      )}
+    <header className={styles.header}>
+      <span>
+        <Presence user={user} />
+        <Link href="/" className={styles.wordmark}>
+          {process.env.NODE_ENV === 'development' ? process.env.NODE_ENV : 'Kennerspiel'}
+        </Link>
+      </span>
+      <Link href="/games">Games</Link>
+      <span className={styles.spacer} />
+      <Accounts server={server} />
     </header>
   )
 }

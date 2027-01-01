@@ -4,7 +4,7 @@ import { Modal } from '../modal'
 import { map } from 'ramda'
 import { ItemList } from '../itemList'
 import { match } from 'ts-pattern'
-import { ResourceEnum } from 'hathora-et-labora-game/dist/types'
+import { ResourceEnum } from '@kennerspiel/ora/dist/types'
 import { take } from '../rondel/values'
 import { symbols } from '../rondel/rondel'
 

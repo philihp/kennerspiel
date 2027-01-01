@@ -1,3 +1,4 @@
+import { LucideX } from 'lucide-react'
 import { ReactNode, useEffect, useRef } from 'react'
 import classes from './modal.module.css'
 
@@ -30,6 +31,10 @@ export const Modal = ({ title, children, openModal = false, closeModal = () => {
     <dialog ref={ref} onCancel={closeModal} className={classes.frameModal}>
       {title && <h1>{title}</h1>}
       {children}
+      {/* last in the dialog, because showModal() puts the focus on the first button */}
+      <button type="button" aria-label="Close" title="Close" className={classes.close} onClick={closeModal}>
+        <LucideX size={20} />
+      </button>
     </dialog>
   )
 }

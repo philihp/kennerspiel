@@ -1,5 +1,5 @@
 import { RealtimeChannel, REALTIME_LISTEN_TYPES, REALTIME_SUBSCRIBE_STATES } from '@supabase/supabase-js'
-import { GameStatusEnum } from 'hathora-et-labora-game/dist/types'
+import { GameStatusEnum } from '@kennerspiel/ora/dist/types'
 import { Enums } from '@/supabase.types'
 import { createServiceClient } from '@/utils/supabase/service'
 import { activePlayerColor, asPlaying, engineColorToEntrantColor, replay } from '../engine'
