@@ -7,6 +7,7 @@ import { equals, last, map } from 'ramda'
 import { useMemo, useState } from 'react'
 import { parseAtUri } from '@/atproto/records'
 import { canMove, Seat, Thread } from '@/atproto/thread'
+import { automaMoves } from '@/components/automaMoves'
 import { gameStates, moveColors } from '@/components/moveColors'
 import { useAtprotoContext } from '@/context/AtprotoContext'
 import { compose } from '@/context/compose'
@@ -54,7 +55,9 @@ export const AtBoard = ({ thread, onSend, onBack, onForward }: Props) => {
   const partial = equals(draft.base, commands) ? draft.partial : NO_PARTIAL
   const setPartial = (next: string[]) => setDraft({ base: commands, partial: next })
 
-  const colors = useMemo(() => moveColors(gameStates(commands)), [commands])
+  const states = useMemo(() => gameStates(commands), [commands])
+  const colors = useMemo(() => moveColors(states), [states])
+  const automa = useMemo(() => automaMoves(states), [states])
   // the engine of the rules of this game (see engines.ts). A game that started has one: the judge sets it first.
   const engine = thread.engine as Engine
   const controls = useMemo(() => engine.control(state, partial), [engine, state, partial])
@@ -103,6 +106,7 @@ export const AtBoard = ({ thread, onSend, onBack, onForward }: Props) => {
     controls,
     commands,
     moveColors: colors,
+    automaMoves: automa,
     active: did !== undefined && canMove(thread, did) && !busy,
     setInstance: noop,
     setEntrants: noop,

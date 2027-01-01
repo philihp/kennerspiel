@@ -4,12 +4,13 @@ import { PlayerColor } from '@kennerspiel/ora/dist/types'
 import { User } from '@supabase/supabase-js'
 import { intlFormatDistance } from 'date-fns'
 import Link from 'next/link'
-import { descend, filter, isEmpty, map, pipe, sortWith, uniqBy } from 'ramda'
+import { descend, filter, isEmpty, join, map, pipe, sortWith, uniqBy } from 'ramda'
 import { useEffect, useState } from 'react'
 import { GameEntry, gamesIn } from '@/atproto/games'
 import { Node, pathOfUri } from '@/atproto/records'
 import { PlayerDot } from '@/components/playerDot'
 import { useAtprotoContext } from '@/context/AtprotoContext'
+import { configOf, hasStarted, LobbyConfig } from '@/mcp/lobby'
 import { Tables } from '@/supabase.types'
 import { createClient } from '@/utils/supabase/client'
 import { Who } from '../at/who'
@@ -57,6 +58,29 @@ export const listed = (show: Show): ((rows: Row[]) => Row[]) =>
 const LABEL: Record<Show, string> = { all: 'All', atproto: 'atproto', server: 'This server' }
 const SHOWS: Show[] = ['all', 'atproto', 'server']
 
+const COUNTRY: Record<LobbyConfig['country'], string> = { france: 'France', ireland: 'Ireland' }
+
+const VARIANT: Record<NonNullable<LobbyConfig['variant']>, string> = {
+  robbins: 'Robbins',
+  'robbins!': 'Robbins, aggressive',
+}
+
+// the solo game has only one length, so its length is not shown
+const detail = ({ players, length, variant }: LobbyConfig): string[] =>
+  players === 1 ? [variant ? `solo (${VARIANT[variant]})` : 'solo'] : [`${length} game`]
+
+/** The config of a game in words, from the CONFIG command in its list of commands. */
+export const configLabel = (commands: string[]): string => {
+  const config = configOf(commands)
+  return config === undefined ? 'Not configured' : join(', ', [COUNTRY[config.country], ...detail(config)])
+}
+
+/** After the start, the CONFIG command has the number of players. Before the start, the taken seats give it. */
+export const playerCount = (commands: string[], seats: number): number =>
+  hasStarted(commands) ? (configOf(commands)?.players ?? seats) : seats
+
+export const playersLabel = (count: number): string => `${count} ${count === 1 ? 'player' : 'players'}`
+
 const ago = (at: string) => intlFormatDistance(new Date(at), new Date(), { style: 'long', numeric: 'auto' })
 
 // the first record of an atproto game has its config and the account that made it
@@ -85,6 +109,13 @@ const AtprotoCells = ({ entry: { root, latest } }: { entry: GameEntry }) => {
           {first?.command ?? 'Game'}
         </Link>
       </th>
+      <td>
+        {first && (
+          <>
+            {configLabel([first.command])} · {playersLabel(configOf([first.command])?.players ?? 0)}
+          </>
+        )}
+      </td>
       <td>{first && <>made by {<Who did={first.did} />}</>}</td>
       <td>
         <span className={styles.atproto}>atproto</span>
@@ -100,6 +131,9 @@ const ServerCells = ({ instance, user }: { instance: Instance; user: User | null
         {instance.id}
       </Link>
     </th>
+    <td>
+      {configLabel(instance.commands)} · {playersLabel(playerCount(instance.commands, instance.entrant.length))}
+    </td>
     <td>
       {map(
         ({ color, profile_id }) => (
@@ -183,6 +217,7 @@ export const YourGames = ({ user }: { user: User | null }) => {
             <thead>
               <tr>
                 <th scope="col">Game</th>
+                <th scope="col">Config</th>
                 <th scope="col">Players</th>
                 <th scope="col">Lives on</th>
                 <th scope="col">Last change</th>
