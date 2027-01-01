@@ -1,7 +1,8 @@
 'use client'
 
 import { User } from '@supabase/supabase-js'
-import { control, GameState, GameStatusEnum } from '@kennerspiel/ora'
+import { GameState, GameStatusEnum } from '@kennerspiel/ora'
+import type { Engine } from '@/atproto/engines'
 import { equals, last, map } from 'ramda'
 import { useMemo, useState } from 'react'
 import { parseAtUri } from '@/atproto/records'
@@ -54,7 +55,9 @@ export const AtBoard = ({ thread, onSend, onBack, onForward }: Props) => {
   const setPartial = (next: string[]) => setDraft({ base: commands, partial: next })
 
   const colors = useMemo(() => moveColors(gameStates(commands)), [commands])
-  const controls = useMemo(() => control(state, partial), [state, partial])
+  // the engine of the rules of this game (see engines.ts). A game that started has one: the judge sets it first.
+  const engine = thread.engine as Engine
+  const controls = useMemo(() => engine.control(state, partial), [engine, state, partial])
 
   const [first] = nodes
   const tip = last(nodes) ?? first

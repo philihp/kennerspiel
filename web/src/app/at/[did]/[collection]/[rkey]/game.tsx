@@ -5,7 +5,6 @@ import { last } from 'ramda'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { match } from 'ts-pattern'
 import { Node, pathOfUri, refOf, uriOfPath } from '@/atproto/records'
-import { CURRENT_RULES, rulesDiffer, rulesOf } from '@/atproto/rules'
 import { judge, phaseOf } from '@/atproto/thread'
 import { acceptedReplies, followFrom, lineTo, movesAfter, threadsOf, tipsAfter } from '@/atproto/tree'
 import { useAtprotoContext } from '@/context/AtprotoContext'
@@ -91,12 +90,6 @@ const GameAt = ({ uri }: { uri: string }) => {
         <p role="alert">
           The record <code>{thread.refused.node.command}</code> is not a part of the game: {thread.refused.reason} The
           page shows the game before that record.
-        </p>
-      )}
-      {rulesDiffer(thread.nodes[0]?.rules) && (
-        <p role="alert">
-          This game uses the rules of <code>{rulesOf(thread.nodes[0]?.rules)}</code>, but this website plays{' '}
-          <code>{CURRENT_RULES}</code>. The game can be different from the game of its own rules.
         </p>
       )}
       <Branches next={next} tips={tipsAfter(replies, threads, tip.uri)} threads={threads} here={thread} onGo={go} />

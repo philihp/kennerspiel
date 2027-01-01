@@ -1,16 +1,9 @@
-import { control, GameState, GameStatusEnum } from '@kennerspiel/ora'
+import { GameState, GameStatusEnum } from '@kennerspiel/ora'
 import { filter, isEmpty, last, map, omit, pluck, take, uniq } from 'ramda'
-import {
-  activePlayerColor,
-  applyCommand,
-  asPlaying,
-  engineColorToEntrantColor,
-  replay,
-  stampCommand,
-  usesTimestamps,
-} from '@/mcp/engine'
+import { activePlayerColor, asPlaying, engineColorToEntrantColor, stampCommand, usesTimestamps } from '@/mcp/engine'
+import { applyWith, Engine, engineFor, replayWith } from './engines'
 import { Node, refOf } from './records'
-import { CURRENT_RULES, rulesDiffer, rulesOf } from './rules'
+import { rulesOf } from './rules'
 import { configOf, freeColors, isFull, judge, movers, phaseOf, seatLine, startLine, Seat, Thread } from './thread'
 import { acceptedReplies, lineTo, mainTip, movesAfter, Replies, Threads, threadsOf, tipsAfter, Tree } from './tree'
 
@@ -57,30 +50,32 @@ const lobbyOf = (thread: Thread, options: ViewOptions) =>
       }
 
 /** The words that can come next in a command, for a state of the game. */
-export const legal = (state: GameState, partial: string[]) => {
+export const legal = (engine: Engine, state: GameState, partial: string[]) => {
   const playing = state.status === GameStatusEnum.PLAYING
-  const completions = playing ? (control(state, partial).completion ?? []) : []
+  const completions = playing ? (engine.control(state, partial).completion ?? []) : []
   return {
     partial,
-    partial_is_complete_command: playing && !isEmpty(partial) && applyCommand(state, partial) !== undefined,
+    partial_is_complete_command: playing && !isEmpty(partial) && applyWith(engine)(state, partial) !== undefined,
     completions: take(MAX_COMPLETIONS, completions),
     completions_left_out: Math.max(0, completions.length - MAX_COMPLETIONS),
   }
 }
 
 /**
- * The same as `legal`, for a list of commands. This needs no read from the network, thus a client can ask
- * for each word of a command while the player composes it. The result is undefined when the commands are not a game.
+ * The same as `legal`, for a list of commands and the rules of the game (the field `rules` of the view).
+ * This needs no read from the network, thus a client can ask for each word of a command while the player composes
+ * it. The result is undefined when the commands are not a game, or when this website does not have the rules.
  */
-export const legalAfter = (commands: string[], partial: string[]) => {
-  const state = replay(commands)
-  return isPlayable(state) ? legal(state, partial) : undefined
+export const legalAfter = (commands: string[], partial: string[], rules?: string) => {
+  const engine = engineFor(rules)
+  const state = engine && replayWith(engine)(commands)
+  return engine && isPlayable(state) ? legal(engine, state, partial) : undefined
 }
 
 const playOf = (thread: Thread, partial: string[]) => {
-  const { state } = thread
-  return isPlayable(state)
-    ? { state: omit(['randGen'], state), score: control(state, partial).score, ...legal(state, partial) }
+  const { state, engine } = thread
+  return engine && isPlayable(state)
+    ? { state: omit(['randGen'], state), score: engine.control(state, partial).score, ...legal(engine, state, partial) }
     : undefined
 }
 
@@ -104,11 +99,9 @@ const viewAt = (tree: Tree, threads: Threads, replies: Replies, uri: string, opt
     updated_at: tip.createdAt,
     phase: phaseOf(thread),
     config: configOf(thread),
-    // the version of the game engine that the game record names (none on old records), and the version that
-    // this server replays it with. When they differ, the state can be different from the state of its rules.
+    // the rules that the game record names. The server replays the game with the engine of these rules.
+    // Send them with the commands to /api/at/completions.
     rules: rulesOf(first.rules),
-    replayed_with: CURRENT_RULES,
-    rules_differ: rulesDiffer(first.rules),
     seats: thread.seats,
     // the accounts that can make the next move
     movers: movers(thread),

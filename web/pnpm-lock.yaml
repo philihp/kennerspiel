@@ -65,6 +65,9 @@ importers:
       jwks-rsa:
         specifier: 4.1.0
         version: 4.1.0
+      kennerspiel-ora-0.22.0:
+        specifier: npm:@kennerspiel/ora@0.22.0
+        version: '@kennerspiel/ora@0.22.0'
       mcp-handler:
         specifier: 2.6.0
         version: 2.6.0(@modelcontextprotocol/server@2.6.0)(@opentelemetry/api@1.9.1)(next@16.5.3(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
@@ -540,6 +543,9 @@ packages:
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [win32]
+
+  '@kennerspiel/ora@0.22.0':
+    resolution: {integrity: sha512-/gXFAGvGQ1DYaXP1S3wF730lEO4ymW6cnU4g/YARx3/8Vvm4UNT91jsOW4il2fwSRL72WQmE3nIG/fZXB1f/NQ==}
 
   '@marsidev/react-turnstile@1.7.0':
     resolution: {integrity: sha512-UOXLSx1AE1VcceOs79VFJbXYNDWTrs+G4zg90UbbOMzyR+42pZXxvGEUI7uw+0N+WxBTbo8Hb6UHINpCRFD7rg==}
@@ -1375,6 +1381,10 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
+  fast-shuffle@7.0.0:
+    resolution: {integrity: sha512-4Zfaru7bGlb23CMOLwl7Dg8F2fyhUz3KBWKn8xZ/7p/AmCUytVnB7bVk1+x1LEdpVQtqU9djyAnaF4bkgcWs6Q==}
+    engines: {node: '>=14'}
+
   flags@4.7.0:
     resolution: {integrity: sha512-6NvcV0WsAHOTYu1n6MLB8louw967anU1hCMAsio38A6OeCXSfgZbHDNWYjbUaYCNwNtN3iP+bu5E2biHKgmSqw==}
     peerDependencies:
@@ -1559,6 +1569,10 @@ packages:
         optional: true
       vite-plus:
         optional: true
+
+  pcg@4.1.0:
+    resolution: {integrity: sha512-otU3S14VRDk9fLLgMlfjzhDlCBv2TaQ+sCoZGuI29mXZHcvw7oypFUS/GeIbTIY7gZVykTWTZdVIduaNdt2MMw==}
+    engines: {node: '>=14'}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -2042,6 +2056,14 @@ snapshots:
 
   '@img/sharp-win32-x64@0.35.6':
     optional: true
+
+  '@kennerspiel/ora@0.22.0':
+    dependencies:
+      fast-shuffle: 7.0.0
+      pcg: 4.1.0
+      ramda: 0.33.0
+      ts-pattern: 5.9.2
+      ts-toolbelt: 9.6.0
 
   '@marsidev/react-turnstile@1.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -2938,6 +2960,10 @@ snapshots:
       '@esbuild/win32-ia32': 0.28.2
       '@esbuild/win32-x64': 0.28.2
 
+  fast-shuffle@7.0.0:
+    dependencies:
+      pcg: 4.1.0
+
   flags@4.7.0(@opentelemetry/api@1.9.1)(next@16.5.3(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@edge-runtime/cookies': 5.0.2
@@ -3111,6 +3137,8 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.99.0
       '@oxlint/binding-win32-ia32-msvc': 1.99.0
       '@oxlint/binding-win32-x64-msvc': 1.99.0
+
+  pcg@4.1.0: {}
 
   picocolors@1.1.1: {}
 

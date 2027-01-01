@@ -1,4 +1,4 @@
-import { completions, GameState, GameStatusEnum, PlayerColor, splitTimestamp, stripComment } from '@kennerspiel/ora'
+import { GameState, GameStatusEnum, PlayerColor, splitTimestamp, stripComment } from '@kennerspiel/ora'
 import {
   any,
   equals,
@@ -16,7 +16,8 @@ import {
   values,
 } from 'ramda'
 import { match, P } from 'ts-pattern'
-import { activePlayerColor, applyCommand, asPlaying, replay, tokenize, usesTimestamps } from '@/mcp/engine'
+import { activePlayerColor, asPlaying, tokenize, usesTimestamps } from '@/mcp/engine'
+import { applyWith, Engine, engineFor, replayWith } from './engines'
 import { LobbyConfig, parseConfig } from '@/mcp/lobby'
 import { Node, refOf } from './records'
 
@@ -37,6 +38,8 @@ export type Thread = {
   // the commands that the engine replays: CONFIG, START, then the moves
   commands: string[]
   state?: GameState
+  // the engine of the rules that the game record names. The whole line is replayed with it.
+  engine?: Engine
   // the first record that broke a rule. Records after it are not read.
   refused?: Refusal
 }
@@ -108,10 +111,17 @@ const NO_TIMESTAMP = 'In this variant, a command must have a timestamp.'
 
 const open: Rule = (_thread, node) => {
   if (node.reply !== undefined) return 'The first record of a game cannot be a reply.'
+  const engine = engineFor(node.rules)
+  if (engine === undefined) return `This website cannot replay the rules ${node.rules}.`
   const command = line(node)
-  const state = parseConfig(command) === undefined ? undefined : replay([command])
-  return state === undefined ? 'The first record must have a legal CONFIG command.' : { commands: [command], state }
+  const state = parseConfig(command) === undefined ? undefined : replayWith(engine)([command])
+  return state === undefined
+    ? 'The first record must have a legal CONFIG command.'
+    : { commands: [command], state, engine }
 }
+
+// the engine of the game. A rule after `open` runs only when `open` accepted the first record.
+const engineOf = (thread: Thread): Engine => thread.engine as Engine
 
 const sit: Rule = (thread, node) => {
   const [, color, ...rest] = words(node)
@@ -129,7 +139,7 @@ const begin: Rule = (thread, node) => {
   if (!equals(colors, pluck('color', thread.seats) as string[]))
     return 'START must name the colors of the seats, in the sequence that they were taken.'
   if (lacksTimestamp(thread, node)) return NO_TIMESTAMP
-  const state = applyCommand(thread.state as GameState, tokenize(node.command))
+  const state = applyWith(engineOf(thread))(thread.state as GameState, tokenize(node.command))
   return state === undefined
     ? 'The game engine refused the start.'
     : { commands: [...thread.commands, line(node)], state }
@@ -141,10 +151,11 @@ const play: Rule = (thread, node) => {
   if (includes(head(tokens), [CONFIG, START, SEAT])) return 'The game has started.'
   if (!canMove(thread, node.did)) return 'It is not the turn of this player.'
   if (lacksTimestamp(thread, node)) return NO_TIMESTAMP
-  const state = applyCommand(thread.state as GameState, tokenize(node.command))
+  const engine = engineOf(thread)
+  const state = applyWith(engine)(thread.state as GameState, tokenize(node.command))
   if (state === undefined) return 'The game engine refused this command.'
   // the engine accepts the first words of a longer command, and then waits for the remaining words
-  if (!includes('', completions(thread.state as GameState, tokens))) return 'This command is not complete.'
+  if (!includes('', engine.completions(thread.state as GameState, tokens))) return 'This command is not complete.'
   return { commands: [...thread.commands, line(node)], state }
 }
 

@@ -4,8 +4,7 @@ import { version } from '@kennerspiel/ora/package.json'
 // for example `kennerspiel/ora@0.22.0`. The rules module `ora` is the npm package `@kennerspiel/ora`.
 // A change to the rules must not change the outcome of a game that started before it.
 //
-// This website replays all the games with the one engine that it has. A game that names a different version
-// is shown with a warning (see `rulesDiffer`).
+// The website replays each game with the engine of its rules (see engines.ts).
 
 export const RULES_MODULE = 'kennerspiel/ora'
 
@@ -29,6 +28,3 @@ export const packageOf = (rules: Rules): string => `@${rules.module}`
 
 /** The rules of a game: its field `rules`, or the first rules for an old record. */
 export const rulesOf = (rules?: string): string => rules ?? FIRST_RULES
-
-/** True when a game names rules other than the rules of this website. */
-export const rulesDiffer = (rules?: string): boolean => rulesOf(rules) !== CURRENT_RULES

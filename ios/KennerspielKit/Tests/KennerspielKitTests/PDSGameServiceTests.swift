@@ -122,6 +122,7 @@ struct PDSGameServiceTests {
         #expect(transport.bodies == [[
             "commands": ["CONFIG 2 france long", "START 42 R B", "USE LR1", "COMMIT", "USE LR2 Sh"],
             "partial": ["USE"],
+            "rules": "kennerspiel/ora@0.22.0",
         ]])
     }
 

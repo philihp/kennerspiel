@@ -99,7 +99,8 @@ public actor PDSGameService: GameServing {
         guard view.canMove(did) else {
             return LegalMoves(myTurn: false, partial: partial, partialIsCompleteCommand: false, completions: [])
         }
-        let body: JSONValue = ["commands": .strings(view.commands), "partial": .strings(partial)]
+        let words: [String: JSONValue] = ["commands": .strings(view.commands), "partial": .strings(partial)]
+        let body: JSONValue = .object(words.merging(view.rules.map { ["rules": .string($0)] } ?? [:]) { $1 })
         let reply = try await transport.send(try Wire.json(Wire.url(client.site, path: "/api/at/completions"), body))
         let legal = try Wire.decode(LegalMoves.self, reply, what: "the legal moves")
         return LegalMoves(
