@@ -1,5 +1,6 @@
+import { costFood, parseResourceParam } from '@kennerspiel/ora/dist/board/resource'
 import { BuildingEnum } from '@kennerspiel/ora/dist/types'
-import { ascend, join, sort, identity, splitEvery, reduce } from 'ramda'
+import { ascend, join, sort, identity, pipe, splitEvery, reduce } from 'ramda'
 
 export const partiallyUsed = (buildingIs: BuildingEnum[], partial: string[] = []): boolean => {
   return partial?.[0] === 'USE' && buildingIs.includes(partial?.[1] as BuildingEnum) && partial.length === 2
@@ -14,3 +15,6 @@ export const genDenormalize = reduce(
   }),
   {} as Record<string, string>
 )
+
+// Food value of the selected goods. This uses the rule of the engine, so the UI and the engine agree.
+export const foodValue: (param: string) => number = pipe(parseResourceParam, costFood)

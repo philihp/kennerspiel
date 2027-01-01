@@ -1,12 +1,13 @@
 import { useInstanceContext } from '@/context/InstanceContext'
 import { useState } from 'react'
 import { Modal } from '../modal'
+import { parseResourceParam } from '@kennerspiel/ora/dist/board/resource'
 import { BuildingEnum, ResourceEnum } from '@kennerspiel/ora/dist/types'
 import Image from 'next/image'
 import { includes, join, map, max, min, repeat } from 'ramda'
 import { ItemList } from '../itemList'
 import { ChevronsRight } from 'lucide-react'
-import { normalize, genDenormalize, partiallyUsed } from './util'
+import { foodValue, normalize, genDenormalize, partiallyUsed } from './util'
 import { ItemRange } from '../itemRange'
 
 const id = BuildingEnum.Inn
@@ -14,6 +15,12 @@ const id = BuildingEnum.Inn
 const multiplier = 0.75
 const COINS_FOR_WINE = 6
 const MAX_FOOD = 7
+
+// The Inn sells one wine for 6 coins, and a maximum of 7 food for 1 coin each. More wine counts as food.
+export const innCoins = (param: string): number => {
+  const wineSold = min(1, parseResourceParam(param).wine ?? 0)
+  return COINS_FOR_WINE * wineSold + min(MAX_FOOD, foodValue(param) - wineSold)
+}
 
 export const Inn = () => {
   const { state, setPartial, addPartial, controls } = useInstanceContext()
@@ -37,20 +44,6 @@ export const Inn = () => {
 
   const denormalizer = genDenormalize(options)
 
-  const foodUsed =
-    1 * grainUsed +
-    2 * sheepUsed +
-    1 * grapeUsed +
-    3 * breadUsed +
-    1 * pennyUsed +
-    5 * nickelUsed +
-    5 * meatUsed +
-    5 * beerUsed +
-    2 * whiskeyUsed +
-    1 * wineUsed
-
-  const coinsMade = 1 * min(foodUsed - min(wineUsed, 1), MAX_FOOD) + COINS_FOR_WINE * min(1, wineUsed)
-
   const substrings = [
     join('', repeat(ResourceEnum.Grain, grainUsed)),
     join('', repeat(ResourceEnum.Flour, flourUsed)),
@@ -65,6 +58,7 @@ export const Inn = () => {
     join('', repeat(ResourceEnum.Penny, pennyUsed)),
   ]
   const param = normalize(join('', substrings))
+  const coinsMade = innCoins(param)
 
   const handleClose = () => {
     setPartial(['USE'])
