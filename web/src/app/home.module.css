@@ -1,0 +1,31 @@
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.ways > div {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  background: #f0f0f0;
+}
+
+.ways h3 {
+  margin-top: 0;
+}
+
+.lead {
+  max-width: 50em;
+}
+
+/* the same two colors as in the header */
+.atproto {
+  font-weight: bold;
+  color: #0055c8;
+}
+
+.server {
+  font-weight: bold;
+  color: #520039;
+}

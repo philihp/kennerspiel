@@ -97,7 +97,9 @@ export const AtprotoContextProvider = ({ children }: { children: ReactNode | Rea
         setSession(restored)
         setStatus(restored ? 'signedIn' : 'signedOut')
         // a sign-in returns to the callback page. `returnTo` is the page where the person started it.
-        if (returnTo?.startsWith('/at')) router.replace(returnTo)
+        // only a path on this website, and not the callback page itself
+        if (returnTo?.startsWith('/') && !returnTo.startsWith('//') && !returnTo.startsWith('/at/callback'))
+          router.replace(returnTo)
       })
       .catch((cause: unknown) => {
         if (!current) return

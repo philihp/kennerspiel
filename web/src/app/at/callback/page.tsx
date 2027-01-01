@@ -11,7 +11,7 @@ const CallbackPage = () => {
   return (
     <p>
       {error ?? (status === 'signedIn' ? 'You are signed in.' : 'The sign-in did not complete.')}{' '}
-      <Link href="/at">Go to the games</Link>
+      <Link href="/games">Go to your games</Link>
     </p>
   )
 }
