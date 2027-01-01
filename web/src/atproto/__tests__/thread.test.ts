@@ -1,10 +1,13 @@
 import { GameStatusEnum } from '@kennerspiel/ora'
 import { dropLast, last, map, pluck, prop } from 'ramda'
 import { describe as d, it as test, expect } from '../../testHelpers'
-import { replay } from '@/mcp/engine'
+import { Engine, engineFor, replayWith } from '../engines'
 import { Node } from '../records'
 import { canMove, canStart, freeColors, judge, movers, phaseOf, seatLine, startLine } from '../thread'
 import { ALICE, BOB, CAROL, extend, gameNode, lobby, playOn, reply, someMove, started } from './fixtures'
+
+// the fixture game records name no rules, thus the engine of the first rules replays them
+const replayFirst = replayWith(engineFor() as Engine)
 
 const reason = (nodes: Node[]): string | undefined => judge(nodes).refused?.reason
 
@@ -69,7 +72,7 @@ d('judge', () => {
       const thread = judge(started())
       expect(phaseOf(thread)).toBe('playing')
       expect(thread.commands).toStrictEqual(['CONFIG 2 france long', 'START 42 R B'])
-      expect(thread.state).toStrictEqual(replay(thread.commands))
+      expect(thread.state).toStrictEqual(replayFirst(thread.commands))
     })
     test('canStart is for the players with a seat, when the seats are full', () => {
       expect(canStart(judge(lobby()), BOB)).toBe(true)
@@ -103,7 +106,7 @@ d('judge', () => {
         'START 42 R B',
         ...map(prop('command'), line.slice(4)),
       ])
-      expect(thread.state).toStrictEqual(replay(thread.commands))
+      expect(thread.state).toStrictEqual(replayFirst(thread.commands))
       expect(thread.state?.status).toBe(GameStatusEnum.PLAYING)
     })
     test('both players get a turn', () => expect(new Set(pluck('did', playOn(started(), 12).slice(4))).size).toBe(2))
