@@ -55,11 +55,12 @@ export const settle = ({ row, col, settlement, resources }: GameCommandSettlePar
 export const complete =
   (state: GameState) =>
   (partial: string[]): string[] => {
+    // every depth needs this check, because a caller can start from a partial that [] did not offer
+    if (onlyViaBonusActions(GameCommandEnum.SETTLE)(state) === undefined) return []
     const player = view(activeLens(state), state)
     return (
       match<string[], string[]>(partial)
         .with([], () => {
-          if (onlyViaBonusActions(GameCommandEnum.SETTLE)(state) === undefined) return []
           if (complete(state)([GameCommandEnum.SETTLE]).length === 0) return []
           return [GameCommandEnum.SETTLE]
         })

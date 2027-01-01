@@ -267,6 +267,20 @@ describe('commands/build', () => {
       const c0 = complete(s1)([])
       expect(c0).toStrictEqual([])
     })
+    it('gives nothing at any depth if not in a settlement frame', () => {
+      const command = ['SETTLE', 'SB4', '-1', '-2', 'CoCoMtMt']
+      const depths = command.map((_, i) => command.slice(0, i + 1))
+      const s1: GameState = {
+        ...s0,
+        frame: {
+          ...s0.frame!,
+          bonusActions: [],
+        },
+      }
+      // the same partials all have completions when SETTLE is a bonus action
+      expect(depths.map((partial) => complete(s0)(partial).length > 0)).toStrictEqual(depths.map(() => true))
+      expect(depths.map(complete(s1))).toStrictEqual(depths.map(() => []))
+    })
     it('does not allow if none of their settlements can be built', () => {
       const s1: GameState = {
         ...s0,
