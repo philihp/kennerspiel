@@ -1,4 +1,4 @@
-import { Tableau } from 'hathora-et-labora-game'
+import { Tableau } from '@kennerspiel/ora'
 import { includes, indexOf } from 'ramda'
 
 // The engine says whose landscape the "col row" coordinates of a move are on

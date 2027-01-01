@@ -1,4 +1,4 @@
-import { Tableau } from 'hathora-et-labora-game'
+import { Tableau } from '@kennerspiel/ora'
 
 export type TableauActiveContext = {
   // the context says the viewer can act in this game now
