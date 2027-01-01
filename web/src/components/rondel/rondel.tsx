@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { match } from 'ts-pattern'
 import { useInstanceContext } from '@/context/InstanceContext'
 import { RondelSettlements } from './settlements'
-import { mask, wedge, arrowPath, armPath, points, rot, armTextY } from './constants'
+import { mask, wedge, arrowPath, armPath, points, rot, armTextY, viewBox } from './constants'
 import { GameCommandConfigParams } from '@kennerspiel/ora'
 import { allTokenKeys, computeTokenPositions, TokenKey } from './tokenPositions'
 
@@ -54,7 +54,7 @@ export const Rondel = () => {
       ? [0, 1, 2, 2, 3, 4, 4, 5, 6, 6, 7, 8, 10]
       : [0, 2, 3, 4, 5, 6, 6, 7, 7, 8, 8, 9, 10]
   return (
-    <svg style={{ float: 'left', width: '450px', height: '450px' }} viewBox="-210.5 -210.5 420 420">
+    <svg style={{ float: 'left', width: '450px', height: '450px' }} viewBox={viewBox(state?.config)}>
       <defs>
         <linearGradient id="housefill" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" style={{ stopColor: '#004e85', stopOpacity: 1 }} />

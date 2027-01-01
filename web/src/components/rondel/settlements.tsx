@@ -1,5 +1,5 @@
 import { match, P } from 'ts-pattern'
-import { housePath, houseTextY, INCOME_RADIUS, rot } from './constants'
+import { housePath, houseTextY, INCOME_HALF_WIDTH, INCOME_RADIUS, rot } from './constants'
 import { useInstanceContext } from '@/context/InstanceContext'
 
 const RondelSettlementsFourLong = () => (
@@ -77,15 +77,15 @@ const BASE_S3 = 'https://hathora-et-labora.s3-us-west-2.amazonaws.com'
 const RondelSettlementsThreeFourShort = () => (
   <>
     <g id="income-a" transform={`rotate(${rot.B})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sh.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sh.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Gn.jpg`} />
     </g>
     <g id="income-b" transform={`rotate(${rot.C})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Cl.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Cl.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Gn.jpg`} />
     </g>
     <g id="income-c" transform={`rotate(${rot.D})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Wo.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Wo.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Gn.jpg`} />
     </g>
     <g id="settlement-a" transform={`rotate(${rot.D})`}>
@@ -95,11 +95,11 @@ const RondelSettlementsThreeFourShort = () => (
       </text>
     </g>
     <g id="income-d" transform={`rotate(${rot.E})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Gn.jpg`} />
     </g>
     <g id="income-e" transform={`rotate(${rot.F})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Pt.jpg`} />
     </g>
     <g id="settlement-b" transform={`rotate(${rot.F})`}>
@@ -109,11 +109,11 @@ const RondelSettlementsThreeFourShort = () => (
       </text>
     </g>
     <g id="income-f" transform={`rotate(${rot.G})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Cl.jpg`} />
     </g>
     <g id="income-g" transform={`rotate(${rot.H})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Wo.jpg`} />
     </g>
     <g id="settlement-c" transform={`rotate(${rot.H})`}>
@@ -123,11 +123,11 @@ const RondelSettlementsThreeFourShort = () => (
       </text>
     </g>
     <g id="income-h" transform={`rotate(${rot.I})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Ni.jpg`} />
     </g>
     <g id="income-i" transform={`rotate(${rot.J})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Sn.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Mt.jpg`} />
     </g>
     <g id="settlement-d" transform={`rotate(${rot.J})`}>
@@ -137,15 +137,15 @@ const RondelSettlementsThreeFourShort = () => (
       </text>
     </g>
     <g id="income-j" transform={`rotate(${rot.K})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Bo.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Bo.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Gn.jpg`} />
     </g>
     <g id="income-k" transform={`rotate(${rot.L})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Ce.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Ce.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Cl.jpg`} />
     </g>
     <g id="income-l" transform={`rotate(${rot.M})`}>
-      <image height="24" width="24" x="-25" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Or.jpg`} />
+      <image height="24" width="24" x={-INCOME_HALF_WIDTH} y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Or.jpg`} />
       <image height="24" width="24" x="0" y={-INCOME_RADIUS} xlinkHref={`${BASE_S3}/Wo.jpg`} />
     </g>
     <g id="settlement-e" transform={`rotate(${rot.A})`}>

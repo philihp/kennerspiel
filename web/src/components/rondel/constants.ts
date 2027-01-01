@@ -1,4 +1,6 @@
 import { join, map, pipe, range } from 'ramda'
+import { match, P } from 'ts-pattern'
+import { GameCommandConfigParams } from '@kennerspiel/ora'
 import sin from '@stdlib/math/base/special/sin'
 import cos from '@stdlib/math/base/special/cos'
 
@@ -94,3 +96,21 @@ export const housePath = `M0,${-HOUSE_ROOF_PEAK_RADIUS} l${-HOUSE_WIDTH / 2},${H
 export const houseTextY = `${HOUSE_TEXT_HEIGHT - HOUSE_ROOF_PEAK_RADIUS}`
 
 export const INCOME_RADIUS = HOUSE_ROOF_PEAK_RADIUS + 35
+export const INCOME_HALF_WIDTH = 25
+
+const VIEW_BOX = '-210.5 -210.5 420 420'
+
+// the income tiles of the short game are outside of the wheel, on 12 of
+// the 13 wedges, so make room for a tile corner in any direction
+const INCOME_VIEW_RADIUS = Math.ceil(Math.hypot(INCOME_RADIUS, INCOME_HALF_WIDTH)) + 1
+const INCOME_VIEW_BOX = join(' ', [
+  -INCOME_VIEW_RADIUS,
+  -INCOME_VIEW_RADIUS,
+  2 * INCOME_VIEW_RADIUS,
+  2 * INCOME_VIEW_RADIUS,
+])
+
+export const viewBox = (config?: GameCommandConfigParams): string =>
+  match(config)
+    .with({ players: P.union(3, 4), length: 'short' }, () => INCOME_VIEW_BOX)
+    .otherwise(() => VIEW_BOX)
