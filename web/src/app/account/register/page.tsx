@@ -1,39 +1,13 @@
 'use client'
 
-import { ChangeEvent, useEffect, useState } from 'react'
+import { useState } from 'react'
 
-import { emailUsed, register } from './actions'
-import { CheckCircle2, XCircle } from 'lucide-react'
-import { match } from 'ts-pattern'
-
-const green = '#ccebc5'
-const red = '#ffcfb3'
+import { register } from './actions'
 
 const RegisterPage = () => {
   const [disabled, setDisabled] = useState(false)
   const [color, setColor] = useState('#000000')
   const [response, setResponse] = useState('')
-  const [email, setEmail] = useState<string>('')
-  const [valid, setValid] = useState<undefined | boolean>(undefined)
-
-  useEffect(() => {
-    let handle: NodeJS.Timeout
-    if (email === '') setValid(undefined)
-    else {
-      handle = setTimeout(async () => {
-        setValid(await emailUsed(email))
-      }, 250)
-    }
-    return () => {
-      clearTimeout(handle)
-    }
-  }, [email])
-
-  const info = {
-    disabled,
-    email,
-    valid,
-  }
 
   const signupAndReturn = async (formData: FormData) => {
     setResponse('')
@@ -46,20 +20,16 @@ const RegisterPage = () => {
       return
     }
 
-    setResponse('A perfect time to check your email inbox.')
+    // Supabase gives the same answer when the address already has an account, so that a stranger cannot
+    // find out who plays here. This text tells the owner of the address what to do.
+    setResponse(
+      'A perfect time to check your email inbox. If no email arrives, you may already have an account: log in, or reset your password.'
+    )
     setColor('#00AF00')
   }
 
-  const handleEmailChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const mailformat = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/
-    if (!e.target.value.match(mailformat)) {
-      // if the email is not valid
-      setValid(undefined)
-    } else {
-      // if this is hypothetically a valid email
-      setEmail(e.target.value)
-      setDisabled(false)
-    }
+  const handleEmailChange = () => {
+    setDisabled(false)
   }
 
   return (
@@ -69,12 +39,6 @@ const RegisterPage = () => {
       <label htmlFor="email">Email:</label>
       <br />
       <input id="email" name="email" type="email" required onChange={handleEmailChange} autoComplete="email" />
-      {match(valid)
-        .with(true, () => <XCircle fill={red} size={18} />)
-        .with(false, () => <CheckCircle2 fill={green} size={18} />)
-        .otherwise(() => (
-          <></>
-        ))}
       <br />
       <label htmlFor="password">Password:</label>
       <br />
