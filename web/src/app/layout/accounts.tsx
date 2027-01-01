@@ -48,9 +48,7 @@ const AtprotoAccount = () => {
   const { status, did, signOut } = useAtprotoContext()
   return (
     <section>
-      <h2>
-        With <span className={styles.atproto}>atproto</span>
-      </h2>
+      <h2>With ATProto</h2>
       <p>Your games are records in your own data store. Use a Bluesky handle or a handle on a different PDS.</p>
       {status === 'loading' && <p>…</p>}
       {status !== 'loading' && did === undefined && <AtprotoSignIn />}
@@ -71,7 +69,7 @@ const ServerAccount = ({ server }: { server?: string }) => (
     <h2>
       With a <span className={styles.server}>Kennerspiel account</span>
     </h2>
-    <p>Your games are in the database of this server. This is where an AI joins through the connector.</p>
+    <p>Legacy interface where your games are stored in the database of this server.</p>
     {server === undefined && (
       <p>
         <Login /> with your email and password, or <Link href="/account/register">register</Link> a new account.

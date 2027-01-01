@@ -16,14 +16,9 @@ const Home = () => {
 
       <h2>The game</h2>
       <p className={styles.lead}>
-        <Link href={ORA_ET_LABORA}>Ora et Labora</Link> is a game for 1 to 4 players. Each player is the head of a
-        monastery in the Middle Ages. You send your prior and your lay brothers to buildings, you collect goods from a
-        production wheel, and you build out your land. There is no luck and no hidden information. You can play the
-        France or the Ireland set of buildings, as a long or a short game.
-      </p>
-      <p className={styles.lead}>
-        This site is not a replacement for the box. If you like the game,{' '}
-        <Link href={ORA_ET_LABORA}>buy Ora et Labora</Link>.
+        <Link href={ORA_ET_LABORA}>Ora et Labora</Link> is a game by Uwe Rosenberg for 1 to 4 players. Each player is
+        the head of a monastery in the Middle Ages. It uses a similar tileset to Le Havre, and the rondel device would
+        go on to be used in Glass Road and Black Forest.
       </p>
 
       <hr />
