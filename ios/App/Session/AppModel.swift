@@ -10,11 +10,12 @@ enum Place: Equatable {
 }
 
 /// The session: the sign-in, the service, and the place of the player in the app.
-/// The token is the only thing that the app keeps; the games are on the server.
+/// The app keeps only the session of the account. The games are records in the data stores of the players.
 @MainActor
 @Observable
 final class AppModel {
-    let flow: OAuthFlow
+    /// The app as an OAuth client of atproto, and the website that has the game engine.
+    let client: ATClient
     /// The tiles of the bundle. The town cannot show without them.
     let atlas: TileAtlas?
     /// A town with no server, for the picture behind the title and for the `-demo` argument.
@@ -22,15 +23,19 @@ final class AppModel {
 
     private(set) var service: (any GameServing)?
     private(set) var isDemo = false
+    /// The account that is signed in.
+    private(set) var identity: ATIdentity?
+    /// The handle that the player writes on the title screen, for example alice.bsky.social.
+    var account: String = UserDefaults.standard.string(forKey: AppModel.accountKey) ?? ""
     var place: Place = .hall
     var error: String?
     var busy = false
 
     private let authenticator = WebAuthenticator()
+    static let accountKey = "account"
 
-    init(issuer: URL = AppModel.configuredIssuer, arguments: [String] = ProcessInfo.processInfo.arguments) {
-        let flow = OAuthFlow(issuer: issuer)
-        self.flow = flow
+    init(site: URL = AppModel.configuredSite, arguments: [String] = ProcessInfo.processInfo.arguments) {
+        client = ATClient(site: site)
         atlas = TileAtlas.bundled()
         demo = Bundle.main.url(forResource: "showcase", withExtension: "json")
             .flatMap { try? Data(contentsOf: $0) }
@@ -38,19 +43,15 @@ final class AppModel {
         if arguments.contains("-demo") {
             enterDemo()
             place = Self.place(from: arguments) ?? .hall
-        } else {
-            service = Keychain.read(Keychain.tokenKey).map { Self.makeService(flow: flow, token: $0) as any GameServing }
+        } else if let saved = Keychain.readSession() {
+            open(saved, sender: ProofSender(key: saved.key, transport: URLSessionTransport()))
         }
     }
 
-    /// The server comes from Info.plist (KennerspielServer), so that a debug build can use a local server.
-    nonisolated static var configuredIssuer: URL {
+    /// The website comes from Info.plist (KennerspielServer), so that a debug build can use a different website.
+    nonisolated static var configuredSite: URL {
         (Bundle.main.object(forInfoDictionaryKey: "KennerspielServer") as? String)
             .flatMap(URL.init(string:)) ?? URL(string: "https://kennerspiel.com")!
-    }
-
-    static func makeService(flow: OAuthFlow, token: String) -> GameService {
-        GameService(client: MCPClient(endpoint: flow.mcpEndpoint, token: token))
     }
 
     /// `-demo -screen game` opens the demo town at once. The screenshots of the project use this.
@@ -63,20 +64,32 @@ final class AppModel {
         }
     }
 
+    /// The name of the account on the screen: its handle, else its DID.
+    var accountName: String? { identity.map { $0.handle ?? $0.did } }
+
+    /// Makes the service of a session. The session saves itself each time that it gets new tokens.
+    private func open(_ state: ATSessionState, sender: ProofSender) {
+        let session = ATSession(state: state, client: client, sender: sender, onChange: { changed in
+            if let changed { Keychain.write(session: changed) } else { Keychain.delete(Keychain.sessionKey) }
+        })
+        identity = state.identity
+        service = PDSGameService(client: client, session: session)
+        isDemo = false
+    }
+
+    /// The sign-in is on the page of the server of the account. The app gets tokens that let it write game
+    /// records and move records, and nothing else.
     func signIn() async {
         busy = true
         defer { busy = false }
         do {
-            let clientId = try await registeredClientId()
-            let verifier = PKCE.verifier(randomBytes: PKCE.randomBytes())
-            let state = PKCE.verifier(randomBytes: PKCE.randomBytes(count: 16))
-            let url = flow.authorizeURL(clientId: clientId, challenge: PKCE.challenge(for: verifier), state: state)
-            let callback = try await authenticator.authenticate(url: url, callbackScheme: flow.callbackScheme)
-            let code = try OAuthFlow.code(from: callback, expectedState: state)
-            let token = try await post(flow.tokenRequest(clientId: clientId, code: code, verifier: verifier), as: OAuthFlow.Token.self)
-            Keychain.write(token.accessToken, for: Keychain.tokenKey)
-            service = Self.makeService(flow: flow, token: token.accessToken)
-            isDemo = false
+            let signIn = ATSignIn(client: client)
+            let pending = try await signIn.begin(account: account)
+            let callback = try await authenticator.authenticate(url: pending.url, callbackScheme: client.callbackScheme)
+            let (state, sender) = try await signIn.finish(pending, callback: callback)
+            Keychain.write(session: state)
+            UserDefaults.standard.set(state.identity.handle ?? account, forKey: Self.accountKey)
+            open(state, sender: sender)
             place = .hall
             error = nil
         } catch {
@@ -85,8 +98,9 @@ final class AppModel {
     }
 
     func signOut() {
-        if !isDemo { Keychain.delete(Keychain.tokenKey) }
+        if !isDemo { Keychain.delete(Keychain.sessionKey) }
         service = nil
+        identity = nil
         isDemo = false
         place = .hall
     }
@@ -95,23 +109,8 @@ final class AppModel {
     func enterDemo() {
         guard let demo else { return }
         service = demo
+        identity = nil
         isDemo = true
         place = .hall
-    }
-
-    /// The app registers itself one time, and keeps the client id.
-    private func registeredClientId() async throws -> String {
-        if let known = Keychain.read(Keychain.clientKey) { return known }
-        let registration = try await post(flow.registrationRequest(), as: OAuthFlow.Registration.self)
-        Keychain.write(registration.clientId, for: Keychain.clientKey)
-        return registration.clientId
-    }
-
-    private func post<T: Decodable>(_ request: URLRequest, as type: T.Type) async throws -> T {
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse, (200 ..< 300).contains(http.statusCode) else {
-            throw OAuthError.refused(String(data: data, encoding: .utf8) ?? "HTTP error")
-        }
-        return try JSONDecoder().decode(type, from: data)
     }
 }

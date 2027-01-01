@@ -1,5 +1,5 @@
 import { describe as d, it as test, expect } from '../../testHelpers'
-import { Flower, PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { Flower, PlayerColor } from '@kennerspiel/ora/dist/types'
 import { flowSteps, incomeText } from '../flowSteps'
 
 const turn = (fields: Partial<Flower> = {}): Flower => ({

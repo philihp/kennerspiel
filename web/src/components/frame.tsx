@@ -1,4 +1,4 @@
-import { Flower } from 'hathora-et-labora-game/dist/types'
+import { Flower } from '@kennerspiel/ora/dist/types'
 import { PlayerDot } from './playerDot'
 
 type FrameParams = {

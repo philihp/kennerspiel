@@ -1,5 +1,5 @@
 import { match } from 'ts-pattern'
-import { BuildingEnum, SettlementEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum, SettlementEnum } from '@kennerspiel/ora/dist/types'
 
 export const buildingName = (id: string): string | undefined =>
   match(id)

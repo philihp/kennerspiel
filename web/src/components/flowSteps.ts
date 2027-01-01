@@ -1,4 +1,4 @@
-import { Cost, FlowEvent, Flower } from 'hathora-et-labora-game/dist/types'
+import { Cost, FlowEvent, Flower } from '@kennerspiel/ora/dist/types'
 import { groupWith, head, isEmpty, isNil, join, last, map, pipe, toPairs } from 'ramda'
 
 export type FlowStep = {

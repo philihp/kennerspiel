@@ -1,8 +1,27 @@
 name: publish
 
+# Publishes the game engine (game/) to npm as @kennerspiel/ora.
+#
+# By hand: Actions > publish > Run workflow. The job publishes the version in game/package.json, then makes the
+# GitHub release v<version> with notes from the merged pull requests. Bump the version in a pull request first.
+# With "dry run", the job checks and packs the package, but publishes nothing and makes no release.
+#
+# A release that a person makes on GitHub also starts this job. A release that this job makes does not start it
+# again, because GitHub starts no workflow for events made with GITHUB_TOKEN.
+
 on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check and pack only. Publish nothing.
+        type: boolean
+        default: false
   release:
     types: [published]
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -11,8 +30,8 @@ jobs:
       run:
         working-directory: game
     permissions:
-      contents: read
-      id-token: write
+      contents: write # make the release
+      id-token: write # npm provenance
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -22,9 +41,42 @@ jobs:
         with:
           node-version: 26.x
           package-manager-cache: false # cache injection is a fun attack to debug
+          # writes an .npmrc that sends NODE_AUTH_TOKEN (the NPM_TOKEN secret) to npm. Without it the token is not
+          # used, and only a trusted publisher set up on npmjs.com can publish, which a new package cannot have.
+          registry-url: https://registry.npmjs.org
+      - name: Read the version
+        id: version
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "Package $name@$version" >> "$GITHUB_STEP_SUMMARY"
+      - name: Stop if this version is on npm already
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PACKAGE: ${{ steps.version.outputs.name }}@${{ steps.version.outputs.version }}
+        run: |
+          if npm view "$PACKAGE" version > /dev/null 2>&1; then
+            echo "::error::$PACKAGE is on npm already. Bump the version in game/package.json first."
+            exit 1
+          fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint
+      - run: pnpm test
       - run: pnpm run build
-      - run: pnpm stage publish --provenance --access public --no-git-checks
+      - name: Pack (dry run)
+        if: inputs.dry_run
+        run: npm pack --dry-run
+      - name: Publish to npm
+        if: ${{ !inputs.dry_run }}
+        run: pnpm stage publish --provenance --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Make the GitHub release
+        if: github.event_name == 'workflow_dispatch' && !inputs.dry_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

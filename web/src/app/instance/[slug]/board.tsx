@@ -1,6 +1,6 @@
 'use client'
 
-import { GameStatusEnum } from 'hathora-et-labora-game/dist/types'
+import { GameStatusEnum } from '@kennerspiel/ora/dist/types'
 import { GameSetup } from './gameSetup'
 import { useInstanceContext } from '@/context/InstanceContext'
 import { GamePlaying } from './gamePlaying'

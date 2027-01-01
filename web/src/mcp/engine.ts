@@ -1,4 +1,4 @@
-import { GameState, initialState, reducer, Tableau, withTimestamp } from 'hathora-et-labora-game'
+import { GameState, initialState, reducer, Tableau, withTimestamp } from '@kennerspiel/ora'
 import {
   BuildingEnum,
   Frame,
@@ -6,7 +6,7 @@ import {
   GameStatusEnum,
   PlayerColor,
   Rondel,
-} from 'hathora-et-labora-game/dist/types'
+} from '@kennerspiel/ora/dist/types'
 import { match } from 'ts-pattern'
 import { Enums } from '@/supabase.types'
 

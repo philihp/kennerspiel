@@ -2,8 +2,8 @@ import AuthenticationServices
 import KennerspielKit
 import UIKit
 
-/// Opens the Kennerspiel sign-in page in a system sheet. The sheet shares cookies with Safari,
-/// so a player who is signed in on kennerspiel.com only has to tap Allow.
+/// Opens the sign-in page of the server of the account in a system sheet. The sheet shares cookies with Safari,
+/// so a player who is signed in there only has to accept.
 @MainActor
 final class WebAuthenticator: NSObject, ASWebAuthenticationPresentationContextProviding {
     private var session: ASWebAuthenticationSession?

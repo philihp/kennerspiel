@@ -1,0 +1,67 @@
+.table {
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  border-spacing: 0;
+  background: #f0f0f0;
+}
+
+.table th,
+.table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #ccc;
+  text-align: left;
+  font-weight: normal;
+}
+
+.table thead th {
+  font-weight: bold;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.filter button[aria-pressed='true'] {
+  font-weight: bold;
+  box-shadow: inset 0 0 0 1px #8a8a8a;
+}
+
+/* the same two colors as in the header */
+.atproto {
+  font-weight: bold;
+  color: #0055c8;
+}
+
+.server {
+  font-weight: bold;
+  color: #520039;
+}
+
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.platforms > div {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  background: #f0f0f0;
+}
+
+.platforms h3 {
+  margin-top: 0;
+}

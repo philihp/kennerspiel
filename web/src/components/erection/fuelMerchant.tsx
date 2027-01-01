@@ -2,7 +2,7 @@ import { useInstanceContext } from '@/context/InstanceContext'
 import { MouseEvent, useEffect, useState } from 'react'
 import { Modal } from '../modal'
 import { partiallyUsed } from './util'
-import { BuildingEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum } from '@kennerspiel/ora/dist/types'
 import { range } from 'ramda'
 import Image from 'next/image'
 
@@ -67,7 +67,7 @@ const Times = ({ n, id, setComponent }: TimesProps) => {
           type={id}
           setParam={(n: number, param: string) => {
             if (param === '') {
-              const newArr = [...usedArr.slice(0, usedArr.length - 1)]
+              const newArr = usedArr.slice(0, usedArr.length - 1)
               setUsedArr(newArr)
               setComponent(newArr.join(''))
             } else {

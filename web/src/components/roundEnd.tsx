@@ -1,7 +1,6 @@
-import { ErectionEnum, Flower } from 'hathora-et-labora-game/dist/types'
+import { ErectionEnum, Flower } from '@kennerspiel/ora/dist/types'
 import { filter, includes, isEmpty, map } from 'ramda'
 import { useState } from 'react'
-import { LucideX } from 'lucide-react'
 import { Modal } from './modal'
 import { Erection } from './erection'
 import { FlowStep } from './flowSteps'
@@ -23,11 +22,8 @@ const NewBuildings = ({ buildings }: { buildings: ErectionEnum[] }) => {
         🏘️ {buildings.length} new buildings
       </button>
       <Modal closeModal={handleClose} openModal={open}>
-        <form method="dialog" style={{ textAlign: 'right' }}>
-          <button type="button" className="primary" onClick={handleClose}>
-            <LucideX size={16} />
-          </button>
-        </form>
+        {/* this modal has no title, so keep a row clear for the close button */}
+        <div style={{ height: 24 }} />
         <div>These buildings will be made available to be built</div>
         {map(
           (id) => (

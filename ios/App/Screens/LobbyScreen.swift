@@ -1,8 +1,8 @@
 import KennerspielKit
 import SwiftUI
 
-/// The lobby of a game that did not start: take a seat, choose the mode, and start.
-/// Each change goes to the server, and the server writes the game.
+/// The lobby of a game that did not start: take a seat, and start when all the seats are taken.
+/// Each change is a record in the account of the player. The mode is in the first record of the game.
 struct LobbyScreen: View {
     @State var store: LobbyStore
     let atlas: TileAtlas
@@ -49,7 +49,7 @@ struct LobbyScreen: View {
 
     private func seats(_ lobby: Lobby) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            heading("Seats. Tap a free seat to take it.")
+            heading(store.seatsLeft == 0 ? "All the seats are taken." : "Seats: \(store.seatsLeft) free. Tap a free seat to take it.")
             HStack(spacing: 10) {
                 ForEach(Seat.allCases, id: \.self) { seat in
                     let taken = lobby.seat(seat)
@@ -59,7 +59,7 @@ struct LobbyScreen: View {
                         VStack(spacing: 4) {
                             SeatShield(seat: seat, size: 34)
                                 .opacity(taken == nil ? 0.35 : 1)
-                            Text(taken.map { $0.isMe ? "You" : "Taken" } ?? "Free")
+                            Text(taken.map { $0.isMe ? "You" : "Taken" } ?? (lobby.freeColors.contains(seat) ? "Free" : "–"))
                                 .font(Charter.font(14, weight: .semibold))
                                 .foregroundStyle(Charter.ink)
                         }
@@ -72,7 +72,7 @@ struct LobbyScreen: View {
                         )
                     }
                     .buttonStyle(.plain)
-                    .disabled(store.busy || (taken != nil && taken?.isMe == false))
+                    .disabled(store.busy || !lobby.freeColors.contains(seat))
                 }
             }
         }
@@ -81,15 +81,9 @@ struct LobbyScreen: View {
     private func modes(_ lobby: Lobby) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             heading("Mode")
-            FlowRow(spacing: 8) {
-                ForEach(store.choices, id: \.self) { setup in
-                    Button(setup.title(players: lobby.seats.count)) {
-                        Task { await store.choose(setup) }
-                    }
-                    .buttonStyle(PlateButtonStyle(selected: setup == lobby.setup))
-                    .disabled(store.busy)
-                }
-            }
+            Text("\(lobby.setup.title(players: lobby.config?.players ?? lobby.seats.count)), \(lobby.config?.players ?? lobby.seats.count) players")
+                .font(Charter.font(17, weight: .semibold))
+                .foregroundStyle(Charter.ink)
         }
     }
 
@@ -107,7 +101,8 @@ struct LobbyScreen: View {
                 .buttonStyle(PlateButtonStyle(prominent: true))
                 .disabled(store.busy || !lobby.canStart)
                 Spacer()
-                if !app.isDemo, let link = URL(string: "\(app.flow.issuer.absoluteString)/instance/\(lobby.instanceId)") {
+                // The page of the game on the website. The other players take their seats there, or in this app.
+                if !app.isDemo, let link = app.client.page(of: lobby.instanceId) {
                     ShareLink(item: link) { Text("Invite") }
                         .buttonStyle(PlateButtonStyle())
                 }

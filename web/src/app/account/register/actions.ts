@@ -5,7 +5,7 @@ import { createClient } from '@/utils/supabase/server'
 export const emailUsed = async (email: string) =>
   (await (await createClient()).from('profile').select('count').eq('email', email).maybeSingle()).data?.count !== 0
 
-export const register = async (formData: FormData, captchaToken?: string) => {
+export const register = async (formData: FormData) => {
   const email = formData.get('email') as string
   const password = formData.get('password') as string
   const confirm = formData.get('confirm') as string
@@ -18,15 +18,13 @@ export const register = async (formData: FormData, captchaToken?: string) => {
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.signUp({ email, password, options: { captchaToken } })
+  } = await supabase.auth.signUp({ email, password })
 
   if (authError || !user) {
     return authError?.message
   }
 
-  const { error: profError } = await supabase.from('profile').upsert({ id: user?.id, email })
-  if (profError) {
-    await supabase.auth.signOut({ scope: 'local' })
-    return profError?.message
-  }
+  // The database makes the profile row, with a trigger on auth.users. This code cannot, because
+  // there is no session until the person confirms the email address, and so the row-level security
+  // on profile rejects the write.
 }

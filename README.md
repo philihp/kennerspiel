@@ -6,8 +6,12 @@
 
 This is an implementation of Uwe Rosenberg's game [Ora et Labora](https://amzn.to/3P1UYDe). Some interesting waypoints might be:
 
-- [`game`](https://github.com/philihp/kennerspiel/tree/main/game) - a stateless game logic library, available on [npm](https://www.npmjs.com/package/hathora-et-labora-game) licensed under GPL-3.
+- [`game`](https://github.com/philihp/kennerspiel/tree/main/game) - a stateless game logic library, available on [npm](https://www.npmjs.com/package/@kennerspiel/ora) licensed under GPL-3.
 - [`web`](https://github.com/philihp/kennerspiel/blob/main/web/) - this is the website that gets shot up to Vercel.
+
+## Games on atproto
+
+The [`/at`](https://kennerspiel.com/at) part of the website keeps a game as a thread of records in the data stores (PDS) of its players: the first record has the config, the first replies take the seats, and each reply after them is one move. A person signs in with an atproto account. See [docs/atproto-games.md](docs/atproto-games.md).
 
 ## Playing with AI
 
