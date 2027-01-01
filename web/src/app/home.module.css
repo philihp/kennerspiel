@@ -220,9 +220,13 @@
 }
 
 /* a goods tile is at the height of the middle of the ground of a building */
-.good img,
-.arrow svg {
+.good img {
   margin-bottom: 12%;
+}
+
+/* The arrow is as high as a goods tile, and 24/64 as wide. Thus 32% of its width is 12% of the width of a tile. */
+.arrow svg {
+  margin-bottom: 32%;
 }
 
 .good img {
