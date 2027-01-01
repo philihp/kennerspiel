@@ -121,7 +121,7 @@ All changes in `game/`; agent call sites migrate in [08](08-benchmarks.md) /
    exporting the `Cost` type (and `ResourceEnum`, useful for
    [11](11-action-encoder.md)); neither is exported today.
 
-8. **Version bump** — `hathora-et-labora-game` is published (currently
+8. **Version bump** — `@kennerspiel/ora` is published (currently
    `0.21.1`); this is additive except the `FEATURE_LEN` change in step 6
    (nothing ships trained weights yet, so it is safe now and never again);
    bump minor → `0.22.0`.
@@ -146,7 +146,7 @@ All changes in `game/`; agent call sites migrate in [08](08-benchmarks.md) /
 
 ## Outputs
 
-- New exports from `hathora-et-labora-game`: `completions`, `scores`,
+- New exports from `@kennerspiel/ora`: `completions`, `scores`,
   `encodeInto`, `erectionId`, `parseResourceParam` (+ `Cost`, `ResourceEnum`
   types).
 - Country one-hot widened to `COUNTRY_CAPACITY = 8` (new `FEATURE_LEN`,

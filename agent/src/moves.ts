@@ -13,8 +13,8 @@
 //  - sampleMove: random walk down the tree → one legal command WITHOUT
 //    enumerating. Rollouts use this to dodge the branching blow-up entirely.
 
-import { completions } from 'hathora-et-labora-game'
-import type { GameState } from 'hathora-et-labora-game'
+import { completions } from '@kennerspiel/ora'
+import type { GameState } from '@kennerspiel/ora'
 import { apply, type Move } from './engine'
 import { choice, type Rng } from './rng'
 

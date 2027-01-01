@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import type { GameState } from 'hathora-et-labora-game'
+import type { GameState } from '@kennerspiel/ora'
 import { apply, initialState, isPlaying } from '../engine'
 import type { Move } from '../engine'
 import { playGame, type GameConfig } from '../arena'
