@@ -92,7 +92,7 @@ const colorToStyle = (c?: string): ColorStyle => {
 }
 
 export const MoveList = () => {
-  const { controls, state, commands, moveColors, entrants, instance, undo, redo } = useInstanceContext()
+  const { controls, state, commands, moveColors, automaMoves, entrants, instance, undo, redo } = useInstanceContext()
   const [showAll, setShowAll] = useState(false)
   const [newestFirst, setNewestFirst] = useState(false)
 
@@ -191,8 +191,18 @@ export const MoveList = () => {
           ),
           ...visibleCommands.map((m, i) => (
             <li key={`${hiddenCount + i}:${m}`}>
-              <PlayerRing color={moveColors[hiddenCount + i]} />
-              <CommandDisplay command={m} />
+              {orderLog([
+                <div key="move">
+                  <PlayerRing color={moveColors[hiddenCount + i]} />
+                  <CommandDisplay command={m} />
+                </div>,
+                ...(automaMoves[hiddenCount + i] ?? []).map((move) => (
+                  <div key={move} title="Automa">
+                    <PlayerRing color={state?.players?.[1]?.color} />
+                    <CommandDisplay command={move} />
+                  </div>
+                )),
+              ])}
             </li>
           )),
         ])}

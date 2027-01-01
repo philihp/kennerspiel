@@ -38,6 +38,7 @@ type GameStatePlaying = GameState & {
 import { match } from 'ts-pattern'
 import { equals, last } from 'ramda'
 import { gameStates, moveColors } from '@/components/moveColors'
+import { automaMoves } from '@/components/automaMoves'
 import { serverMove } from './actions'
 import { compose } from './compose'
 import { useSupabaseContext } from './SupabaseContext'
@@ -67,6 +68,8 @@ export type InstanceContextType = {
   commands: string[]
   // for each command after CONFIG and START, the color of the player who made it
   moveColors: (PlayerColor | undefined)[]
+  // for each command after CONFIG and START, the moves which the neutral player made because of it
+  automaMoves: string[][]
   active: boolean
   setInstance: Dispatch<SetStateAction<Tables<'instance'>>>
   setEntrants: Dispatch<SetStateAction<Tables<'entrant'>[]>>
@@ -144,6 +147,7 @@ export const InstanceContextProvider = ({
   const states = useMemo(() => gameStates(commands), [commands])
   const gameState = last(states)
   const colors = useMemo(() => moveColors(states), [states])
+  const automa = useMemo(() => automaMoves(states), [states])
 
   const controls = useMemo(() => {
     if (gameState?.status === GameStatusEnum.SETUP) return undefined
@@ -202,6 +206,7 @@ export const InstanceContextProvider = ({
         controls,
         commands,
         moveColors: colors,
+        automaMoves: automa,
         active,
         flags,
         currentPlayer: gameState?.players?.[(gameState as GameStatePlaying)?.frame?.currentPlayerIndex],
