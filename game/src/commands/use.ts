@@ -1,4 +1,5 @@
 import {
+  always,
   any,
   assoc,
   flatten,
@@ -15,6 +16,7 @@ import {
   without,
 } from 'ramda'
 import { P, match } from 'ts-pattern'
+import { isAddOnBuilding } from '../board/addOnCards'
 import { clearNeutralBuildingPhase, oncePerFrame, withFrame } from '../board/frame'
 import {
   allBuiltBuildings,
@@ -224,6 +226,8 @@ export const use = (building: BuildingEnum, params: string[]): StateReducer =>
       .with(BuildingEnum.WhiskeyDistillery, () => whiskeyDistillery(params[0]))
       .with(BuildingEnum.Windmill, () => windmill(params[0]))
       .with(BuildingEnum.Winery, () => winery(params[0]))
+      // The Flanders and Normandy cards have no action yet, thus USE is not a valid move.
+      .with(P.when(isAddOnBuilding), () => always(undefined))
       .otherwise(() => () => {
         throw new Error(`Invalid params ${JSON.stringify(params)} for building ${building}`)
       })

@@ -1,6 +1,7 @@
 import { BuildingEnum, ErectionEnum } from '@kennerspiel/ora/dist/types'
 import { Farmyard } from './farmyard'
-import { match } from 'ts-pattern'
+import { P, match } from 'ts-pattern'
+import { isAddOnBuilding } from '@kennerspiel/ora/dist/board/addOnCards'
 import { createElement, ReactNode } from 'react'
 import { PeatCoalKiln } from './peatCoalKiln'
 import { FuelMerchant } from './fuelMerchant'
@@ -127,6 +128,8 @@ export const ErectionModal: (params: ErectionModalParams) => ReactNode = ({ id }
       .with(BuildingEnum.Hospice, () => PlaceholderForUse)
       .with(BuildingEnum.Guesthouse, () => PlaceholderForUse)
       .with(BuildingEnum.HouseOfTheBrotherhood, () => HouseOfTheBrotherhood)
+      // the Flanders and Normandy cards have no action in the engine yet
+      .with(P.when(isAddOnBuilding), () => PlaceholderForUse)
       .exhaustive() // we want this to fail if someone adds new buildings
   )
 }

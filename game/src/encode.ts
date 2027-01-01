@@ -49,7 +49,7 @@ const COMMANDS = Object.values(GameCommandEnum) as GameCommandEnum[]
 const SETTLEMENT_ROUNDS = Object.values(SettlementRound) as SettlementRound[]
 const NEXT_USES = Object.values(NextUseClergy) as NextUseClergy[]
 const LENGTHS: GameConfigLength[] = ['short', 'long']
-const COUNTRIES: GameConfigCountry[] = ['ireland', 'france']
+const COUNTRIES: GameConfigCountry[] = ['ireland', 'france', 'flanders', 'normandy']
 const RONDEL_KEYS: (keyof Omit<Rondel, 'pointingBefore'>)[] = [
   'wood',
   'clay',

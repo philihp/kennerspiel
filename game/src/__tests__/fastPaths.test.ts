@@ -677,7 +677,8 @@ describe('fast paths: featureSpec version and country capacity', () => {
     expect(FEATURE_LEN).toBe(14676)
     expect(featureSpec.featureLen).toBe(14676)
     expect(featureSpec.version).toBe(2)
-    // countries vocab stays the source of truth for live ids (still 2)
-    expect(featureSpec.vocab.countries.length).toBe(2)
+    // countries vocab stays the source of truth for live ids. flanders and
+    // normandy are appended, so the ids of ireland and france do not move.
+    expect(featureSpec.vocab.countries).toStrictEqual(['ireland', 'france', 'flanders', 'normandy'])
   })
 })
