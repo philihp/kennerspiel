@@ -26,16 +26,20 @@ export const getLegalMoves = async ({
   }
 
   const activeColor = engineColorToEntrantColor(activePlayerColor(playing))
-  const completions = control(playing, partial).completion ?? []
+  const controls = control(playing, partial)
+  const completions = controls.completion ?? []
+  // whose landscape the "col row" coordinates in completions are on
+  const landscapeColors = (controls.landscapes ?? []).map((i) => engineColorToEntrantColor(playing.players[i]?.color))
   return jsonResult({
     active_color: activeColor,
     my_turn: activeColor !== undefined && mySeats.some((s) => s.color === activeColor),
     partial,
     partial_is_complete_command: partial.length > 0 && applyCommand(playing, partial) !== undefined,
     completions: completions.slice(0, MAX_COMPLETIONS),
+    ...(landscapeColors.length > 0 ? { landscape_colors: landscapeColors } : {}),
     ...(completions.length > MAX_COMPLETIONS
       ? { truncated: `${completions.length - MAX_COMPLETIONS} more; refine with a longer partial` }
       : {}),
-    note: 'Completions are the legal next tokens after `partial`. Append one and call again to drill down; an empty-string completion (and partial_is_complete_command=true) means the partial can be sent to make_move as-is. Completions are for the active player.',
+    note: 'Completions are the legal next tokens after `partial`. Append one and call again to drill down; an empty-string completion (and partial_is_complete_command=true) means the partial can be sent to make_move as-is. Completions are for the active player. When completions are "col row" coordinates, landscape_colors names whose landscape they are on.',
   })
 }

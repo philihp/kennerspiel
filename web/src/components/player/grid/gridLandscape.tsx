@@ -1,4 +1,5 @@
 import { useInstanceContext } from '@/context/InstanceContext'
+import { tileTarget } from '../tileTarget'
 import { head } from 'ramda'
 import { Erection } from '../../erection'
 import { Clergy } from '../../clergy'
@@ -10,6 +11,8 @@ interface Props {
   landscape: Tile[][]
   offset: number
   active: boolean
+  // the coordinates of the move are on this landscape
+  coordinates: boolean
 }
 
 const landToColor = (land: LandEnum | undefined) =>
@@ -22,7 +25,7 @@ const landToColor = (land: LandEnum | undefined) =>
     .with(LandEnum.BelowMountain, () => '#d9d9d9')
     .otherwise(() => '')
 
-export const GridLandscape = ({ landscape, offset, active }: Props) => {
+export const GridLandscape = ({ landscape, offset, active, coordinates }: Props) => {
   const { controls, addPartial } = useInstanceContext()
   const partial = controls?.partial ?? []
   const command = head(partial) ?? ''
@@ -39,15 +42,11 @@ export const GridLandscape = ({ landscape, offset, active }: Props) => {
                 if (tile.length === 0) return <td key={`${rowId}:${colIndex}`} />
                 const [land, building, clergy] = tile
                 const key = `${colIndex - 2} ${rowId}`
-                const selectable = (active && completion?.includes(key)) || completion?.includes(building as string)
+                const target = tileTarget(coordinates, completion)(key, building)
+                const selectable = target !== undefined
 
                 const handleClick = () => {
-                  if (completion?.includes(key)) {
-                    addPartial(`${key}`)
-                  }
-                  if (completion?.includes(building as string)) {
-                    addPartial(`${building}`)
-                  }
+                  if (target !== undefined) addPartial(target)
                 }
 
                 const primary =
@@ -73,7 +72,7 @@ export const GridLandscape = ({ landscape, offset, active }: Props) => {
                   >
                     {building && (
                       <Erection
-                        primary={primary || (active && completion.includes(key))}
+                        primary={primary || (coordinates && completion.includes(key))}
                         key={building}
                         id={building}
                         disabled={!selectable}
