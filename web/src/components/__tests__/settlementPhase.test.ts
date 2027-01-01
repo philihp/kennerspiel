@@ -1,7 +1,7 @@
 import { describe as d, it as test, expect } from '../../testHelpers'
-import { control, GameCommandConfigParams, GameState, initialState, reducer } from 'hathora-et-labora-game'
-import { nextFrame, pickFrameFlow } from 'hathora-et-labora-game/dist/board/frame.js'
-import { GameCommandEnum, GameStatusEnum, OrdinalFrame, SettlementRound } from 'hathora-et-labora-game/dist/types'
+import { control, GameCommandConfigParams, GameState, initialState, reducer } from '@kennerspiel/ora'
+import { nextFrame, pickFrameFlow } from '@kennerspiel/ora/dist/board/frame.js'
+import { GameCommandEnum, GameStatusEnum, OrdinalFrame, SettlementRound } from '@kennerspiel/ora/dist/types'
 import { chain, filter, includes, map, reduce, unfold, values } from 'ramda'
 import { isSettlementFrame, SettlementPhase, settlementPhase } from '../settlementPhase'
 

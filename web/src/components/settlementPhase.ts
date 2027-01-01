@@ -1,6 +1,6 @@
-import { GameCommandConfigParams } from 'hathora-et-labora-game'
-import { pickFrameFlow } from 'hathora-et-labora-game/dist/board/frame.js'
-import { Frame, GameCommandEnum, OrdinalFrame, SettlementRound } from 'hathora-et-labora-game/dist/types'
+import { GameCommandConfigParams } from '@kennerspiel/ora'
+import { pickFrameFlow } from '@kennerspiel/ora/dist/board/frame.js'
+import { Frame, GameCommandEnum, OrdinalFrame, SettlementRound } from '@kennerspiel/ora/dist/types'
 import { any, includes, unfold, values } from 'ramda'
 
 export type SettlementPhase = {
