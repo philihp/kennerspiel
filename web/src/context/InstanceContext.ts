@@ -1,6 +1,6 @@
 'use client'
 
-import { control, GameState, initialState, reducer } from 'hathora-et-labora-game'
+import { control, GameState } from '@kennerspiel/ora'
 import {
   createContext,
   createElement,
@@ -23,7 +23,7 @@ import {
   PlayerColor,
   Rondel,
   Tableau,
-} from 'hathora-et-labora-game/dist/types'
+} from '@kennerspiel/ora/dist/types'
 
 type GameStatePlaying = GameState & {
   config: GameCommandConfigParams
@@ -36,8 +36,11 @@ type GameStatePlaying = GameState & {
   frame: Frame
 }
 import { match } from 'ts-pattern'
-import { equals } from 'ramda'
+import { equals, last } from 'ramda'
+import { gameStates, moveColors } from '@/components/moveColors'
+import { automaMoves } from '@/components/automaMoves'
 import { serverMove } from './actions'
+import { compose } from './compose'
 import { useSupabaseContext } from './SupabaseContext'
 
 // stable reference, so a dropped partial does not invalidate the controls memo every render
@@ -52,7 +55,7 @@ const engineColorToEntrantColor = (c?: PlayerColor): Enums<'color'> | undefined 
     .with(undefined, () => undefined)
     .exhaustive()
 
-type InstanceContextType = {
+export type InstanceContextType = {
   instance: Tables<'instance'>
   entrants: Tables<'entrant'>[]
   flags: Record<string, any>
@@ -63,6 +66,10 @@ type InstanceContextType = {
   partial: string[]
   controls?: Controls
   commands: string[]
+  // for each command after CONFIG and START, the color of the player who made it
+  moveColors: (PlayerColor | undefined)[]
+  // for each command after CONFIG and START, the moves which the neutral player made because of it
+  automaMoves: string[][]
   active: boolean
   setInstance: Dispatch<SetStateAction<Tables<'instance'>>>
   setEntrants: Dispatch<SetStateAction<Tables<'entrant'>[]>>
@@ -81,7 +88,7 @@ type InstanceContextProviderProps = {
   children: ReactNode | ReactNode[]
 }
 
-const InstanceContext = createContext<InstanceContextType>(
+export const InstanceContext = createContext<InstanceContextType>(
   {} as InstanceContextType
   // the "as InstanceContextType" here means it is possible instance might have an unchecked undefined
   // however since the InstanceContextProviderProps will always be setting this, it should be fine
@@ -137,31 +144,33 @@ export const InstanceContextProvider = ({
     }
   }, [supabase, user?.id, instance?.id])
 
-  const gameState = useMemo(() => {
-    return [...commands]
-      .map((s) => s.split(' '))
-      .reduce<GameState | undefined>(
-        reducer as (state: GameState | undefined, [command, ...params]: string[]) => GameState | undefined,
-        initialState
-      )
-  }, [commands])
+  const states = useMemo(() => gameStates(commands), [commands])
+  const gameState = last(states)
+  const colors = useMemo(() => moveColors(states), [states])
+  const automa = useMemo(() => automaMoves(states), [states])
 
   const controls = useMemo(() => {
     if (gameState?.status === GameStatusEnum.SETUP) return undefined
     return control(gameState as GameStatePlaying, partial)
   }, [gameState, partial])
 
-  const addPartial = (command: string) => {
-    setPartial([...partial, ...command.split(' ').filter((s) => s)])
-  }
-
-  const move = async () => {
+  const send = async (next: string[]) => {
     setDebounced(true)
-    const { error, commands: newCommands } = await serverMove(instance.id, [...commands, partial.join(' ')])
+    const { error, commands: newCommands } = await serverMove(instance.id, [...commands, next.join(' ')])
     setDebounced(false)
     if (error) return console.error(error)
     setCommands(newCommands ?? commands)
     setPartial([])
+  }
+
+  const move = () => send(partial)
+
+  // a complete move goes to the server immediately. the player can rewind it, and COMMIT ends the turn.
+  // the partial is set first, so it shows while the move is in flight, and stays for a retry if the server fails
+  const addPartial = (command: string) => {
+    const { partial: next, complete } = compose(gameState as GameState, partial, command)
+    setPartial(next)
+    if (complete) void send(next)
   }
 
   const undo =
@@ -196,6 +205,8 @@ export const InstanceContextProvider = ({
         partial,
         controls,
         commands,
+        moveColors: colors,
+        automaMoves: automa,
         active,
         flags,
         currentPlayer: gameState?.players?.[(gameState as GameStatePlaying)?.frame?.currentPlayerIndex],

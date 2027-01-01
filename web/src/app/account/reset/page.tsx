@@ -1,8 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
-import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
-import { captchaToken, resetCaptcha } from '@/utils/captcha'
+import { useState } from 'react'
 
 import { reset } from './actions'
 
@@ -10,13 +8,11 @@ const ResetPage = () => {
   const [disabled, setDisabled] = useState(false)
   const [color, setColor] = useState('#000000')
   const [response, setResponse] = useState('')
-  const turnstile = useRef<TurnstileInstance>(undefined)
 
   const resetAndReturn = async (formData: FormData) => {
     setResponse('')
     setDisabled(true)
-    const error = await reset(formData, await captchaToken(turnstile))
-    resetCaptcha(turnstile)
+    const error = await reset(formData)
     if (error) {
       setDisabled(false)
       setResponse(error)
@@ -40,20 +36,6 @@ const ResetPage = () => {
       <br />
       <input id="email" name="email" type="email" required onChange={handleEmailChange} />
       <br />
-      {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-        <>
-          <br />
-          <Turnstile
-            ref={turnstile}
-            siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-            options={{
-              action: 'reset',
-              theme: 'light',
-              size: 'normal',
-            }}
-          />
-        </>
-      )}
       <br />
       <button className="primary" type="submit" disabled={disabled}>
         Re-verify Email

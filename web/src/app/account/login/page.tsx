@@ -1,13 +1,11 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { redirect } from 'next/navigation'
-import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
 
 import { login } from './actions'
 import { useSupabaseContext } from '@/context/SupabaseContext'
 import Link from 'next/link'
-import { captchaToken, resetCaptcha } from '@/utils/captcha'
 
 // Only relative paths on this site, to prevent open-redirect via ?next=.
 const safeNext = (raw: string | null): string | null => {
@@ -19,12 +17,10 @@ const safeNext = (raw: string | null): string | null => {
 const Login = () => {
   const { redirectTo } = useSupabaseContext()
   const [response, setResponse] = useState<string>('')
-  const turnstile = useRef<TurnstileInstance>(undefined)
 
   const handleLogin = async (formData: FormData) => {
     setResponse('')
-    const error = await login(formData, await captchaToken(turnstile))
-    resetCaptcha(turnstile)
+    const error = await login(formData)
     if (error) {
       setResponse(error)
       return
@@ -52,20 +48,6 @@ const Login = () => {
           <a href="reset">Forgot Password</a>
         </div>
         <br />
-        {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-          <>
-            <Turnstile
-              ref={turnstile}
-              siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-              options={{
-                action: 'login',
-                theme: 'light',
-                size: 'normal',
-              }}
-            />
-            <br />
-          </>
-        )}
         <button className="primary" type="submit">
           Login
         </button>

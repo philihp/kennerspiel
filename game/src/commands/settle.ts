@@ -84,7 +84,7 @@ export const complete =
         .with([GameCommandEnum.SETTLE, P._, P._, P._], ([, settlement, _col, _row]) =>
           settlementCostOptions(costForSettlement(settlement as SettlementEnum), player)
         )
-        // TODO: only show '' if the command is ultimately valid
+        // completions() drops this '' if the reducer rejects the command
         .with([GameCommandEnum.SETTLE, P._, P._, P._, P._], ([, settlement, col, row, resources]) => [''])
         .otherwise(() => [])
     )

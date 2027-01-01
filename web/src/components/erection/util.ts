@@ -1,4 +1,4 @@
-import { BuildingEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum } from '@kennerspiel/ora/dist/types'
 import { ascend, join, sort, identity, splitEvery, reduce } from 'ramda'
 
 export const partiallyUsed = (buildingIs: BuildingEnum[], partial: string[] = []): boolean => {

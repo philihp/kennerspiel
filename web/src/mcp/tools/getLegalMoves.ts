@@ -1,5 +1,5 @@
-import { control } from 'hathora-et-labora-game'
-import { GameStatusEnum } from 'hathora-et-labora-game/dist/types'
+import { control } from '@kennerspiel/ora'
+import { GameStatusEnum } from '@kennerspiel/ora/dist/types'
 import { activePlayerColor, applyCommand, asPlaying, engineColorToEntrantColor, replay } from '../engine'
 import { errorResult, jsonResult, ToolResult } from '../content'
 import { fetchInstance } from './fetchInstance'

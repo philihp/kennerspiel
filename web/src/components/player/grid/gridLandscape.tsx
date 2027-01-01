@@ -3,8 +3,8 @@ import { tileTarget } from '../tileTarget'
 import { head } from 'ramda'
 import { Erection } from '../../erection'
 import { Clergy } from '../../clergy'
-import { Tile } from 'hathora-et-labora-game'
-import { LandEnum } from 'hathora-et-labora-game/dist/types'
+import { Tile } from '@kennerspiel/ora'
+import { LandEnum } from '@kennerspiel/ora/dist/types'
 import { match } from 'ts-pattern'
 
 interface Props {

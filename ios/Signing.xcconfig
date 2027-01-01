@@ -1,0 +1,6 @@
+// Signing settings for the app target.
+// Put your own team in Local.xcconfig, in this folder. Git ignores that file, so the team id does not go into the repository.
+// Example of Local.xcconfig:
+//   DEVELOPMENT_TEAM = ABCDE12345
+// If Local.xcconfig is not there, Xcode uses the team that you select in the Signing & Capabilities tab.
+#include? "Local.xcconfig"

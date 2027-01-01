@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- `completions()` and `control()` only offer `''` when the reducer accepts the partial (#1748)
+- A coordinate pair in one token, such as `'3 1'`, counts as a col and a row in a partial (#1748)
+
 ## [0.21.2] - 2026-07-02
 
 - Allow a COMMIT when the main action hasn't been used. Any human looking only one turn ahead can avoid this state, but an MCTS random walk encounters it quite often.

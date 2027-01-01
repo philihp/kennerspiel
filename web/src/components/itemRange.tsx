@@ -1,4 +1,4 @@
-import { ResourceEnum } from 'hathora-et-labora-game/dist/types'
+import { ResourceEnum } from '@kennerspiel/ora/dist/types'
 import { map, range } from 'ramda'
 import { ItemList } from './itemList'
 

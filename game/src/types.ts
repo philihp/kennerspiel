@@ -451,12 +451,31 @@ export type OrdinalFrame = {
 
 export type FrameFlow = Record<number, OrdinalFrame>
 
+// something that occurs automatically between two turns
+export type FlowEvent =
+  // the production wheel turns
+  | 'wheel'
+  // the robbins variants roll a die, and move one token back to zero
+  | 'roll'
+  // each player with no clergy left gets all of them back
+  | 'clergy'
+  // each player gets the prior back, for the bonus round
+  | 'priors'
+  // each player gets new settlements
+  | 'settlements'
+  // the robbins variants put a random building on the neutral player board
+  | 'neutral'
+
 export type Flower = {
   round?: number
   player?: PlayerColor
   settle: boolean
   bonus: boolean
   introduced: (BuildingEnum | RondelToken)[]
+  // what occurs automatically just before this turn
+  events: FlowEvent[]
+  // goods that each player gets just before this turn
+  income?: Cost
 }
 
 export type Score = {

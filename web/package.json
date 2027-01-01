@@ -4,14 +4,15 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@marsidev/react-turnstile": "1.7.0",
+    "@atproto/oauth-client-browser": "0.6.2",
+    "@kennerspiel/ora": "workspace:*",
     "@modelcontextprotocol/server": "^2.0.0",
     "@next/third-parties": "16.5.3",
     "@philihp/prettier-config": "1.0.0",
     "@stdlib/math": "0.4.1",
     "@supabase/auth-helpers-nextjs": "0.15.0",
     "@supabase/ssr": "0.12.7",
-    "@supabase/supabase-js": "2.120.1",
+    "@supabase/supabase-js": "2.121.0",
     "@vercel/analytics": "2.0.1",
     "@vercel/flags": "3.1.1",
     "@vercel/speed-insights": "2.1.1",
@@ -19,13 +20,13 @@
     "dotenv": "18.0.10",
     "flags": "4.7.0",
     "form-urlencoded": "6.1.8",
-    "hathora-et-labora-game": "workspace:*",
     "jsonwebtoken": "9.0.3",
     "jwks-rsa": "4.1.0",
+    "kennerspiel-ora-0.22.0": "npm:@kennerspiel/ora@0.22.0",
     "mcp-handler": "2.6.0",
     "next": "16.5.3",
     "pointille": "^1.0.1",
-    "ramda": "0.32.0",
+    "ramda": "0.33.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sort-unwind": "4.1.1",
@@ -33,10 +34,10 @@
     "zod": "4.6.7"
   },
   "scripts": {
-    "build": "pnpm --filter hathora-et-labora-game run build && next build",
+    "build": "pnpm --filter @kennerspiel/ora run build && next build",
     "dev": "next dev --turbopack",
     "lint": "oxlint",
-    "test": "node --import tsx/esm --test 'src/**/__tests__/**/*.test.ts'",
+    "test": "node --import tsx/esm --import ./test/register.mjs --test 'src/**/__tests__/**/*.test.ts'",
     "start": "next start",
     "hourly": "node src/hourly.js",
     "prepare": "cd .. && husky web/.husky",
@@ -49,11 +50,11 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "husky": "9.1.7",
-    "lint-staged": "17.7.0",
-    "lucide-react": "1.94.0",
+    "lint-staged": "17.7.1",
+    "lucide-react": "1.96.0",
     "oxlint": "^1.78.0",
     "prettier": "3.10.3",
-    "supabase": "3.7.0",
+    "supabase": "3.8.0",
     "tsx": "^4.22.4",
     "typescript": "7.1.2"
   },
@@ -61,5 +62,5 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0"
   },
-  "packageManager": "pnpm@12.30.1"
+  "packageManager": "pnpm@12.31.0"
 }

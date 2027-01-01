@@ -1,6 +1,6 @@
 {
   "version": "0.22.0",
-  "name": "hathora-et-labora-game",
+  "name": "@kennerspiel/ora",
   "type": "module",
   "sideEffects": false,
   "description": "Game logic reducer for Uwe Rosenberg's Ora et Labora",
@@ -38,7 +38,7 @@
   "dependencies": {
     "fast-shuffle": "7.0.0",
     "pcg": "4.1.0",
-    "ramda": "0.32.0",
+    "ramda": "0.33.0",
     "ts-pattern": "5.9.2",
     "ts-toolbelt": "9.6.0"
   },
@@ -48,12 +48,12 @@
     "@types/node": "26.6.12",
     "@types/ramda": "0.32.0",
     "husky": "9.1.7",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "oxlint": "^1.78.0",
     "prettier": "3.10.3",
     "tsx": "4.23.16",
     "typescript": "7.1.2"
   },
   "prettier": "@philihp/prettier-config",
-  "packageManager": "pnpm@12.30.1"
+  "packageManager": "pnpm@12.31.0"
 }

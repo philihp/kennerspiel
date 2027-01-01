@@ -4,33 +4,53 @@ A native SwiftUI game client for Ora et Labora on kennerspiel.com. The town is a
 
 ## The rule: no game engine in the app
 
-The game engine stays in JavaScript, on the server. The app holds no rules.
+The game engine stays in JavaScript, on the website. The app holds no rules.
 
-- The server replays the commands, checks moves, and sends the state.
-- The app sends each move as one text command, the same text that the web client and the move log use, for example `USE LR2`, `BUILD G07 3 1`, `FELL_TREES 1 0`, `COMMIT`. That text is the protocol.
-- The app asks the server for the legal next tokens of a move (`get_legal_moves`). It does not calculate them.
+- The website replays the commands, checks moves, and gives the state.
+- The app writes each move as one text command, the same text that the web client and the move log use, for example `USE LR2`, `BUILD G07 3 1`, `FELL_TREES 1 0`, `COMMIT`. That text is the protocol.
+- The app asks the website for the legal next tokens of a move. It does not calculate them.
 - The app owns only presentation state: where the monk walks, the wisp, the camera, and the animations (falling trees, the letter from the Cloister Office, the wax seal on new land).
 
-## How the app talks to the server
+## Where the games are
 
-The app uses the MCP endpoint at `/api/mcp` (JSON-RPC over Streamable HTTP), with the same OAuth 2.1 + PKCE sign-in that Claude and ChatGPT use. The server writes to Supabase. The app holds no database key.
+A game is a thread of records in the atproto accounts of its players. The app has no database and no game server. [docs/atproto-games.md](../docs/atproto-games.md) describes the records and the rules of a thread.
 
-| Tool | Use in the app |
-| --- | --- |
-| `list_my_games` | The hall: the games and the lobbies of the player |
-| `create_game` | Make a new instance and take a seat in its lobby |
-| `join_game`, `leave_game` | Take a seat, or give a seat up |
-| `configure_game` | Change the mode: country, length, solo variant |
-| `start_game` | Start the game. The server adds the `START` command. |
-| `get_game` (`detail: "full"`) | The lobby before the start. After the start, the state that the town shows. |
-| `get_legal_moves` | The move bar and the marks on the land |
-| `make_move` | Send a command. The server adds the `#<timestamp>` of the Robbins variants. |
-| `undo_move` | Undo my last move |
-| `subscribe_events` | Live updates when another player moves |
+- The first record (`com.kennerspiel.game`) has the `CONFIG` command. It is in the account of the player who made the game.
+- Each other record (`com.kennerspiel.move`) has one command and names the record before it: a seat (`SEAT R`), the start (`START`), or a move. It is in the account of the player who wrote it.
+- The id of a game in the app is the address (AT-URI) of its first record.
 
-The engine on the server is the judge of a mode. The lobby shows the modes of the website lobby, and the server refuses a mode that the engine does not accept.
+The app writes records directly to the data server (PDS) of the player. It reads the state from the website, because the website has the engine. The website keeps nothing: it reads the public records and replays them.
 
-Sign-in registers the app as a public OAuth client with the redirect `com.kennerspiel.app:/oauth` (RFC 8252 private-use scheme), and opens `/authorize` in an `ASWebAuthenticationSession`. The token goes into the Keychain.
+| Request | Where | Use in the app |
+| --- | --- | --- |
+| `GET /api/at/games?did=` | website | The hall: the games and the lobbies of the player |
+| `GET /api/at/thread?uri=&follow=game` | website | The lobby before the start. After the start, the state that the town shows. |
+| `POST /api/at/completions` | website | The move bar and the marks on the land. The app sends the commands of the game and the words of the move so far. |
+| `com.atproto.repo.createRecord` | PDS | A new game, a seat, the start, and each move |
+
+The app does not hold a connection open. While a game is on the screen, it reads the game again every 4 seconds.
+
+### The main line, and a take-back
+
+Two records can reply to the same record, thus a game is a tree. The app shows the main line of the game, which the website calculates in the same way for each player (`follow=game`).
+
+**Undo** writes nothing. The game goes back to the record before your last record, and your next move is a second reply to that record. The newer reply takes the place of the older one, until a different player answers one of them. The website shows all the lines of a game.
+
+### Differences from the old server
+
+- The number of players and the mode are in the first record. Choose them in the hall, before **New game**. The lobby cannot change them.
+- A seat is a record, and a record stays. A player cannot give a seat up or move to a different seat.
+- In a variant that uses the time for its random draws (Robbins), the app adds `#<timestamp>` to each command.
+
+### Sign-in
+
+The player writes the handle of an atproto account (for example a Bluesky handle). The app finds the server of that account and opens its sign-in page in an `ASWebAuthenticationSession`. The app never sees the password.
+
+- The app is a public OAuth client. Its client id is the URL of a file on the website: `/at/ios-client-metadata.json`.
+- The redirect is `com.kennerspiel:/oauth`. atproto wants the scheme to be the host of the client id in reverse.
+- The sign-in uses PKCE, a pushed authorization request, and DPoP: each request has a proof that is signed with a key of this sign-in.
+- The app asks for permission to create game records and move records, and for nothing else.
+- The tokens and the key go into the Keychain. The app gets new tokens when the old ones end. The server of the account ends the session of a public client after about 2 weeks; then the player signs in again.
 
 ## Layout
 
@@ -38,7 +58,7 @@ Sign-in registers the app as a public OAuth client with the redirect `com.kenner
 
 | Folder | Contents |
 | --- | --- |
-| `Server/` | The MCP client, the OAuth requests, and `GameServing`: what the app asks of the server |
+| `Server/` | The atproto sign-in and session, the service that reads and writes games, and `GameServing`: what the app asks of the network |
 | `Model/` | The data types of the state and of the lobby |
 | `Compose/` | The move that the player composes, one token at a time |
 | `World/` | The grid, the isometric projection of the tile standard, the camera, and the cells of an estate |
@@ -88,11 +108,19 @@ xcodegen generate
 open Kennerspiel.xcodeproj
 ```
 
-To use a local server, change `KennerspielServer` in `project.yml`.
+`KennerspielServer` in `project.yml` is the website: it has the engine, and the file that describes the app as an OAuth client. To use a preview deployment, put its HTTPS address there. The address must answer without a redirect to a different host, and the server of your account must be able to read it. Thus a website on `localhost` cannot do the sign-in.
+
+To sign the app for a device, put your team id in `ios/Local.xcconfig`, then run `xcodegen generate` again:
+
+```
+DEVELOPMENT_TEAM = ABCDE12345
+```
+
+Git ignores `Local.xcconfig`. Do not put the team id in `project.yml`, because the repository is public.
 
 ### Demo mode
 
-The app has a demo town that needs no server and no sign-in. **Look at a town** on the title screen opens it. These launch arguments open it at once:
+The app has a demo town that needs no network and no sign-in. **Look at a town** on the title screen opens it. These launch arguments open it at once:
 
 | Arguments | Screen |
 | --- | --- |
@@ -102,13 +130,13 @@ The app has a demo town that needs no server and no sign-in. **Look at a town** 
 
 ## How to play
 
-1. Sign in. The hall shows your games.
-2. **New game** makes an instance on the server and opens its lobby. Tap a seat to take it, choose the mode, and send the invite link to the other players. **Start** starts the game.
+1. Write the handle of your atproto account, and sign in. The hall shows your games.
+2. Choose the number of players and the mode. **New game** writes the game to your account, takes the red seat, and opens the lobby. Send the invite link to the other players: it opens the page of the game on the website, where they can take a seat. A player with this app can paste the link in the hall, **Open** the lobby, and tap a free seat. **Start** starts the game when all the seats are taken.
 3. In the town:
    - Tap land: the monk walks there.
-   - When the server lists places for the next token (for example where to fell trees or where to build), the land has a red mark. Tap a mark to choose it.
-   - Tap a building to start `USE` on it, when the server lists it.
-   - Tap the ink map (land that you do not own) to ask for a permit: `BUY_DISTRICT` or `BUY_PLOT`, when the server lists it.
+   - When the website lists places for the next token (for example where to fell trees or where to build), the land has a red mark. Tap a mark to choose it.
+   - Tap a building to start `USE` on it, when the website lists it.
+   - Tap the ink map (land that you do not own) to ask for a permit: `BUY_DISTRICT` or `BUY_PLOT`, when the website lists it.
    - Other tokens (verbs, goods, cards) are plates in the move bar. **Send** shows when the command is complete. **Undo** shows when the draft is empty.
    - Drag to move the camera. Pinch to zoom. A tap on the land makes the camera follow the monk again.
    - Tap the shield of a player to look at the estate of that player.
@@ -119,4 +147,6 @@ The app has a demo town that needs no server and no sign-in. **Look at a town** 
 - Pictures for the goods. The goods are text plates now.
 - The Alegreya font is not in the bundle. The app falls back to the serif font of the system.
 - The rondel, the list of buildings that are not built, and the scores.
-- Ireland in the lobby. The server permits it only with the Ireland flag.
+- Ireland in the hall.
+- The app does not open from a link (no universal links). Paste the link of a game in the hall.
+- The other lines of a game. The app shows only the main line.

@@ -12,8 +12,8 @@ import { UnbuiltPlots } from '@/components/unbuiltPlots'
 import { UnbuiltWonders } from '@/components/unbuiltWonders'
 import { useInstanceContext } from '@/context/InstanceContext'
 import { Enums } from '@/supabase.types'
-import { GameState, Tableau } from 'hathora-et-labora-game'
-import { Frame, GameCommandConfigParams, PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { GameState, Tableau } from '@kennerspiel/ora'
+import { Frame, GameCommandConfigParams, PlayerColor } from '@kennerspiel/ora/dist/types'
 
 type GameStatePlaying = GameState & { players: Tableau[]; frame: Frame; config: GameCommandConfigParams }
 import { map, pipe, range } from 'ramda'

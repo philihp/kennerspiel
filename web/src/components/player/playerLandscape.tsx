@@ -1,4 +1,4 @@
-import { Tile } from 'hathora-et-labora-game'
+import { Tile } from '@kennerspiel/ora'
 import { useInstanceContext } from '@/context/InstanceContext'
 import { IsoLandscape } from './iso/isoLandscape'
 import { GridLandscape } from './grid/gridLandscape'
