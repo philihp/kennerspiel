@@ -1,5 +1,5 @@
-import { GameState } from 'hathora-et-labora-game'
-import { RondelToken } from 'hathora-et-labora-game/dist/types'
+import { GameState } from '@kennerspiel/ora'
+import { RondelToken } from '@kennerspiel/ora/dist/types'
 import { aperture, chain, drop, isNil, map } from 'ramda'
 
 const TOKENS: RondelToken[] = ['grain', 'sheep', 'clay', 'coin', 'wood', 'joker', 'peat', 'grape', 'stone']
