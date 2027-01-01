@@ -1,18 +1,30 @@
-import { any, filter, join, map, prop, reject, toUpper, update } from 'ramda'
+import { any, filter, find, join, map, prop, reject, startsWith, toUpper, update } from 'ramda'
 import { Enums } from '@/supabase.types'
-import { configOf, hasStarted, isConfig, LobbySetup, parseConfig } from './config'
 import { replay, stampCommand, usesTimestamps } from './engine'
 
 // The lobby of a game: the time between the creation of the instance and its START command.
 // These functions are pure. The tools in ./tools read and write the database.
 
-export type { LobbyConfig, LobbySetup } from './config'
+export type LobbyCountry = 'france' | 'ireland'
+export type LobbyLength = 'long' | 'short'
+export type LobbyVariant = 'robbins' | 'robbins!'
+
+export type LobbySetup = {
+  country: LobbyCountry
+  length: LobbyLength
+  variant?: LobbyVariant
+}
+
+export type LobbyConfig = LobbySetup & { players: number }
 
 export type Seat = { profile_id: string | null; color: Enums<'color'> }
 
 export const DEFAULT_SETUP: LobbySetup = { country: 'france', length: 'long' }
 
-export { configOf, hasStarted }
+const isConfig = startsWith('CONFIG ')
+const isStart = startsWith('START ')
+
+export const hasStarted = (commands: string[]): boolean => any(isStart, commands)
 
 /** The setup that a number of players can have. The solo game is always long, and only the solo game has variants. */
 export const normalize = (players: number, { country, length, variant }: LobbySetup): LobbySetup =>
@@ -22,6 +34,20 @@ export const configCommand = (players: number, setup: LobbySetup): string => {
   const { country, length, variant } = normalize(players, setup)
   return join(' ', ['CONFIG', String(Math.max(players, 1)), country, length, ...(variant ? [variant] : [])])
 }
+
+export const parseConfig = (command: string | undefined): LobbyConfig | undefined => {
+  const [verb, players, country, length, variant] = (command ?? '').split(' ')
+  return verb === 'CONFIG' && players !== undefined && country !== undefined && length !== undefined
+    ? {
+        players: Number(players),
+        country: country as LobbyCountry,
+        length: length as LobbyLength,
+        ...(variant ? { variant: variant as LobbyVariant } : {}),
+      }
+    : undefined
+}
+
+export const configOf = (commands: string[]): LobbyConfig | undefined => parseConfig(find(isConfig, commands))
 
 /** The setup of the lobby now, with the changes that the caller asks for. */
 export const mergeSetup = (commands: string[], changes: Partial<LobbySetup>): LobbySetup => {

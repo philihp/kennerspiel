@@ -1,6 +1,6 @@
 import Foundation
 
-// A data copy of the engine state, as `get_game` with detail "full" sends it.
+// A data copy of the engine state, as the website sends it in the view of a game.
 // These types hold data only. The rules stay in the engine on the server.
 
 public enum Seat: String, Codable, CaseIterable, Sendable {
@@ -14,6 +14,16 @@ public enum Seat: String, Codable, CaseIterable, Sendable {
         case "B": self = .blue
         case "W": self = .white
         default: return nil
+        }
+    }
+
+    /// The letter of the engine for this colour.
+    public var engine: String {
+        switch self {
+        case .red: "R"
+        case .green: "G"
+        case .blue: "B"
+        case .white: "W"
         }
     }
 }
@@ -173,7 +183,7 @@ public struct GameState: Decodable, Equatable, Sendable {
     public var isFinished: Bool { status == "FINISHED" }
 }
 
-/// The reply of `get_game` with detail "full". Before the start of the game it has no state: it has the lobby.
+/// A game as the town shows it to one player. Before the start of the game it has no state: it has the lobby.
 public struct GameSnapshot: Decodable, Equatable, Sendable {
     public let instanceId: String
     public let myColors: [Seat]

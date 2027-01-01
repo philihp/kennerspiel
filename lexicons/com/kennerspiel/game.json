@@ -1,0 +1,31 @@
+{
+  "lexicon": 1,
+  "id": "com.kennerspiel.game",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "The first record of a game of Ora et Labora. It has the configuration of the game. The players reply to it with com.kennerspiel.move records.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["command", "rules", "createdAt"],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The CONFIG command of the game engine: CONFIG <players 1-4> <france|ireland> <long|short> [variant].",
+            "maxLength": 256
+          },
+          "rules": {
+            "type": "string",
+            "description": "The rules module and its version: kennerspiel/<module>@<version>, for example kennerspiel/ora@0.22.0. The module ora is the npm package @kennerspiel/ora. It does not change after the game starts. A reader with a different version of the rules must show that the outcome can be different.",
+            "maxLength": 128
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

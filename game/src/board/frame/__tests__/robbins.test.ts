@@ -1,11 +1,11 @@
 import { describe, it, expect } from '../../../testHelpers'
 import { createPcg32 } from 'pcg'
-import { count, flatten, isNotNil, map, range, reduce } from 'ramda'
+import { count, flatten, isNotNil, map, range, reduce, scan, without } from 'ramda'
 import { reducer } from '../../../reducer'
 import { initialState } from '../../../state'
 import { BuildingEnum, GameState, LandEnum, SettlementRound, Tile } from '../../../types'
 import { nextFrame } from '../../frame'
-import { roundBuildings } from '../../buildings'
+import { introduceBuildings, roundBuildings } from '../../buildings'
 import {
   coverNeutralSpace,
   crossing,
@@ -21,6 +21,7 @@ import {
 import { rollProductionWheel as roll } from '../robbins'
 import { introduceGrapeToken, introduceStoneToken } from '../../rondel'
 import { nextFrameSolo } from '../nextFrameSolo'
+import { rotateRondelWithExpire } from '../rotateRondel'
 
 const startGame = (variant: string, seed = '42'): GameState =>
   reducer(reducer(initialState, ['CONFIG', '1', 'france', 'long', variant])!, ['START', seed, 'R'])!
@@ -56,13 +57,15 @@ describe('board/frame/robbins', () => {
   })
 
   describe('crossing', () => {
-    it('gives the rotation of each letter crossing', () => {
-      // these are the rotations of the solo settlement phases
-      expect(crossing('A', 1)).toBe(11)
-      expect(crossing('B', 2)).toBe(15)
-      expect(crossing('C', 2)).toBe(21)
-      expect(crossing('D', 2)).toBe(25)
-      expect(crossing('E', 3)).toBe(31)
+    it('agrees with the rotations on which the solo settlement buildings enter', () => {
+      const flow = Object.values(nextFrameSolo)
+      const rotations = scan((n: number, f) => n + (f.upkeep?.includes(rotateRondelWithExpire) ? 1 : 0), 0, flow)
+      const entering = flow
+        .map((f, i): [boolean, number] => [!!f.upkeep?.includes(introduceBuildings), rotations[i + 1]])
+        .filter(([enters]) => enters)
+        .map(([, rotation]) => rotation)
+      // the first is the start of the game
+      expect(entering.slice(1)).toStrictEqual([crossing('A', 1), crossing('B', 2), crossing('C', 2), crossing('D', 2)])
     })
   })
 
@@ -204,11 +207,24 @@ describe('board/frame/robbins', () => {
     })
     it('normal: builds a starting building on the first B crossing', () => {
       const states = playOut(startGame('robbins'))
-      const before = states.find((s) => s.rondel!.pointingBefore === 1)!
-      const after = states.find((s) => s.rondel!.pointingBefore === 2)!
+      const before = states.find((s) => s.rondel!.pointingBefore === 2)!
+      const after = states.find((s) => s.rondel!.pointingBefore === 3)!
       expect(before.buildings!.length - after.buildings!.length).toBe(1)
       const built = after.players![1].landscape[0][3][1] as BuildingEnum
       expect(roundBuildings(after.config!, SettlementRound.S)).toContain(built)
+    })
+    it('normal: builds each type of building in its round', () => {
+      const states = playOut(startGame('robbins'))
+      const built = states
+        .slice(1)
+        .map((s, i): [GameState, BuildingEnum[]] => [s, without(neutralBuildings(states[i]), neutralBuildings(s))])
+        .filter(([, buildings]) => buildings.length > 0)
+      expect(built.map(([s]) => s.rondel!.pointingBefore)).toStrictEqual([3, 6, 9, 0, 6, 12, 3])
+      expect(
+        built.map(([s, [b]]) =>
+          Object.values(SettlementRound).find((round) => roundBuildings(s.config!, round).includes(b))
+        )
+      ).toStrictEqual(['S', 'S', 'S', 'A', 'B', 'C', 'D'])
     })
     it('aggressive: neutral builds 12 times', () => {
       const states = playOut(startGame('robbins!'))

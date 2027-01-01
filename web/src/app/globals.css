@@ -31,6 +31,10 @@ button.primary {
   background: linear-gradient(#2e93ff, #007AFF 50%);
 }
 
+button:enabled:active {
+  filter: brightness(0.85);
+  transform: translateY(1px);
+}
 
 .disabled,
 button:disabled {

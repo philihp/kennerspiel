@@ -1,6 +1,6 @@
 import { useInstanceContext } from '@/context/InstanceContext'
-import { Tile } from 'hathora-et-labora-game'
-import { LandEnum } from 'hathora-et-labora-game/dist/types'
+import { Tile } from '@kennerspiel/ora'
+import { LandEnum } from '@kennerspiel/ora/dist/types'
 import { map, range } from 'ramda'
 import { match } from 'ts-pattern'
 import { MoveHorizontal } from 'lucide-react'

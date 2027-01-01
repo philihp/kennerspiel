@@ -1,5 +1,5 @@
 import { useInstanceContext } from '@/context/InstanceContext'
-import { LandEnum } from 'hathora-et-labora-game/dist/types'
+import { LandEnum } from '@kennerspiel/ora/dist/types'
 import { match, P } from 'ts-pattern'
 import { TinyLandscape } from './sliders/tinyLandscape'
 import { join } from 'ramda'

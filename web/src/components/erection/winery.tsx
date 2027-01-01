@@ -1,7 +1,7 @@
 import { useInstanceContext } from '@/context/InstanceContext'
 import { useState } from 'react'
 import { Modal } from '../modal'
-import { BuildingEnum, ResourceEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum, ResourceEnum } from '@kennerspiel/ora/dist/types'
 import Image from 'next/image'
 import { includes, join, map, max, min, range, reduce, repeat } from 'ramda'
 import { ChevronsRight } from 'lucide-react'
