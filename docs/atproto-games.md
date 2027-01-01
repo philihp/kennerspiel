@@ -26,8 +26,12 @@ The line of records from the game record to a reply is one line of the game:
 The module `ora` is the npm package `@kennerspiel/ora` (before 0.22.0 it was `hathora-et-labora-game`). The client
 writes it when it makes the game, from `GET /api/at/rules`, and it does not change. A change to the rules must not
 change a game that started before it. A game record with no `rules` (made before 2026-12-31) uses `kennerspiel/ora@0.22.0`.
-Today the website replays all the games with its one engine. When a game names a different version, the page and the
-`rules_differ` field of `/api/at/thread` say so (see [`web/src/atproto/rules.ts`](../web/src/atproto/rules.ts)).
+The website replays each game with the engine of its rules: each published version is a dependency with an npm alias
+(`"kennerspiel-ora-0.22.0": "npm:@kennerspiel/ora@0.22.0"`), listed in
+[`web/src/atproto/engines.ts`](../web/src/atproto/engines.ts). A published version always wins over the code in `game/`,
+which is used only for a current version that is not on npm yet. A game whose rules the website does not have is refused
+at its first record. To add a version after a release: add its alias to `web/package.json` and to `PUBLISHED` in
+`engines.ts`.
 
 A reply to an earlier record starts a second line. Thus a game is a tree, and each leaf is a different end of the game.
 
@@ -99,7 +103,7 @@ PDS: the website and the app find the PDS of an account from its DID document.
 ```
 GET  /api/at/thread?uri=<AT-URI>&partial=<first words of a command>&follow=1
 GET  /api/at/games?did=<DID>
-POST /api/at/completions   { "commands": [...], "partial": [...] }
+POST /api/at/completions   { "commands": [...], "partial": [...], "rules": "kennerspiel/ora@0.22.0" }
 GET  /api/at/rules         the version of the game engine for a new game record
 GET  /at/ios-client-metadata.json
 ```

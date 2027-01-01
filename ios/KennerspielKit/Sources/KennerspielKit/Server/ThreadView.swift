@@ -60,13 +60,16 @@ public struct ThreadView: Decodable, Equatable, Sendable {
     public let commands: [String]
     /// In such a variant, each command ends with its time, and the time is the source of the random draws.
     public let usesTimestamps: Bool
+    /// The rules of the game, such as `kennerspiel/ora@0.22.0`. The website replays the game with the engine of
+    /// these rules, thus the app sends them with the commands when it asks for the legal moves.
+    public let rules: String?
     public let lobby: Waiting?
     public let state: GameState?
 
     enum CodingKeys: String, CodingKey {
         case root, tip, parent, phase, config, seats, movers, commands
         case usesTimestamps = "uses_timestamps"
-        case lobby, state
+        case rules, lobby, state
     }
 
     /// Only the two records and the phase are necessary. A view of a game that did not start has no state,
@@ -82,6 +85,7 @@ public struct ThreadView: Decodable, Equatable, Sendable {
         movers = try container.decodeIfPresent([String].self, forKey: .movers) ?? []
         commands = try container.decodeIfPresent([String].self, forKey: .commands) ?? []
         usesTimestamps = try container.decodeIfPresent(Bool.self, forKey: .usesTimestamps) ?? false
+        rules = try container.decodeIfPresent(String.self, forKey: .rules)
         lobby = try container.decodeIfPresent(Waiting.self, forKey: .lobby)
         state = try container.decodeIfPresent(GameState.self, forKey: .state)
     }
