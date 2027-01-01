@@ -11,7 +11,7 @@ registerHooks({
       : nextLoad(url, context),
 })
 
-const { atprotoRows, listed, serverRows } = await import('../yourGames')
+const { atprotoRows, configLabel, listed, playerCount, playersLabel, serverRows } = await import('../yourGames')
 
 const entry = (root: string, createdAt: string) =>
   ({ root, latest: { uri: `${root}/move`, cid: 'cid', did: 'did:plc:a', command: 'COMMIT', createdAt } }) as never
@@ -45,5 +45,25 @@ describe('app/games/yourGames', () => {
     it('has no rows when the person has no games', () => {
       assert.deepEqual(listed('all')([]), [])
     })
+  })
+
+  describe('configLabel', () => {
+    it('shows the country and the length', () =>
+      assert.equal(configLabel(['CONFIG 3 ireland short', 'START 42 R G B']), 'Ireland, short game'))
+    it('shows a solo game', () => assert.equal(configLabel(['CONFIG 1 france long']), 'France, solo'))
+    it('shows a solo variant', () =>
+      assert.equal(configLabel(['CONFIG 1 france long robbins!']), 'France, solo (Robbins, aggressive)'))
+    it('shows a game with no config', () => assert.equal(configLabel([]), 'Not configured'))
+  })
+
+  describe('playerCount', () => {
+    it('counts the seats before the start', () => assert.equal(playerCount(['CONFIG 1 france long'], 0), 0))
+    it('reads the config after the start', () =>
+      assert.equal(playerCount(['CONFIG 3 france long', 'START 42 R G B'], 2), 3))
+  })
+
+  describe('playersLabel', () => {
+    it('has a singular', () => assert.equal(playersLabel(1), '1 player'))
+    it('has a plural', () => assert.equal(playersLabel(0), '0 players'))
   })
 })
