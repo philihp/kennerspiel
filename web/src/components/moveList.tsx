@@ -1,9 +1,11 @@
-import { addIndex, collectBy, find, flatten, identity, map, not, range, reverse } from 'ramda'
+import { find, identity, map, not, range, reverse } from 'ramda'
 import React, { useState } from 'react'
 import { useInstanceContext } from '@/context/InstanceContext'
-import { Flower, PlayerColor } from '@kennerspiel/ora/dist/types'
+import { PlayerColor } from '@kennerspiel/ora/dist/types'
 import { Tables } from '@/supabase.types'
 import { Frame } from './frame'
+import { flowSteps } from './flowSteps'
+import { RoundEnd } from './roundEnd'
 import { ArrowDownUpIcon, FastForwardIcon, RewindIcon } from 'lucide-react'
 import { buildingName } from './buildingName'
 import { PlayerRing } from './playerRing'
@@ -114,7 +116,7 @@ export const MoveList = () => {
   const orderLog = newestFirst ? reverse<React.ReactNode> : identity<React.ReactNode[]>
   const orderLabel = newestFirst ? 'Show oldest moves first' : 'Show newest moves first'
 
-  const flow = collectBy((f) => `${f.round}`, controls?.flow ?? [])
+  const steps = flowSteps(controls?.flow ?? [])
 
   return (
     <div>
@@ -209,14 +211,20 @@ export const MoveList = () => {
         <li>
           <hr />
         </li>
-        {addIndex(map<Flower, React.JSX.Element>)(
-          (frame: Flower, n: number) => (
-            <li key={JSON.stringify({ n, frame })}>
-              <Frame frame={frame} />
-            </li>
-          ),
-          flatten(flow)
-        )}
+        {steps.map(({ turns, ...step }, n) => (
+          <React.Fragment key={n}>
+            {step.title && (
+              <li>
+                <RoundEnd {...step} />
+              </li>
+            )}
+            {turns.map((frame, i) => (
+              <li key={i}>
+                <Frame frame={frame} />
+              </li>
+            ))}
+          </React.Fragment>
+        ))}
       </ul>
     </div>
   )

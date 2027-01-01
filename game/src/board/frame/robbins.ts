@@ -156,8 +156,8 @@ export const coverNeutralSpace = (landscape: Tile[][], covers: number): [number,
 
 // pick a random building of a type from the display, and put it on the neutral heartland.
 // with fallback, if no building of that type is left, pick from all of the display.
-export const neutralBuild =
-  (round: SettlementRound, fallback = false): StateReducer =>
+const buildOnNeutral =
+  (round: SettlementRound, fallback: boolean): StateReducer =>
   (state) => {
     if (state?.config === undefined || state.players?.[1] === undefined) return state
     // the last frame repeats after the game ends, so do not build again
@@ -178,6 +178,10 @@ export const neutralBuild =
       (s: GameState) => (empty ? s : assoc('neutralCovers', covers + 1, s))
     )(s1)
   }
+
+// marked, so that control() can tell the player about the build before it occurs
+export const neutralBuild = (round: SettlementRound, fallback = false): StateReducer =>
+  Object.assign(buildOnNeutral(round, fallback), { neutralBuild: true })
 
 const SETTLEMENT_INTRODUCTIONS = [introduceBuildings, introduceSettlements]
 
