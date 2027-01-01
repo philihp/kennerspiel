@@ -326,7 +326,7 @@ export const nextFrame4Short: FrameFlow = {
     currentPlayerIndex: 1,
     mainActionUsed: true,
     bonusActions: [GameCommandEnum.SETTLE],
-    next: 5,
+    next: 55,
   },
   55: {
     currentPlayerIndex: 2,
