@@ -27,7 +27,7 @@ const NewBuildings = ({ buildings }: { buildings: ErectionEnum[] }) => {
         <div>These buildings will be made available to be built</div>
         {map(
           (id) => (
-            <Erection key={id} id={id} />
+            <Erection key={id} id={id} showYield={false} />
           ),
           buildings
         )}

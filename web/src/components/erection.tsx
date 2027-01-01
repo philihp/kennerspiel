@@ -5,12 +5,14 @@ import { BuildingEnum, ErectionEnum } from '@kennerspiel/ora/dist/types'
 import { FuelMerchant } from './erection/fuelMerchant'
 import { PeatCoalKiln } from './erection/peatCoalKiln'
 import { ErectionModal } from './erection/'
+import { YieldBadge } from './rondel/yieldBadge'
 
 interface Props {
   id: ErectionEnum
   primary?: boolean
   disabled?: boolean
   ghosted?: boolean
+  showYield?: boolean
   onClick?: () => void
 }
 
@@ -29,7 +31,14 @@ const commandComplete = (command: string[], completion: string[] = []): boolean 
 
 const multiplier = 0.7
 
-export const Erection = ({ id, primary = false, disabled = true, ghosted = false, onClick = () => {} }: Props) => {
+export const Erection = ({
+  id,
+  primary = false,
+  disabled = true,
+  ghosted = false,
+  showYield = true,
+  onClick = () => {},
+}: Props) => {
   const { controls, state } = useInstanceContext()
   const partial = controls?.partial
   const used = partial?.slice(0, 2)?.join(' ') === `USE ${id}` && !commandComplete(partial, controls?.completion)
@@ -38,7 +47,13 @@ export const Erection = ({ id, primary = false, disabled = true, ghosted = false
     <div data-building-id={id} style={{ display: 'inline-block' }}>
       {onClick !== undefined && (
         <>
-          <button className="primary" type="button" onClick={onClick} disabled={disabled && !used}>
+          <button
+            className="primary"
+            type="button"
+            onClick={onClick}
+            disabled={disabled && !used}
+            style={{ position: 'relative' }}
+          >
             <Image
               alt={id}
               style={{
@@ -53,6 +68,7 @@ export const Erection = ({ id, primary = false, disabled = true, ghosted = false
               width={150 * multiplier}
               height={250 * multiplier}
             />
+            {showYield && <YieldBadge id={id} />}
           </button>
           <br />
           {used && <ErectionModal id={id} />}

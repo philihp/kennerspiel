@@ -1,0 +1,38 @@
+.badges {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+
+.badge {
+  padding: 1px 4px;
+  border: 1px solid #555;
+  border-radius: 9px;
+  background: rgb(255, 255, 255, 0.92);
+  color: #222;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.svg {
+  pointer-events: none;
+}
+
+.svg rect {
+  fill: #fff;
+  fill-opacity: 0.92;
+  stroke: #555;
+}
+
+.svg text {
+  fill: #222;
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+}
