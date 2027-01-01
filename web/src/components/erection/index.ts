@@ -1,7 +1,7 @@
 import { BuildingEnum, ErectionEnum } from '@kennerspiel/ora/dist/types'
 import { Farmyard } from './farmyard'
 import { P, match } from 'ts-pattern'
-import { isAddOnBuilding } from 'hathora-et-labora-game/dist/board/addOnCards'
+import { isAddOnBuilding } from '@kennerspiel/ora/dist/board/addOnCards'
 import { createElement, ReactNode } from 'react'
 import { PeatCoalKiln } from './peatCoalKiln'
 import { FuelMerchant } from './fuelMerchant'
