@@ -1,5 +1,5 @@
 import { describe, it, expect } from '../../testHelpers'
-import { configLabel, playerCount, playersLabel } from '../instanceSummary'
+import { configLabel, playerCount, playersLabel } from '../instance'
 
 describe('configLabel', () => {
   it('shows the country and the length', () =>
