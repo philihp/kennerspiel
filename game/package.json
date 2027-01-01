@@ -1,6 +1,6 @@
 {
   "version": "0.22.0",
-  "name": "hathora-et-labora-game",
+  "name": "@kennerspiel/ora",
   "type": "module",
   "sideEffects": false,
   "description": "Game logic reducer for Uwe Rosenberg's Ora et Labora",

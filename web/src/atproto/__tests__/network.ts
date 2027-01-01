@@ -6,7 +6,7 @@ import { Http, PLC_DIRECTORY } from '../source'
 
 export const pdsOf = (did: string): string => `https://pds.${did.split(':')[2]}.test`
 
-export const toRecord = ({ uri, cid, command, createdAt, reply }: Node): RepoRecord => ({
+export const toRecord = ({ uri, cid, command, createdAt, reply, rules }: Node): RepoRecord => ({
   uri,
   cid,
   value: {
@@ -14,6 +14,7 @@ export const toRecord = ({ uri, cid, command, createdAt, reply }: Node): RepoRec
     command,
     createdAt,
     ...(reply ? { reply } : {}),
+    ...(rules ? { rules } : {}),
   },
 })
 

@@ -1,4 +1,4 @@
-import { ErectionEnum, Flower, PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { ErectionEnum, Flower, PlayerColor } from '@kennerspiel/ora/dist/types'
 import { any, equals, length, map } from 'ramda'
 import { ReactNode, useState } from 'react'
 import { Modal } from './modal'

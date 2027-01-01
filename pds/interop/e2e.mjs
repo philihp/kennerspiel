@@ -12,8 +12,8 @@ import { assureValidCreationOp, formatDidDoc } from '@did-plc/lib'
 const [pdsPort, plcPort] = process.argv.slice(2)
 const pds = `http://localhost:${pdsPort}`
 const plcUrl = `http://localhost:${plcPort}`
-const game = 'com.kennerspiel.ora.game'
-const move = 'com.kennerspiel.ora.move'
+const game = 'com.kennerspiel.game'
+const move = 'com.kennerspiel.move'
 const handle = 'alice.localhost'
 const password = 'a long password'
 const log = (line) => console.log(line)

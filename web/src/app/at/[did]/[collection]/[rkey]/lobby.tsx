@@ -1,6 +1,6 @@
 'use client'
 
-import { PlayerColor } from 'hathora-et-labora-game'
+import { PlayerColor } from '@kennerspiel/ora'
 import { map, range } from 'ramda'
 import { useState } from 'react'
 import { match } from 'ts-pattern'

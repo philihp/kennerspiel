@@ -1,11 +1,4 @@
-import {
-  completions,
-  GameState,
-  GameStatusEnum,
-  PlayerColor,
-  splitTimestamp,
-  stripComment,
-} from 'hathora-et-labora-game'
+import { completions, GameState, GameStatusEnum, PlayerColor, splitTimestamp, stripComment } from '@kennerspiel/ora'
 import {
   any,
   equals,

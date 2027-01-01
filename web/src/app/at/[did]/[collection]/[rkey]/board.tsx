@@ -1,7 +1,7 @@
 'use client'
 
 import { User } from '@supabase/supabase-js'
-import { control, GameState, GameStatusEnum } from 'hathora-et-labora-game'
+import { control, GameState, GameStatusEnum } from '@kennerspiel/ora'
 import { equals, last, map } from 'ramda'
 import { useMemo, useState } from 'react'
 import { parseAtUri } from '@/atproto/records'

@@ -1,4 +1,4 @@
-import { control, GameState, GameStatusEnum } from 'hathora-et-labora-game'
+import { control, GameState, GameStatusEnum } from '@kennerspiel/ora'
 import { filter, isEmpty, last, map, omit, pluck, take, uniq } from 'ramda'
 import {
   activePlayerColor,
@@ -10,6 +10,7 @@ import {
   usesTimestamps,
 } from '@/mcp/engine'
 import { Node, refOf } from './records'
+import { CURRENT_RULES, rulesDiffer, rulesOf } from './rules'
 import { configOf, freeColors, isFull, judge, movers, phaseOf, seatLine, startLine, Seat, Thread } from './thread'
 import { acceptedReplies, lineTo, mainTip, movesAfter, Replies, Threads, threadsOf, tipsAfter, Tree } from './tree'
 
@@ -103,6 +104,11 @@ const viewAt = (tree: Tree, threads: Threads, replies: Replies, uri: string, opt
     updated_at: tip.createdAt,
     phase: phaseOf(thread),
     config: configOf(thread),
+    // the version of the game engine that the game record names (none on old records), and the version that
+    // this server replays it with. When they differ, the state can be different from the state of its rules.
+    rules: rulesOf(first.rules),
+    replayed_with: CURRENT_RULES,
+    rules_differ: rulesDiffer(first.rules),
     seats: thread.seats,
     // the accounts that can make the next move
     movers: movers(thread),
@@ -128,7 +134,7 @@ export type View = NonNullable<ReturnType<typeof viewAt>>
 /**
  * The view of the record at `uri`. The result is undefined when the tree does not have the line to that record.
  *
- * To make the next record, a client writes a `com.kennerspiel.ora.move` record with `reply.root` = `root`,
+ * To make the next record, a client writes a `com.kennerspiel.move` record with `reply.root` = `root`,
  * `reply.parent` = `tip`, and a command from `lobby` or from `completions`.
  */
 export const view = (tree: Tree, uri: string, options: ViewOptions): View | undefined => {

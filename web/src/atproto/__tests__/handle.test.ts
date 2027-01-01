@@ -58,9 +58,7 @@ d('handle', () => {
 
 d('client', () => {
   test('the scope lets the website create game records, and nothing else', () =>
-    expect(SCOPE).toBe(
-      'atproto repo:com.kennerspiel.ora.game?action=create repo:com.kennerspiel.ora.move?action=create'
-    ))
+    expect(SCOPE).toBe('atproto repo:com.kennerspiel.game?action=create repo:com.kennerspiel.move?action=create'))
   test('the identifier of the hosted client is the address of its description', () => {
     const metadata = clientMetadata('https://kennerspiel.com')
     expect(metadata.client_id).toBe(`https://kennerspiel.com${METADATA_PATH}`)

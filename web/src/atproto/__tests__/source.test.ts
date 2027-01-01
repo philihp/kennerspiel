@@ -131,7 +131,7 @@ d('backlinks', () => {
       `at://${BOB}/${MOVE}/002`,
     ])
     expect(requests[0]).toBe(backlinksUrl('https://index.test', 'at://root', TO_ROOT))
-    expect(requests[0]).toContain('source=com.kennerspiel.ora.move%3Areply.root.uri')
+    expect(requests[0]).toContain('source=com.kennerspiel.move%3Areply.root.uri')
   })
 })
 

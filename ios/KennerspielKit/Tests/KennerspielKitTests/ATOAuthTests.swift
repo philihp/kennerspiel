@@ -44,23 +44,23 @@ struct ATOAuthTests {
 
     @Test func asksOnlyForGameRecords() {
         #expect(ATClient.scope.split(separator: " ") == [
-            "atproto", "repo:com.kennerspiel.ora.game?action=create", "repo:com.kennerspiel.ora.move?action=create",
+            "atproto", "repo:com.kennerspiel.game?action=create", "repo:com.kennerspiel.move?action=create",
         ])
     }
 
     @Test func givesThePageOfAGame() {
-        #expect(site.page(of: gameURI)?.absoluteString == "https://kennerspiel.com/at/did:plc:alice/com.kennerspiel.ora.game/000")
+        #expect(site.page(of: gameURI)?.absoluteString == "https://kennerspiel.com/at/did:plc:alice/com.kennerspiel.game/000")
         #expect(site.page(of: "demo-lobby-1") == nil)
     }
 
     @Test func readsTheLinkOfAGame() {
-        #expect(site.record(fromLink: " https://kennerspiel.com/at/did:plc:alice/com.kennerspiel.ora.game/000?x=1#top\n") == gameURI)
-        #expect(site.record(fromLink: "https://kennerspiel.com/at/did%3Aplc%3Aalice/com.kennerspiel.ora.game/000") == gameURI)
+        #expect(site.record(fromLink: " https://kennerspiel.com/at/did:plc:alice/com.kennerspiel.game/000?x=1#top\n") == gameURI)
+        #expect(site.record(fromLink: "https://kennerspiel.com/at/did%3Aplc%3Aalice/com.kennerspiel.game/000") == gameURI)
         #expect(site.record(fromLink: gameURI) == gameURI)
-        #expect(site.record(fromLink: "https://example.com/at/did:plc:alice/com.kennerspiel.ora.game/000") == nil)
-        #expect(site.record(fromLink: "https://kennerspiel.com/at/alice.test/com.kennerspiel.ora.game/000") == nil)
-        #expect(site.record(fromLink: "at://did:plc:alice/com.kennerspiel.ora.game") == nil)
-        #expect(site.record(fromLink: "at://did:plc:alice/com.kennerspiel.ora.game//") == nil)
+        #expect(site.record(fromLink: "https://example.com/at/did:plc:alice/com.kennerspiel.game/000") == nil)
+        #expect(site.record(fromLink: "https://kennerspiel.com/at/alice.test/com.kennerspiel.game/000") == nil)
+        #expect(site.record(fromLink: "at://did:plc:alice/com.kennerspiel.game") == nil)
+        #expect(site.record(fromLink: "at://did:plc:alice/com.kennerspiel.game//") == nil)
         #expect(site.record(fromLink: "") == nil)
     }
 

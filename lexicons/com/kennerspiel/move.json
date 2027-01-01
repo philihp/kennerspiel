@@ -1,6 +1,6 @@
 {
   "lexicon": 1,
-  "id": "com.kennerspiel.ora.move",
+  "id": "com.kennerspiel.move",
   "defs": {
     "main": {
       "type": "record",
@@ -34,7 +34,7 @@
         "root": {
           "type": "ref",
           "ref": "com.atproto.repo.strongRef",
-          "description": "The com.kennerspiel.ora.game record of the game."
+          "description": "The com.kennerspiel.game record of the game."
         },
         "parent": {
           "type": "ref",

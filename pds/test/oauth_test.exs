@@ -3,8 +3,8 @@ defmodule Pds.OAuthTest do
   alias Pds.{Auth, Dpop, Json, Keys}
   alias Pds.OAuth.Client
 
-  @game "com.kennerspiel.ora.game"
-  @move "com.kennerspiel.ora.move"
+  @game "com.kennerspiel.game"
+  @move "com.kennerspiel.move"
   @client_id "https://kennerspiel.test/at/client-metadata.json"
   @redirect "https://kennerspiel.test/at/callback"
   @scope "atproto repo:#{@game}?action=create repo:#{@move}?action=create"

@@ -1,7 +1,7 @@
 import { useInstanceContext } from '@/context/InstanceContext'
 import { Erection } from '../erection'
-import { ErectionEnum } from 'hathora-et-labora-game'
-import { Tile } from 'hathora-et-labora-game/dist/types'
+import { ErectionEnum } from '@kennerspiel/ora'
+import { Tile } from '@kennerspiel/ora/dist/types'
 
 interface Props {
   settlements: string[]
@@ -12,7 +12,12 @@ interface Props {
 export const PlayerSettlements = ({ settlements, landscape, color }: Props) => {
   const { controls, addPartial } = useInstanceContext()
 
-  const placed = new Set(landscape.flat().map((tile) => tile[1]).filter(Boolean))
+  const placed = new Set(
+    landscape
+      .flat()
+      .map((tile) => tile[1])
+      .filter(Boolean)
+  )
   const has = (id: string) => settlements.includes(id) || placed.has(id as ErectionEnum)
 
   return (
@@ -26,10 +31,18 @@ export const PlayerSettlements = ({ settlements, landscape, color }: Props) => {
         }
         return <Erection key={settlement} id={settlement as ErectionEnum} onClick={handleClick} disabled={disabled} />
       })}
-      {!has(`S${color}5`) && <Erection key={`S${color}5`} id={`S${color}5` as ErectionEnum} onClick={() => {}} disabled ghosted />}
-      {!has(`S${color}6`) && <Erection key={`S${color}6`} id={`S${color}6` as ErectionEnum} onClick={() => {}} disabled ghosted />}
-      {!has(`S${color}7`) && <Erection key={`S${color}7`} id={`S${color}7` as ErectionEnum} onClick={() => {}} disabled ghosted />}
-      {!has(`S${color}8`) && <Erection key={`S${color}8`} id={`S${color}8` as ErectionEnum} onClick={() => {}} disabled ghosted />}
+      {!has(`S${color}5`) && (
+        <Erection key={`S${color}5`} id={`S${color}5` as ErectionEnum} onClick={() => {}} disabled ghosted />
+      )}
+      {!has(`S${color}6`) && (
+        <Erection key={`S${color}6`} id={`S${color}6` as ErectionEnum} onClick={() => {}} disabled ghosted />
+      )}
+      {!has(`S${color}7`) && (
+        <Erection key={`S${color}7`} id={`S${color}7` as ErectionEnum} onClick={() => {}} disabled ghosted />
+      )}
+      {!has(`S${color}8`) && (
+        <Erection key={`S${color}8`} id={`S${color}8` as ErectionEnum} onClick={() => {}} disabled ghosted />
+      )}
     </div>
   )
 }

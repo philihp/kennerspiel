@@ -1,4 +1,4 @@
-import { completions, GameState } from 'hathora-et-labora-game'
+import { completions, GameState } from '@kennerspiel/ora'
 import { includes, isEmpty, last, reduce, scan } from 'ramda'
 import { applyCommand, replay } from '@/mcp/engine'
 import { GAME, MOVE, Node, refOf } from '../records'

@@ -5,12 +5,12 @@ A person signs in with an atproto account (for example, a Bluesky account). The 
 
 ## The records
 
-A game is a thread of records. The schemas are in [`lexicons/`](../lexicons/com/kennerspiel/ora).
+A game is a thread of records. The schemas are in [`lexicons/`](../lexicons/com/kennerspiel).
 
 | Record                     | Where                                    | Contents                                                          |
 | -------------------------- | ---------------------------------------- | ----------------------------------------------------------------- |
-| `com.kennerspiel.ora.game` | The repo of the person who made the game | `command`: the `CONFIG` command. `createdAt`.                     |
-| `com.kennerspiel.ora.move` | The repo of the person who replies       | `command`: one command. `reply`: `{ root, parent }`. `createdAt`. |
+| `com.kennerspiel.game` | The repo of the person who made the game | `command`: the `CONFIG` command. `rules`. `createdAt`.            |
+| `com.kennerspiel.move` | The repo of the person who replies       | `command`: one command. `reply`: `{ root, parent }`. `createdAt`. |
 
 `reply` has the same shape as the reply of a Bluesky post. `root` is the game record. `parent` is the record before this
 one. Each of them is a strong reference: the AT-URI and the CID of the record.
@@ -22,6 +22,13 @@ The line of records from the game record to a reply is one line of the game:
 3. `START 23640 R B` (a reply by a player with a seat; the colors are in the sequence in which the seats were taken)
 4. `FELL_TREES 1 0`, `COMMIT`, `USE LR1`, ... (one reply for each command of the game engine)
 
+`rules` is the rules module and its version, `kennerspiel/<module>@<version>`, for example `kennerspiel/ora@0.22.0`.
+The module `ora` is the npm package `@kennerspiel/ora` (before 0.22.0 it was `hathora-et-labora-game`). The client
+writes it when it makes the game, from `GET /api/at/rules`, and it does not change. A change to the rules must not
+change a game that started before it. A game record with no `rules` (made before 2026-12-31) uses `kennerspiel/ora@0.22.0`.
+Today the website replays all the games with its one engine. When a game names a different version, the page and the
+`rules_differ` field of `/api/at/thread` say so (see [`web/src/atproto/rules.ts`](../web/src/atproto/rules.ts)).
+
 A reply to an earlier record starts a second line. Thus a game is a tree, and each leaf is a different end of the game.
 
 ## The address of a record
@@ -29,8 +36,8 @@ A reply to an earlier record starts a second line. Thus a game is a tree, and ea
 The path of a page is the AT-URI of a record, with `/at/` in place of `at://`:
 
 ```
-at://did:plc:abc/com.kennerspiel.ora.move/3n5uaov5b422w
-https://kennerspiel.com/at/did:plc:abc/com.kennerspiel.ora.move/3n5uaov5b422w
+at://did:plc:abc/com.kennerspiel.move/3n5uaov5b422w
+https://kennerspiel.com/at/did:plc:abc/com.kennerspiel.move/3n5uaov5b422w
 ```
 
 The page shows the state of the game at that record. If the record has replies, the page shows a link to the newest
@@ -69,7 +76,7 @@ Its description is at `/at/client-metadata.json`, and its callback is `/at/callb
 The website asks for these permissions only:
 
 ```
-atproto repo:com.kennerspiel.ora.game?action=create repo:com.kennerspiel.ora.move?action=create
+atproto repo:com.kennerspiel.game?action=create repo:com.kennerspiel.move?action=create
 ```
 
 It cannot read or write posts, follows or messages, and it cannot delete or change a record.
@@ -93,6 +100,7 @@ PDS: the website and the app find the PDS of an account from its DID document.
 GET  /api/at/thread?uri=<AT-URI>&partial=<first words of a command>&follow=1
 GET  /api/at/games?did=<DID>
 POST /api/at/completions   { "commands": [...], "partial": [...] }
+GET  /api/at/rules         the version of the game engine for a new game record
 GET  /at/ios-client-metadata.json
 ```
 

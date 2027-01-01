@@ -1,5 +1,5 @@
-import { Tableau } from 'hathora-et-labora-game'
-import { PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { Tableau } from '@kennerspiel/ora'
+import { PlayerColor } from '@kennerspiel/ora/dist/types'
 import { PlayerClergy } from './playerClergy'
 import { PlayerResources } from './playerResources'
 import { PlayerLandscape } from './playerLandscape'

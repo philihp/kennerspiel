@@ -2,8 +2,8 @@ defmodule Pds.ApiTest do
   use Pds.ApiCase
   alias Pds.{Car, Cbor, Cid, Mst, Repo}
 
-  @game "com.kennerspiel.ora.game"
-  @move "com.kennerspiel.ora.move"
+  @game "com.kennerspiel.game"
+  @move "com.kennerspiel.move"
 
   defp create(account, collection, record, extra \\ %{}) do
     post("/xrpc/com.atproto.repo.createRecord",
@@ -302,7 +302,7 @@ defmodule Pds.ApiTest do
         )
 
       assert [
-               %{"uri" => "at://did:web:alice.pds.test/com.kennerspiel.ora.game/a"},
+               %{"uri" => "at://did:web:alice.pds.test/com.kennerspiel.game/a"},
                %{"uri" => b},
                %{"uri" => c}
              ] = batch.json["results"]

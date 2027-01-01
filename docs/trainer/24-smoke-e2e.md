@@ -94,7 +94,7 @@ There is **no agent or trainer CI today** — `.github/workflows/` contains
 only `game.yml` (game tests on PRs touching `game/**`), `hourly.yml` (web
 cron), and `publish.yml` (npm release). This project adds the first
 workflow that installs the pnpm *workspace* (agent depends on
-`hathora-et-labora-game` via `workspace:`) and the first that installs
+`@kennerspiel/ora` via `workspace:`) and the first that installs
 Python. Sketch, following `game.yml`'s existing conventions
 (checkout@v7, pnpm/action-setup@v6, setup-node@v6, explicit pnpm-store
 cache):

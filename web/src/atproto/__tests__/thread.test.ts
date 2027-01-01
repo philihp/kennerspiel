@@ -1,4 +1,4 @@
-import { GameStatusEnum } from 'hathora-et-labora-game'
+import { GameStatusEnum } from '@kennerspiel/ora'
 import { dropLast, last, map, pluck, prop } from 'ramda'
 import { describe as d, it as test, expect } from '../../testHelpers'
 import { replay } from '@/mcp/engine'

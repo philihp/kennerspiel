@@ -11,6 +11,9 @@ importers:
       '@atproto/oauth-client-browser':
         specifier: 0.6.2
         version: 0.6.2
+      '@kennerspiel/ora':
+        specifier: workspace:*
+        version: link:../game
       '@marsidev/react-turnstile':
         specifier: 1.7.0
         version: 1.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -56,9 +59,6 @@ importers:
       form-urlencoded:
         specifier: 6.1.8
         version: 6.1.8
-      hathora-et-labora-game:
-        specifier: workspace:*
-        version: link:../game
       jsonwebtoken:
         specifier: 9.0.3
         version: 9.0.3

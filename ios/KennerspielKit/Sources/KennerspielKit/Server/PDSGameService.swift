@@ -10,8 +10,8 @@ import Foundation
 /// A game can have more than one line, because two records can reply to the same record. The app shows the
 /// main line of the game, which is the same for all the players.
 public actor PDSGameService: GameServing {
-    public static let gameCollection = "com.kennerspiel.ora.game"
-    public static let moveCollection = "com.kennerspiel.ora.move"
+    public static let gameCollection = "com.kennerspiel.game"
+    public static let moveCollection = "com.kennerspiel.move"
 
     let client: ATClient
     let session: ATSession
@@ -136,19 +136,26 @@ public actor PDSGameService: GameServing {
     }
 
     /// The body of `com.atproto.repo.createRecord` for a game record (no reply) or a move record.
+    /// `rules` is only on a game record: the version of the game engine, as the website gives it.
     static func record(
-        repo: String, collection: String, command: String, createdAt: String, reply: (root: RecordRef, parent: RecordRef)?
+        repo: String, collection: String, command: String, createdAt: String, reply: (root: RecordRef, parent: RecordRef)?,
+        rules: String? = nil
     ) -> JSONValue {
         let links: [String: JSONValue] = reply.map {
             ["reply": .object(["root": reference($0.root), "parent": reference($0.parent)])]
         } ?? [:]
+        let version: [String: JSONValue] = rules.map { ["rules": .string($0)] } ?? [:]
         let fields: [String: JSONValue] = ["$type": .string(collection), "command": .string(command), "createdAt": .string(createdAt)]
-        return ["repo": .string(repo), "collection": .string(collection), "record": .object(fields.merging(links) { $1 })]
+        let record = fields.merging(links) { $1 }.merging(version) { $1 }
+        return ["repo": .string(repo), "collection": .string(collection), "record": .object(record)]
     }
 
-    func write(collection: String, command: String, reply: (root: RecordRef, parent: RecordRef)?) async throws -> RecordRef {
+    func write(
+        collection: String, command: String, reply: (root: RecordRef, parent: RecordRef)?, rules: String? = nil
+    ) async throws -> RecordRef {
         let body = Self.record(
-            repo: did, collection: collection, command: command, createdAt: Self.iso(now(), fraction: true), reply: reply
+            repo: did, collection: collection, command: command, createdAt: Self.iso(now(), fraction: true), reply: reply,
+            rules: rules
         )
         let url = Wire.url(session.identity.pds, path: "/xrpc/com.atproto.repo.createRecord")
         return try Wire.decode(RecordRef.self, try await session.send(try Wire.json(url, body)), what: "the new record")
@@ -180,10 +187,22 @@ public actor PDSGameService: GameServing {
         views[instanceId] = nil
     }
 
+    struct Rules: Decodable {
+        let rules: String
+    }
+
+    /// The version of the game engine that the website plays. A new game record names it, thus a later change of the
+    /// rules does not change the game.
+    func currentRules() async throws -> String {
+        let reply = try await transport.send(Wire.get(Wire.url(client.site, path: "/api/at/rules")))
+        return try Wire.decode(Rules.self, reply, what: "the rules").rules
+    }
+
     public func createGame(color: Seat, players: Int, setup: LobbySetup) async throws -> Lobby {
         let config = (["CONFIG", String(players), setup.country, setup.length] + (setup.variant.map { [$0] } ?? []))
             .joined(separator: " ")
-        let root = try await write(collection: Self.gameCollection, command: config, reply: nil)
+        let rules = try await currentRules()
+        let root = try await write(collection: Self.gameCollection, command: config, reply: nil, rules: rules)
         let seat = try await write(collection: Self.moveCollection, command: "SEAT \(color.engine)", reply: (root: root, parent: root))
         known[root.uri] = seat.uri
         return try await read(root.uri).lobby(for: did)

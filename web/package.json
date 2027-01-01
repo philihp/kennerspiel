@@ -20,7 +20,7 @@
     "dotenv": "18.0.10",
     "flags": "4.7.0",
     "form-urlencoded": "6.1.8",
-    "hathora-et-labora-game": "workspace:*",
+    "@kennerspiel/ora": "workspace:*",
     "jsonwebtoken": "9.0.3",
     "jwks-rsa": "4.1.0",
     "mcp-handler": "2.6.0",
@@ -34,7 +34,7 @@
     "zod": "4.6.7"
   },
   "scripts": {
-    "build": "pnpm --filter hathora-et-labora-game run build && next build",
+    "build": "pnpm --filter @kennerspiel/ora run build && next build",
     "dev": "next dev --turbopack",
     "lint": "oxlint",
     "test": "node --import tsx/esm --test 'src/**/__tests__/**/*.test.ts'",

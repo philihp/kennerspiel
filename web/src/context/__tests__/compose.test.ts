@@ -1,5 +1,5 @@
 import { describe as d, it as test, expect } from '../../testHelpers'
-import { GameState } from 'hathora-et-labora-game'
+import { GameState } from '@kennerspiel/ora'
 import { last } from 'ramda'
 import { gameStates } from '@/components/moveColors'
 import { compose } from '../compose'
