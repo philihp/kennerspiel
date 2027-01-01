@@ -3,8 +3,8 @@
 // ['BUILD','G07','3','2'] or ['COMMIT']).
 
 import { count } from 'ramda'
-import { reducer, initialState, GameStatusEnum, scores } from 'hathora-et-labora-game'
-import type { GameState } from 'hathora-et-labora-game'
+import { reducer, initialState, GameStatusEnum, scores } from '@kennerspiel/ora'
+import type { GameState } from '@kennerspiel/ora'
 
 export type Move = string[]
 export { initialState }

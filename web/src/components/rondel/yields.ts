@@ -1,7 +1,7 @@
 import { chain } from 'ramda'
 import { match, P } from 'ts-pattern'
-import { GameCommandConfigParams, Rondel } from 'hathora-et-labora-game'
-import { BuildingEnum } from 'hathora-et-labora-game/dist/types'
+import { GameCommandConfigParams, Rondel } from '@kennerspiel/ora'
+import { BuildingEnum } from '@kennerspiel/ora/dist/types'
 import { TokenKey } from './tokenPositions'
 import { take } from './values'
 

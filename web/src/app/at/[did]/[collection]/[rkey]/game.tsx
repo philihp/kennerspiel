@@ -1,0 +1,120 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
+import { last } from 'ramda'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { match } from 'ts-pattern'
+import { Node, pathOfUri, refOf, uriOfPath } from '@/atproto/records'
+import { judge, phaseOf } from '@/atproto/thread'
+import { acceptedReplies, followFrom, lineTo, movesAfter, threadsOf, tipsAfter } from '@/atproto/tree'
+import { useAtprotoContext } from '@/context/AtprotoContext'
+import { nowInSeconds, stampCommand, usesTimestamps } from '@/mcp/engine'
+import { AtBoard } from './board'
+import { Branches } from './branches'
+import { Lobby } from './lobby'
+import { useGameTree } from './useGameTree'
+
+// The browser goes to another record of the game with the History API: the page does not load again,
+// and the records that it has stay in memory. The page reads the address as an external store, thus a step
+// shows before the next click, also when the clicks are fast.
+const watchers = new Set<() => void>()
+
+const go = (uri: string, replace = false) => {
+  const path = pathOfUri(uri)
+  if (replace) window.history.replaceState(null, '', path)
+  else window.history.pushState(null, '', path)
+  watchers.forEach((watcher) => watcher())
+}
+
+const watch = (watcher: () => void) => {
+  watchers.add(watcher)
+  window.addEventListener('popstate', watcher)
+  return () => {
+    watchers.delete(watcher)
+    window.removeEventListener('popstate', watcher)
+  }
+}
+
+const pathNow = () => window.location.pathname
+
+const GameAt = ({ uri }: { uri: string }) => {
+  const { source, reply } = useAtprotoContext()
+  const { tree, seen, add, ready, failure } = useGameTree(source, uri)
+  const threads = useMemo(() => threadsOf(tree), [tree])
+  const replies = useMemo(() => acceptedReplies(tree, threads), [tree, threads])
+  const line = useMemo(() => lineTo(tree, uri), [tree, uri])
+
+  // the thread of a record that the rules refuse is the thread of the record before it, with the refusal
+  const thread = threads[uri] ?? (line === undefined ? undefined : judge(line))
+  const tip = last(thread?.nodes ?? [])
+  const next = tip === undefined ? [] : movesAfter(replies, tip.uri)
+
+  // The reader follows the game: when the reader is at the end of a line and one reply comes, the page goes to it.
+  // A reply that was there when the reader came is not followed, thus the reader can look at an earlier record.
+  const [arrival, setArrival] = useState<{ uri: string; at: number }>()
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (ready) setArrival({ uri, at: Date.now() })
+  }, [uri, ready])
+  const [newcomer] = next
+  const arrivedAt = arrival?.uri === uri && tip?.uri === uri ? arrival.at : undefined
+  const follows =
+    arrivedAt === undefined ? undefined : followFrom(replies, (node) => (seen[node.uri] ?? 0) > arrivedAt, uri)?.uri
+  useEffect(() => {
+    if (follows !== undefined) go(follows, true)
+  }, [follows])
+
+  const send = useCallback(
+    async (command: string) => {
+      if (thread === undefined || tip === undefined) return
+      const stamped = usesTimestamps(thread.commands) ? stampCommand(command, nowInSeconds()) : command
+      const node: Node = await reply(refOf(thread.nodes[0]), refOf(tip), stamped)
+      add([node])
+      go(node.uri, true)
+    },
+    [thread, tip, reply, add]
+  )
+
+  if (thread === undefined || tip === undefined)
+    return failure ? (
+      <p role="alert">This record cannot be read from the network: {failure}</p>
+    ) : (
+      <p>Reading the game from the network…</p>
+    )
+
+  const before = thread.nodes.length > 1 ? thread.nodes[thread.nodes.length - 2] : undefined
+
+  return (
+    <>
+      {thread.refused && (
+        <p role="alert">
+          The record <code>{thread.refused.node.command}</code> is not a part of the game: {thread.refused.reason} The
+          page shows the game before that record.
+        </p>
+      )}
+      <Branches next={next} tips={tipsAfter(replies, threads, tip.uri)} threads={threads} here={thread} onGo={go} />
+      {match(phaseOf(thread))
+        .with('lobby', () => <Lobby thread={thread} onSend={send} />)
+        .with('playing', 'finished', () => (
+          <AtBoard
+            thread={thread}
+            onSend={send}
+            onBack={before && (() => go(before.uri))}
+            onForward={newcomer && (() => go(newcomer.uri))}
+          />
+        ))
+        .with('empty', () => <p role="alert">This record is not a game.</p>)
+        .exhaustive()}
+    </>
+  )
+}
+
+export const Game = () => {
+  const pathAtLoad = usePathname()
+  const uri = uriOfPath(useSyncExternalStore(watch, pathNow, () => pathAtLoad))
+  return uri === undefined ? (
+    <p role="alert">This address is not the address of a game record.</p>
+  ) : (
+    <GameAt uri={uri} />
+  )
+}

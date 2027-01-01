@@ -1,6 +1,7 @@
 import { describe, it, expect } from '../../testHelpers'
 import { initialState } from '../../state'
 import {
+  BuildingEnum,
   Clergy,
   GameState,
   GameStatusEnum,
@@ -11,6 +12,7 @@ import {
   Tile,
 } from '../../types'
 import { bathhouse, complete } from '../bathhouse'
+import { workContract } from '../../commands/workContract'
 
 describe('buildings/bathhouse', () => {
   const p0: Tableau = {
@@ -159,6 +161,40 @@ describe('buildings/bathhouse', () => {
       const s1 = { ...s0, players: [{ ...s0.players![0], penny: 0 }, ...s0.players!.slice(1)] }
       const s2 = bathhouse('Pn')(s1)!
       expect(s2).toBeUndefined()
+    })
+  })
+
+  describe('solo game', () => {
+    // https://github.com/philihp/kennerspiel/issues/504
+    const neutral: Tableau = {
+      ...p0,
+      color: PlayerColor.White,
+      clergy: ['LB2W', 'PRIW'] as Clergy[],
+      landscape: [
+        [[], [], ['P', 'G02', 'LB1W'], ['P', 'F23'], ['P'], ['P'], ['P', 'LW1'], [], []],
+        [[], [], ['P'], ['P'], ['P', 'LW2'], ['P'], ['P', 'LW3'], [], []],
+      ] as Tile[][],
+    }
+    const solo: GameState = {
+      ...s0,
+      config: { country: 'france', players: 1, length: 'long' },
+      players: [{ ...p0, penny: 3 }, neutral],
+    }
+
+    it('does not take back the clergy of the neutral player', () => {
+      const s1 = bathhouse('Pn')(solo)!
+      expect(s1.players![0].clergy).toStrictEqual(['LB1B', 'LB2B', 'PRIB'])
+      expect(s1.players![1]).toStrictEqual(neutral)
+    })
+
+    it('does not take back the clergy of the neutral player after a work contract', () => {
+      const s1 = workContract(BuildingEnum.Bathhouse, 'PnPn', true)(solo)!
+      expect(s1.players![1].clergy).toStrictEqual(['LB2W'])
+      const s2 = bathhouse('Pn')(s1)!
+      expect(s2.players![0]).toMatchObject({ penny: 0, book: 1, ceramic: 1 })
+      expect(s2.players![1]).toStrictEqual(s1.players![1])
+      expect(s2.players![1].landscape[0][2]).toStrictEqual(['P', 'G02', 'LB1W'])
+      expect(s2.players![1].landscape[0][3]).toStrictEqual(['P', 'F23', 'PRIW'])
     })
   })
 

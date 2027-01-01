@@ -722,7 +722,7 @@ Then: G12 for stone → F08/F17 if the heartland lacks coast/hillside; coast plo
 - **Wheel token:** trailing `Jo` harvests at the JOKER's value and resets the JOKER (good's own token preserved) — only when joker ≥ the good's value. Governs Clay Mound, Cloister Office, Farmyard, F14, G22. **Farmyard needs the explicit good:** `Gn`/`Sh`/`GnJo`/`ShJo`.
 - Some trailing tokens are conversion INPUTS, not wheel selectors (`USE G07 Pt` flips peat→coal) — read the dossier first.
 - **The bare-verb `""` completion is usually a NO-OP** — occupy the building, do nothing, action + clergyman wasted. Always pass explicit tokens. Known traps: `USE F23 Pn` (bare = no recall), `USE F32 Pn` (bare = no bonus), G19 needs paired sheep+straw.
-- Unaffordable-leaf signature: completions `[""]` with `partial_is_complete_command: false` = valid tile/verb, cannot afford — never "send it".
+- Unaffordable-leaf signature: completions `[]` with `partial_is_complete_command: false` = cannot afford or not legal — never "send it".
 - (g13, engine-verified) Farmyard joker forms are `JoSh` / `JoGn` (joker FIRST), not `ShJo`. Stone is `Sn` in payment strings (`USE F08 PtClShSn`). Settlement pieces are per-colour ids `SG1..SG5` / `SB1..` / `SR1..` (not `S01..`), e.g. `SETTLE SG3 -1 0 GnGnGnGnGnGnGn`.
 
 ## Castle protocols (verified sequences)
@@ -734,7 +734,7 @@ Energy earmark: SETTLE needs food AND energy IN HAND at the moment of the comman
 ## Engine quirks & suspected bugs (numbered; append new ones)
 
 1. **Phantom SETTLE legality:** `get_legal_moves` enumerates SETTLE completions even when no settle is active; the executor rejects. Truth: `bonus_actions` / `upcoming_turns[0].settle`.
-2. Empty-string completion + `partial_is_complete_command: false` = syntactically complete, semantically unverified.
+2. (fixed, #1748) An empty-string completion is only offered when the engine accepts the partial, so it always agrees with `partial_is_complete_command: true`.
 3. Post-rollback state is stale — re-fetch.
 4. `join_game` takes `instance`, not `instance_id`.
 5. Round Tower dwelling = 2 in current source (historical 9-bug fixed; Ireland-only).
@@ -753,7 +753,7 @@ Energy earmark: SETTLE needs food AND energy IN HAND at the moment of the comman
 18. (g13) When a Claude-controlled owner has only lay brothers home, the engine auto-answers an opponent's WORK_CONTRACT with the LB (no WITH_LAYBROTHER prompt reached the owner). With the prior home the owner is prompted. Plan on the auto-response stranding your last LB.
 19. (g13) With every clergy of a colour out at round start, the engine returns all of them before that colour's first action — no placement is consumed. `BUILD` still never needs clergy, and a fully-placed colour's only top-level completions are `CUT_PEAT FELL_TREES WORK_CONTRACT BUY_* CONVERT COMMIT`.
 20. (g13) **Final bonus round:** at the bonus turn every prior is recalled (lay brothers stay out) and `["USE"]` lists every building on all boards — a free use of any building, opponents' included (G28 = free settle). `upcoming_turns[*].bonus` marks these turns; the regular settle E follows them.
-21. (g13) **SETTLE drill tokenisation:** pass col and row as separate tokens (`["SETTLE","SG6","2","0"]`). A combined `"2 0"` token returns bogus completions (`["0","2"]`).
+21. (g13; fixed, #1748) **SETTLE drill tokenisation:** a combined `"2 0"` token and separate `"2","0"` tokens now give the same completions.
 22. (g13) **F40 Hospice's menu is the whole unbuilt display** (`G28 F29 F30 G34 F35 F36 G41` offered), so `USE F40` → `USE G28` is a settle without a Castle; chained from G01 when the prior sits on F40.
 
 ## Solo-mode mechanics

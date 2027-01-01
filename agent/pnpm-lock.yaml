@@ -8,7 +8,7 @@ importers:
 
   .:
     dependencies:
-      hathora-et-labora-game:
+      '@kennerspiel/ora':
         specifier: workspace:*
         version: link:../game
       pcg:

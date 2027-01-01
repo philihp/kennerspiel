@@ -3,8 +3,8 @@
 // reimplementation — so those modules stay independently testable and a second
 // game would get its own internal modules the same way.
 
-import type { GameState } from 'hathora-et-labora-game'
-import { encodeInto, featureSpec } from 'hathora-et-labora-game'
+import type { GameState } from '@kennerspiel/ora'
+import { encodeInto, featureSpec } from '@kennerspiel/ora'
 import { apply, replay, isTerminal, playerToMove, numPlayers, outcome as engineOutcome, scores } from '../engine'
 import type { Move } from '../engine'
 import { enumerateMoves, sampleMove } from '../moves'

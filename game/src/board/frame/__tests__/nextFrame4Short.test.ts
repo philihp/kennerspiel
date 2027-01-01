@@ -1,6 +1,11 @@
+import { keys, range, reduce } from 'ramda'
 import { describe, it, expect } from '../../../testHelpers'
 import { control } from '../../../control'
-import { GameCommandConfigParams, GameState, PlayerColor } from '../../../types'
+import { reducer } from '../../../reducer'
+import { initialState } from '../../../state'
+import { GameCommandConfigParams, GameState, GameStatusEnum, PlayerColor } from '../../../types'
+import { nextFrame } from '../../frame'
+import { nextFrame4Short } from '../nextFrame4Short'
 
 describe('board/frame/nextFrame4Short', () => {
   it('gives a nice flow', () => {
@@ -77,6 +82,51 @@ describe('board/frame/nextFrame4Short', () => {
       [8, 'G', false, false],
       [8, 'W', false, false],
       [8, 'R', false, true],
+      [8, 'B', false, true],
+      [8, 'G', false, true],
+      [8, 'W', false, true],
+      [9, 'R', false, false],
+      [9, 'B', false, false],
+      [9, 'G', false, false],
+      [9, 'W', false, false],
+      [9, 'R', false, false],
+      [10, 'B', false, false],
+      [10, 'G', false, false],
+      [10, 'W', false, false],
+      [10, 'R', false, false],
+      [10, 'B', false, false],
+      [11, 'G', false, false],
+      [11, 'W', false, false],
+      [11, 'R', false, false],
+      [11, 'B', false, false],
+      [11, 'G', false, false],
+      [12, 'W', false, false],
+      [12, 'R', false, false],
+      [12, 'B', false, false],
+      [12, 'G', false, false],
+      [12, 'W', false, false],
+      [12, 'R', true, false],
+      [12, 'B', true, false],
+      [12, 'G', true, false],
+      [12, 'W', true, false],
+      [12, 'R', false, true],
+      [12, 'B', false, true],
+      [12, 'G', false, true],
+      [12, 'W', false, true],
     ])
+  })
+
+  it('gets to the end of the game', () => {
+    const start = reduce(
+      (state: GameState, command: string) => reducer(state, command.split(' ')) as GameState,
+      initialState,
+      ['CONFIG 4 france short', 'START 42 R G B W']
+    )
+    const end = reduce(
+      (state: GameState) => nextFrame(state) as GameState,
+      start,
+      range(1, keys(nextFrame4Short).length)
+    )
+    expect(end.status).toBe(GameStatusEnum.FINISHED)
   })
 })

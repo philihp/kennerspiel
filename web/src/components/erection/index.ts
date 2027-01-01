@@ -1,4 +1,4 @@
-import { BuildingEnum, ErectionEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum, ErectionEnum } from '@kennerspiel/ora/dist/types'
 import { Farmyard } from './farmyard'
 import { match } from 'ts-pattern'
 import { createElement, ReactNode } from 'react'

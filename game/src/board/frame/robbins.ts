@@ -50,18 +50,20 @@ import { rotateRondelWithExpire } from './rotateRondel'
 
 type Letter = 'A' | 'B' | 'C' | 'D' | 'E'
 
-// the wheel position of each single-player letter. The arm crosses the letter
-// on the rotation where pointingBefore becomes this value.
-const SOLO_LETTER_POSITION: Record<Letter, number> = { A: 11, B: 2, C: 8, D: 12, E: 5 }
+// the rotation (1-based) on which the beam first moves past each single-player
+// letter. A settlement phase starts when the beam moves past a letter, so these
+// agree with the flow: the A, B, C, and D buildings enter on rotations 12, 16,
+// 22, and 26, which are the crossings A1, B2, C2, and D2.
+const FIRST_CROSSING: Record<Letter, number> = { A: 12, B: 3, C: 9, D: 13, E: 6 }
 
-// rotation number (1-based) of the nth time the arm crosses a letter
-export const crossing = (letter: Letter, nth: number): number => SOLO_LETTER_POSITION[letter] + 13 * (nth - 1)
+// rotation number (1-based) of the nth time the beam moves past a letter
+export const crossing = (letter: Letter, nth: number): number => FIRST_CROSSING[letter] + 13 * (nth - 1)
 
 // rotation number on which the grape and stone tokens enter (same as multi-player long)
 const GRAPE_ROTATION = 8
 const STONE_ROTATION = 13
 
-// builds when the arm crosses a letter, the same for normal and aggressive
+// builds when the beam moves past a letter, the same for normal and aggressive
 export const crossingSchedule: [number, SettlementRound][] = [
   [crossing('B', 1), SettlementRound.S],
   [crossing('E', 1), SettlementRound.S],
@@ -154,8 +156,8 @@ export const coverNeutralSpace = (landscape: Tile[][], covers: number): [number,
 
 // pick a random building of a type from the display, and put it on the neutral heartland.
 // with fallback, if no building of that type is left, pick from all of the display.
-export const neutralBuild =
-  (round: SettlementRound, fallback = false): StateReducer =>
+const buildOnNeutral =
+  (round: SettlementRound, fallback: boolean): StateReducer =>
   (state) => {
     if (state?.config === undefined || state.players?.[1] === undefined) return state
     // the last frame repeats after the game ends, so do not build again
@@ -176,6 +178,10 @@ export const neutralBuild =
       (s: GameState) => (empty ? s : assoc('neutralCovers', covers + 1, s))
     )(s1)
   }
+
+// marked, so that control() can tell the player about the build before it occurs
+export const neutralBuild = (round: SettlementRound, fallback = false): StateReducer =>
+  Object.assign(buildOnNeutral(round, fallback), { neutralBuild: true })
 
 const SETTLEMENT_INTRODUCTIONS = [introduceBuildings, introduceSettlements]
 

@@ -1,6 +1,6 @@
 # pnpm workspace root.
 #
-# `game` (published to npm as hathora-et-labora-game), `agent` (the MCTS
+# `game` (published to npm as @kennerspiel/ora), `agent` (the MCTS
 # self-play tooling), and `web` (the Next.js/Vercel app) are all members, so
 # both `agent` and `web` consume `game` via the `workspace:` protocol instead
 # of reaching across folder boundaries or pinning a published version.

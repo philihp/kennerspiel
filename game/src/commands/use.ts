@@ -248,7 +248,10 @@ export const complete =
         return [GameCommandEnum.USE]
       })
       .with([GameCommandEnum.USE], () => {
-        if (!isEmpty(state.frame!.usableBuildings)) return state.frame!.usableBuildings
+        if (!isEmpty(state.frame!.usableBuildings)) {
+          // the same rule as checkIfUseCanHappen, so that a used Cloister Garden or Cottage is not offered again
+          return without(state.frame!.unusableBuildings, state.frame!.usableBuildings)
+        }
         if (state.frame!.bonusRoundPlacement) {
           return pipe(
             map<Tableau, Tile[][]>((player) => player.landscape),

@@ -4,7 +4,7 @@ import { Modal } from '../modal'
 import { map } from 'ramda'
 import { match, P } from 'ts-pattern'
 import { TinyLandscape } from './tinyLandscape'
-import { LandEnum } from 'hathora-et-labora-game/dist/types'
+import { LandEnum } from '@kennerspiel/ora/dist/types'
 
 export const ModalBuyPlot = () => {
   const { state, setPartial, addPartial, controls } = useInstanceContext()

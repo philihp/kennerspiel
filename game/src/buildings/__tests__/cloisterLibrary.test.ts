@@ -130,7 +130,7 @@ describe('buildings/cloisterLibrary', () => {
       })
     })
 
-    it('can consume a nickel instead', () => {
+    it('converts a nickel to 5 pennies, and gives 2 back as change', () => {
       const s1 = {
         ...s0,
         players: [
@@ -146,10 +146,33 @@ describe('buildings/cloisterLibrary', () => {
       const s2 = cloisterLibrary('Ni')(s1)!
       expect(s2.players![0]).toMatchObject({
         nickel: 0,
-        penny: 0,
+        penny: 2,
         book: 3,
         meat: 0,
         wine: 0,
+      })
+    })
+
+    it('breaks a nickel when short of pennies', () => {
+      const s1 = {
+        ...s0,
+        players: [
+          {
+            ...s0.players![0],
+            nickel: 1,
+            penny: 0,
+            book: 0,
+          },
+          ...s0.players!.slice(1),
+        ],
+      }
+      const s2 = cloisterLibrary('PnPnPnBo')(s1)!
+      expect(s2.players![0]).toMatchObject({
+        nickel: 0,
+        penny: 2,
+        book: 2,
+        meat: 1,
+        wine: 1,
       })
     })
 
@@ -233,6 +256,24 @@ describe('buildings/cloisterLibrary', () => {
             book: 0,
             penny: 6,
             nickel: 0,
+            wine: 0,
+            whiskey: 0,
+          },
+          ...s0.players!.slice(1),
+        ],
+      }
+      const c0 = complete([])(s1)
+      expect(c0).toStrictEqual(['PnPnPnBo', 'PnPnPn', 'PnPnBo', 'PnPn', 'PnBo', 'Pn', ''])
+    })
+    it('player has only a nickel', () => {
+      const s1 = {
+        ...s0,
+        players: [
+          {
+            ...s0.players![0],
+            book: 0,
+            penny: 0,
+            nickel: 1,
             wine: 0,
             whiskey: 0,
           },

@@ -1,7 +1,7 @@
 import { useInstanceContext } from '@/context/InstanceContext'
 import Image from 'next/image'
 import { Farmyard } from './erection/farmyard'
-import { BuildingEnum, ErectionEnum } from 'hathora-et-labora-game/dist/types'
+import { BuildingEnum, ErectionEnum } from '@kennerspiel/ora/dist/types'
 import { FuelMerchant } from './erection/fuelMerchant'
 import { PeatCoalKiln } from './erection/peatCoalKiln'
 import { ErectionModal } from './erection/'

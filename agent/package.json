@@ -13,7 +13,7 @@
     "bench": "node --import tsx/esm src/cli/bench.ts"
   },
   "dependencies": {
-    "hathora-et-labora-game": "workspace:*",
+    "@kennerspiel/ora": "workspace:*",
     "pcg": "4.1.0",
     "ramda": "0.33.0"
   },

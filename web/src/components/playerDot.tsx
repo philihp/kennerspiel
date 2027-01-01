@@ -1,4 +1,4 @@
-import { PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { PlayerColor } from '@kennerspiel/ora/dist/types'
 import { match } from 'ts-pattern'
 import Dot from './dot'
 
