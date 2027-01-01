@@ -68,7 +68,7 @@ struct GameStoreTests {
         let game = store(service)
         await game.load()
         await game.choose("COMMIT")
-        service.refuse = .tool("That move is not legal.")
+        service.refuse = .refused("That move is not legal.")
         await game.send()
         #expect(game.message == "That move is not legal.")
         #expect(game.draft.command == "COMMIT")
