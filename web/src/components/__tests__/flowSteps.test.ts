@@ -42,6 +42,14 @@ d('components/flowSteps', () => {
     expect(titles).toStrictEqual([undefined, 'After the settlement phase', 'End of the bonus round'])
   })
 
+  test('accepts the flow of an older engine, which gives no events', () => {
+    const old = { ...turn({ round: 6, introduced: ['grape'] }), events: undefined } as unknown as Flower
+    expect(flowSteps([turn(), old]).map(({ title, events }) => ({ title, events }))).toStrictEqual([
+      { title: undefined, events: [] },
+      { title: 'End of round 5', events: [] },
+    ])
+  })
+
   test('uses the name of a good that has no symbol', () => {
     expect(incomeText({ stone: 1, nickel: 1 })).toBe('Each player gets 1 🪨 and 1 nickel')
   })

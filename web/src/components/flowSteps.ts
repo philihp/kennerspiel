@@ -39,8 +39,11 @@ export const incomeText = (income: Cost): string =>
     join(' and ')
   )(income)}`
 
+// an engine version from before this field does not give the events
+const eventsOf = (flower: Flower): FlowEvent[] => flower.events ?? []
+
 const isQuiet = (flower: Flower): boolean =>
-  isEmpty(flower.events) && isEmpty(flower.introduced) && isNil(flower.income)
+  isEmpty(eventsOf(flower)) && isEmpty(flower.introduced) && isNil(flower.income)
 
 const stepTitle = (before: Flower): string => {
   if (before.settle) return 'After the settlement phase'
@@ -48,9 +51,9 @@ const stepTitle = (before: Flower): string => {
   return `End of round ${before.round}`
 }
 
-const stepEvents = ({ income, events }: Flower): string[] => [
-  ...(income ? [incomeText(income)] : []),
-  ...map((event) => EVENT_TEXT[event], events),
+const stepEvents = (flower: Flower): string[] => [
+  ...(flower.income ? [incomeText(flower.income)] : []),
+  ...map((event) => EVENT_TEXT[event], eventsOf(flower)),
 ]
 
 // Put the turns in steps. A new step starts where something occurs automatically
