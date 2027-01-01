@@ -1,5 +1,5 @@
 import { describe as d, it as test, expect } from '../../testHelpers'
-import { PlayerColor } from 'hathora-et-labora-game/dist/types'
+import { PlayerColor } from '@kennerspiel/ora/dist/types'
 import { buildersLabel, otherBuilders } from '../otherBuilders'
 
 const { Red: R, Green: G, Blue: B } = PlayerColor
