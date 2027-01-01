@@ -1,5 +1,6 @@
 export { reducer } from './reducer'
 export { control, completions, scores } from './control'
+export { builders } from './builders'
 export { initialState } from './state'
 export {
   formatTimestamp,
