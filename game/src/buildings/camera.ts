@@ -23,7 +23,7 @@ export const complete = curry((partial: string[], state: GameState): string[] =>
       const { book = 0, ceramic = 0 } = view(activeLens(state), state)
       return map(
         (iterations) =>
-          `${stringRepeater(ResourceEnum.Straw, iterations)}${stringRepeater(ResourceEnum.Wood, iterations)}`,
+          `${stringRepeater(ResourceEnum.Book, iterations)}${stringRepeater(ResourceEnum.Ceramic, iterations)}`,
         reverse(range(0, 1 + Math.min(book, ceramic, 2)))
       )
     })

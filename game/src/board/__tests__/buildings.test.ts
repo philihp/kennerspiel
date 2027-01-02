@@ -164,6 +164,9 @@ describe('build/buildings', () => {
     it('has appropriate building materials for Winery', () => {
       expect(costForBuilding(BuildingEnum.Winery)).toStrictEqual({ clay: 2, straw: 2 })
     })
+    it('has appropriate building materials for Whiskey Distillery', () => {
+      expect(costForBuilding(BuildingEnum.WhiskeyDistillery)).toStrictEqual({ clay: 2, straw: 2 })
+    })
     it('has appropriate building materials for Grapevine B', () => {
       expect(costForBuilding(BuildingEnum.GrapevineB)).toStrictEqual({ wood: 1 })
     })

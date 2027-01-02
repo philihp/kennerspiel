@@ -64,6 +64,7 @@ export const costForBuilding = (building: BuildingEnum): Cost =>
     .with(BuildingEnum.DruidsHouse, () => ({ clay: 1, stone: 1 }))
     .with(BuildingEnum.Scriptorium, () => ({ wood: 1, straw: 1 }))
     .with(BuildingEnum.Alehouse, () => ({ wood: 1, stone: 1 }))
+    .with(BuildingEnum.WhiskeyDistillery, () => ({ clay: 2, straw: 2 }))
     .with(BuildingEnum.Locutory, () => ({ wood: 3, clay: 2 }))
     .with(BuildingEnum.Chapel, () => ({ clay: 3, stone: 3 }))
     .with(BuildingEnum.Portico, () => ({ clay: 2 }))
