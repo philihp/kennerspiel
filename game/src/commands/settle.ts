@@ -1,4 +1,4 @@
-import { filter, pipe, view } from 'ramda'
+import { filter, isEmpty, pipe, view } from 'ramda'
 import { P, match } from 'ts-pattern'
 import { addErectionAtLandscape } from '../board/erections'
 import { clearNeutralBuildingPhase, onlyViaBonusActions } from '../board/frame'
@@ -6,14 +6,7 @@ import { checkLandscapeFree, checkLandTypeMatches, erectableLocations, erectable
 import { activeLens, payCost, withActivePlayer } from '../board/player'
 import { costEnergy, costFood, parseResourceParam, settlementCostOptions } from '../board/resource'
 import { costForSettlement } from '../board/settlements'
-import {
-  Cost,
-  GameCommandEnum,
-  GameCommandSettleParams,
-  GameState,
-  SettlementEnum,
-  StateReducer,
-} from '../types'
+import { Cost, GameCommandEnum, GameCommandSettleParams, GameState, SettlementEnum, StateReducer } from '../types'
 
 const payForSettlement = (settlement: SettlementEnum, resources: Cost) =>
   withActivePlayer(
@@ -69,7 +62,12 @@ export const complete =
               const playerFood = costFood(player)
               const playerEnergy = costEnergy(player)
               const { food: requiredFood, energy: requiredEnergy } = costForSettlement(settlement)
-              return playerFood >= requiredFood && playerEnergy >= requiredEnergy
+              return (
+                playerFood >= requiredFood &&
+                playerEnergy >= requiredEnergy &&
+                // and there is a space for it
+                !isEmpty(erectableLocations(settlement, player))
+              )
             },
             view(activeLens(state), state).settlements
           )

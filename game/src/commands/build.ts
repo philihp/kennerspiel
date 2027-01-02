@@ -1,4 +1,4 @@
-import { pipe, view, filter, always, any, concat, append, intersection, map, join } from 'ramda'
+import { pipe, view, filter, always, any, concat, append, intersection, isEmpty, map, join } from 'ramda'
 import { P, match } from 'ts-pattern'
 import { costForBuilding, removeBuildingFromUnbuilt } from '../board/buildings'
 import { addErectionAtLandscape } from '../board/erections'
@@ -100,11 +100,12 @@ export const complete =
         })
         .with(
           [GameCommandEnum.BUILD],
-          // return all buildings we have the resources for
+          // return all buildings we have the resources for, and a space for
           always(
             filter(
               (building: BuildingEnum): boolean =>
-                state.frame!.neutralBuildingPhase || !!payCost(costForBuilding(building))(player),
+                state.frame!.neutralBuildingPhase ||
+                (!!payCost(costForBuilding(building))(player) && !isEmpty(erectableLocations(building, player))),
               state.buildings!
             )
           )
