@@ -1,0 +1,759 @@
+{
+  "codes": {
+    "P": "plains",
+    "H": "hillside",
+    "C": "coast",
+    "W": "water",
+    "M": "mountain",
+    ".": "below-mountain",
+    "LFO": "LFO",
+    "LMO": "LMO",
+    "LR1": "L1",
+    "LG1": "L1",
+    "LB1": "L1",
+    "LW1": "L1",
+    "LR2": "L2",
+    "LG2": "L2",
+    "LB2": "L2",
+    "LW2": "L2",
+    "LR3": "L3",
+    "LG3": "L3",
+    "LB3": "L3",
+    "LW3": "L3",
+    "G01": "G01",
+    "I03": "I03",
+    "F21": "F21",
+    "F09": "F09",
+    "G02": "G02",
+    "F04": "F04",
+    "F05": "F05",
+    "G07": "G07",
+    "F08": "F08",
+    "G12": "G12",
+    "G22": "G22",
+    "F29": "G22",
+    "G26": "G26",
+    "F24": "F24",
+    "G28": "G28",
+    "I11": "I11",
+    "SR1": "S1",
+    "SG1": "S1",
+    "SB1": "S1",
+    "SW1": "S1",
+    "F03": "F03",
+    "I04": "I04",
+    "I05": "I05",
+    "G06": "G06",
+    "I08": "I08",
+    "I09": "I09",
+    "F10": "F10",
+    "I10": "I10",
+    "F11": "F11",
+    "G13": "G13",
+    "F14": "F14",
+    "F31": "F14",
+    "I14": "I14",
+    "F15": "F15",
+    "I15": "I15",
+    "G16": "G16",
+    "F17": "F17",
+    "I17": "I17",
+    "G18": "G18",
+    "G19": "G19",
+    "F20": "F20",
+    "I20": "I20",
+    "I21": "I21",
+    "F23": "F23",
+    "I23": "I23",
+    "I24": "I24",
+    "F25": "F25",
+    "I25": "I25",
+    "F27": "F27",
+    "I27": "I27",
+    "I29": "I29",
+    "F30": "F30",
+    "I30": "I30",
+    "I31": "I31",
+    "F32": "F32",
+    "I32": "I32",
+    "F33": "F33",
+    "I33": "I33",
+    "G34": "G34",
+    "F35": "F35",
+    "I35": "I35",
+    "F36": "F36",
+    "I36": "I36",
+    "F37": "F37",
+    "I37": "I37",
+    "F38": "F38",
+    "I38": "I38",
+    "G39": "G39",
+    "F40": "F40",
+    "I40": "I40",
+    "G41": "G41",
+    "SR2": "S2",
+    "SG2": "S2",
+    "SB2": "S2",
+    "SW2": "S2",
+    "SR3": "S3",
+    "SG3": "S3",
+    "SB3": "S3",
+    "SW3": "S3",
+    "SR4": "S4",
+    "SG4": "S4",
+    "SB4": "S4",
+    "SW4": "S4",
+    "SR5": "S5",
+    "SG5": "S5",
+    "SB5": "S5",
+    "SW5": "S5"
+  },
+  "tiles": {
+    "plains": {
+      "name": "Plains",
+      "kind": "terrain",
+      "height": 0.45
+    },
+    "hillside": {
+      "name": "Hillside",
+      "kind": "terrain",
+      "height": 0.45
+    },
+    "coast": {
+      "name": "Coast",
+      "kind": "terrain",
+      "height": 0.06
+    },
+    "water": {
+      "name": "Water",
+      "kind": "terrain",
+      "height": 0
+    },
+    "mountain": {
+      "name": "Mountain",
+      "kind": "terrain",
+      "height": 1.05
+    },
+    "below-mountain": {
+      "name": "Below the mountain",
+      "kind": "terrain",
+      "height": 0.56
+    },
+    "boat": {
+      "name": "Fishing boat",
+      "kind": "overlay",
+      "height": 0.32
+    },
+    "lane": {
+      "name": "Lane",
+      "kind": "overlay"
+    },
+    "wall-nw": {
+      "name": "Cloister wall, upper left edge",
+      "kind": "overlay"
+    },
+    "wall-ne": {
+      "name": "Cloister wall, upper right edge",
+      "kind": "overlay"
+    },
+    "wall-se": {
+      "name": "Cloister wall, lower right edge",
+      "kind": "overlay"
+    },
+    "wall-sw": {
+      "name": "Cloister wall, lower left edge",
+      "kind": "overlay"
+    },
+    "LFO": {
+      "name": "Forest",
+      "kind": "feature",
+      "on": "plains",
+      "height": 0.45
+    },
+    "LMO": {
+      "name": "Moor",
+      "kind": "feature",
+      "on": "plains",
+      "height": 0.11
+    },
+    "L1": {
+      "name": "Clay Mound",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.36,
+      "door": [0.66, 0.76],
+      "cloister": false
+    },
+    "L2": {
+      "name": "Farmyard",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.5,
+      "door": [0.4, 0.76],
+      "cloister": false
+    },
+    "L3": {
+      "name": "Cloister Office",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.92,
+      "door": [0.42, 0.76],
+      "cloister": true
+    },
+    "G01": {
+      "name": "Priory",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.72,
+      "door": [0.528, 0.76],
+      "cloister": true
+    },
+    "I03": {
+      "name": "Granary",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.66,
+      "door": [0.49, 0.76],
+      "cloister": true
+    },
+    "F21": {
+      "name": "Winery",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.58,
+      "door": [0.37, 0.76],
+      "cloister": false
+    },
+    "F09": {
+      "name": "Cloister Garden",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.3,
+      "door": [0.5, 0.76],
+      "cloister": true
+    },
+    "G02": {
+      "name": "Cloister Courtyard",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.37,
+      "door": [0.6, 0.76],
+      "cloister": true
+    },
+    "F04": {
+      "name": "Windmill",
+      "kind": "building",
+      "on": "hillside",
+      "height": 0.98,
+      "door": [0.455, 0.76],
+      "cloister": false
+    },
+    "F05": {
+      "name": "Bakery",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.56,
+      "door": [0.355, 0.76],
+      "cloister": false
+    },
+    "G07": {
+      "name": "Peat Coal Kiln",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.55,
+      "door": [0.54, 0.76],
+      "cloister": false
+    },
+    "F08": {
+      "name": "Market",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.38,
+      "door": [0.5, 0.76],
+      "cloister": false
+    },
+    "G12": {
+      "name": "Stone Merchant",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.46,
+      "door": [0.5, 0.76],
+      "cloister": false
+    },
+    "G22": {
+      "name": "Quarry",
+      "kind": "building",
+      "on": "mountain",
+      "height": 0.62,
+      "door": [0.62, 0.76],
+      "cloister": false
+    },
+    "G26": {
+      "name": "Shipyard",
+      "kind": "building",
+      "on": "coast",
+      "height": 0.46,
+      "door": [0.28, 0.76],
+      "cloister": false
+    },
+    "F24": {
+      "name": "Cloister Church",
+      "kind": "building",
+      "on": "plains",
+      "height": 1.2,
+      "door": [0.495, 0.76],
+      "cloister": true
+    },
+    "G28": {
+      "name": "Castle",
+      "kind": "building",
+      "on": "hillside",
+      "height": 0.85,
+      "door": [0.48, 0.76],
+      "cloister": false
+    },
+    "I11": {
+      "name": "Houseboat",
+      "kind": "building",
+      "on": "water",
+      "height": 0.53,
+      "door": [0.5, 0.76],
+      "cloister": false
+    },
+    "S1": {
+      "name": "Shanty Town",
+      "kind": "settlement",
+      "on": "plains",
+      "height": 0.34,
+      "door": [0.46, 0.76]
+    },
+    "F03": {
+      "name": "Grain Storage",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.56,
+      "door": [0.45, 0.76],
+      "cloister": false
+    },
+    "I04": {
+      "name": "Malthouse",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.52,
+      "door": [0.39, 0.76],
+      "cloister": false
+    },
+    "I05": {
+      "name": "Brewery",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.5,
+      "door": [0.41, 0.76],
+      "cloister": false
+    },
+    "G06": {
+      "name": "Fuel Merchant",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.52,
+      "door": [0.32, 0.76],
+      "cloister": false
+    },
+    "I08": {
+      "name": "False Lighthouse",
+      "kind": "building",
+      "on": "coast",
+      "height": 0.72,
+      "door": [0.37, 0.76],
+      "cloister": false
+    },
+    "I09": {
+      "name": "Spinning Mill",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.48,
+      "door": [0.42, 0.76],
+      "cloister": false
+    },
+    "F10": {
+      "name": "Carpentry",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.46,
+      "door": [0.25, 0.76],
+      "cloister": false
+    },
+    "I10": {
+      "name": "Cottage",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.54,
+      "door": [0.36, 0.76],
+      "cloister": false
+    },
+    "F11": {
+      "name": "Harbor Promenade",
+      "kind": "building",
+      "on": "coast",
+      "height": 0.5,
+      "door": [0.34, 0.76],
+      "cloister": false
+    },
+    "G13": {
+      "name": "Builders' Market",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.48,
+      "door": [0.26, 0.76],
+      "cloister": false
+    },
+    "F14": {
+      "name": "Grapevine",
+      "kind": "building",
+      "on": "hillside",
+      "height": 0.44,
+      "door": [0.5, 0.76],
+      "cloister": false
+    },
+    "I14": {
+      "name": "Sacred Site",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.32,
+      "door": [0.34, 0.76],
+      "cloister": false
+    },
+    "F15": {
+      "name": "Financed Estate",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.5,
+      "door": [0.275, 0.76],
+      "cloister": false
+    },
+    "I15": {
+      "name": "Druid's House",
+      "kind": "building",
+      "on": "hillside",
+      "height": 0.42,
+      "door": [0.5, 0.76],
+      "cloister": false
+    },
+    "G16": {
+      "name": "Cloister Chapter House",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.5,
+      "door": [0.45, 0.76],
+      "cloister": true
+    },
+    "F17": {
+      "name": "Cloister Library",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.58,
+      "door": [0.45, 0.76],
+      "cloister": true
+    },
+    "I17": {
+      "name": "Scriptorium",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.54,
+      "door": [0.41, 0.76],
+      "cloister": true
+    },
+    "G18": {
+      "name": "Cloister Workshop",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.46,
+      "door": [0.275, 0.76],
+      "cloister": true
+    },
+    "G19": {
+      "name": "Slaughterhouse",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.45,
+      "door": [0.43, 0.76],
+      "cloister": false
+    },
+    "F20": {
+      "name": "Inn",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.62,
+      "door": [0.345, 0.76],
+      "cloister": false
+    },
+    "I20": {
+      "name": "Alehouse",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.6,
+      "door": [0.33, 0.76],
+      "cloister": false
+    },
+    "I21": {
+      "name": "Whiskey Distillery",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.48,
+      "door": [0.43, 0.76],
+      "cloister": false
+    },
+    "F23": {
+      "name": "Bathhouse",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.46,
+      "door": [0.43, 0.76],
+      "cloister": true
+    },
+    "I23": {
+      "name": "Locutory",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.49,
+      "door": [0.43, 0.76],
+      "cloister": true
+    },
+    "I24": {
+      "name": "Chapel",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.62,
+      "door": [0.45, 0.76],
+      "cloister": true
+    },
+    "F25": {
+      "name": "Chamber of Wonders",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.56,
+      "door": [0.45, 0.76],
+      "cloister": false
+    },
+    "I25": {
+      "name": "Portico",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.5,
+      "door": [0.44, 0.76],
+      "cloister": true
+    },
+    "F27": {
+      "name": "Palace",
+      "kind": "building",
+      "on": "hillside",
+      "height": 0.62,
+      "door": [0.45, 0.76],
+      "cloister": false
+    },
+    "I27": {
+      "name": "Grand Manor",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.58,
+      "door": [0.44, 0.76],
+      "cloister": false
+    },
+    "I29": {
+      "name": "Forest Hut",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.44,
+      "door": [0.44, 0.76],
+      "cloister": false
+    },
+    "F30": {
+      "name": "Town Estate",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.62,
+      "door": [0.44, 0.76],
+      "cloister": false
+    },
+    "I30": {
+      "name": "Refectory",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.54,
+      "door": [0.3, 0.76],
+      "cloister": true
+    },
+    "I31": {
+      "name": "Coal Harbor",
+      "kind": "building",
+      "on": "coast",
+      "height": 0.36,
+      "door": [0.29, 0.76],
+      "cloister": false
+    },
+    "F32": {
+      "name": "Calefactory",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.62,
+      "door": [0.69, 0.76],
+      "cloister": true
+    },
+    "I32": {
+      "name": "Filial Church",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.76,
+      "door": [0.28, 0.76],
+      "cloister": true
+    },
+    "F33": {
+      "name": "Shipping Company",
+      "kind": "building",
+      "on": "coast",
+      "height": 0.6,
+      "door": [0.32, 0.76],
+      "cloister": false
+    },
+    "I33": {
+      "name": "Cooperage",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.42,
+      "door": [0.5, 0.76],
+      "cloister": false
+    },
+    "G34": {
+      "name": "Sacristy",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.46,
+      "door": [0.435, 0.76],
+      "cloister": true
+    },
+    "F35": {
+      "name": "Forger's Workshop",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.46,
+      "door": [0.5, 0.76],
+      "cloister": false
+    },
+    "I35": {
+      "name": "Round Tower",
+      "kind": "building",
+      "on": "hillside",
+      "height": 0.82,
+      "door": [0.47, 0.76],
+      "cloister": false
+    },
+    "F36": {
+      "name": "Pilgrimage Site",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.54,
+      "door": [0.36, 0.76],
+      "cloister": false
+    },
+    "I36": {
+      "name": "Camera",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.46,
+      "door": [0.49, 0.76],
+      "cloister": true
+    },
+    "F37": {
+      "name": "Dormitory",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.56,
+      "door": [0.23, 0.76],
+      "cloister": true
+    },
+    "I37": {
+      "name": "Bulwark",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.54,
+      "door": [0.63, 0.76],
+      "cloister": false
+    },
+    "F38": {
+      "name": "Printing Office",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.64,
+      "door": [0.31, 0.76],
+      "cloister": false
+    },
+    "I38": {
+      "name": "Festival Ground",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.52,
+      "door": [0.46, 0.76],
+      "cloister": false
+    },
+    "G39": {
+      "name": "Estate",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.72,
+      "door": [0.29, 0.76],
+      "cloister": false
+    },
+    "F40": {
+      "name": "Hospice",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.7,
+      "door": [0.46, 0.76],
+      "cloister": true
+    },
+    "I40": {
+      "name": "Guesthouse",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.56,
+      "door": [0.24, 0.76],
+      "cloister": false
+    },
+    "G41": {
+      "name": "House of the Brotherhood",
+      "kind": "building",
+      "on": "plains",
+      "height": 0.72,
+      "door": [0.46, 0.76],
+      "cloister": true
+    },
+    "S2": {
+      "name": "Farming Village",
+      "kind": "settlement",
+      "on": "plains",
+      "height": 0.42,
+      "door": [0.39, 0.76]
+    },
+    "S3": {
+      "name": "Market Town",
+      "kind": "settlement",
+      "on": "plains",
+      "height": 0.56,
+      "door": [0.56, 0.76]
+    },
+    "S4": {
+      "name": "Fishing Village",
+      "kind": "settlement",
+      "on": "coast",
+      "height": 0.44,
+      "door": [0.35, 0.76]
+    },
+    "S5": {
+      "name": "Artists' Colony",
+      "kind": "settlement",
+      "on": "plains",
+      "height": 0.42,
+      "door": [0.5, 0.76]
+    }
+  }
+}
