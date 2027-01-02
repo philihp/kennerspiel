@@ -1,9 +1,10 @@
 'use client'
 
-import { memo, RefObject, useEffect, useRef } from 'react'
+import { memo, RefObject, useEffect, useMemo, useRef } from 'react'
 import { chain, filter, map, range, reduce } from 'ramda'
 import { Cell, centreOf, neighboursOf, TILE_HEIGHT, TILE_WIDTH, Town, wallsOf } from './layout'
 import { infoOf, isPrior, seatOfClergy, tileOfLand } from './info'
+import { pointOf, Prop, Scenery, sceneryOf } from './scenery'
 import classes from './town.module.css'
 
 // The drawing of the town: the ground of all cells, then the objects of all cells, in the draw order of the layout.
@@ -67,7 +68,7 @@ export const Ground = memo(({ town, lod, ids }: Sprites & { town: Town }) => (
           <Tile lod={lod} ids={ids} id="lane" layer="ground" cell={cell} />
         </g>
       ),
-      filter((cell: Cell) => cell.land === 'P' && !isCloisterAt(town)(cell.col, cell.row), town.cells)
+      filter((cell: Cell) => cell.land === 'P' && !isWild(cell) && !isCloisterAt(town)(cell.col, cell.row), town.cells)
     )}
     {map(
       (cell: Cell) => (
@@ -118,10 +119,43 @@ const Sign = ({ cell, name }: { cell: Cell; name: string }) => {
   )
 }
 
+// The land of an empty cell: a surface and the plants and stones that the place of the cell gives. The far level of
+// detail has no small plants.
+const Land = ({ lod, ids, cell, scenery }: Sprites & { cell: Cell; scenery?: Scenery }) => {
+  const made = scenery !== undefined && ids.has(`t${lod}-prop-oak-0-object`)
+  const [cx, cy] = centreOf(cell)
+  // water has no object: a boat shows only next to a settlement (see hasBoat)
+  if (cell.land === 'W') return null
+  return (
+    <>
+      <Tile lod={lod} ids={ids} id={made ? scenery.surface : tileOfLand(cell.land)} layer="object" cell={cell} />
+      {made &&
+        map(
+          (prop: Prop) => {
+            const [x, y] = pointOf(cell, scenery.surface, prop)
+            return (
+              <use
+                key={`${prop.x},${prop.y}`}
+                href={`#t${lod}-prop-${prop.name}-object`}
+                transform={`translate(${cx + x} ${cy + y}) scale(${prop.scale}) translate(${-ANCHOR[0]} ${-ANCHOR[1]})`}
+              />
+            )
+          },
+          filter(({ small }: Prop) => lod > 0 || !small, scenery.props)
+        )}
+    </>
+  )
+}
+
 type ObjectsProps = Sprites & { town: Town; colours: string[]; fresh: Set<string> }
 
 export const Objects = memo(({ town, lod, ids, colours, fresh }: ObjectsProps) => {
   const isCloister = isCloisterAt(town)
+  const sceneries = useMemo(() => {
+    const byKey = new Map(map((cell): [string, Cell] => [keyOf(cell), cell], town.cells))
+    const near = (col: number, row: number) => byKey.get(`${col},${row}`)
+    return new Map(map((cell): [string, Scenery | undefined] => [keyOf(cell), sceneryOf(cell, near)], town.cells))
+  }, [town])
   return (
     <g>
       {map((cell) => {
@@ -135,7 +169,7 @@ export const Objects = memo(({ town, lod, ids, colours, fresh }: ObjectsProps) =
             style={isWild(cell) ? undefined : { color: colours[cell.pi ?? 0] }}
           >
             {map(wall, before)}
-            {info === undefined && <Tile lod={lod} ids={ids} id={tileOfLand(cell.land)} layer="object" cell={cell} />}
+            {info === undefined && <Land lod={lod} ids={ids} cell={cell} scenery={sceneries.get(keyOf(cell))} />}
             {hasBoat(town, cell) && <Tile lod={lod} ids={ids} id="boat" layer="object" cell={cell} />}
             {info !== undefined && info.tile !== undefined && (
               <Tile lod={lod} ids={ids} id={info.tile} layer="object" cell={cell} />
