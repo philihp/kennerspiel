@@ -119,6 +119,15 @@ export const oncePerFrame = (command: GameCommandEnum): StateReducer =>
 
 export const clearNeutralBuildingPhase: StateReducer = withFrame(assoc('neutralBuildingPhase', false))
 
+// The end of the neutral building phase also ends the work contract with the neutral prior. Without
+// this, the buildings of that phase stay in usableBuildings, and USE is offered for buildings that
+// are not on the landscape of the player.
+export const endNeutralBuildingPhase: StateReducer = withFrame((frame) =>
+  frame.neutralBuildingPhase
+    ? { ...frame, neutralBuildingPhase: false, usableBuildings: [], nextUse: NextUseClergy.Any }
+    : frame
+)
+
 export const setFrameToAllowFreeUsage = (building: BuildingEnum[]): StateReducer =>
   withFrame((frame) => ({
     ...frame,
