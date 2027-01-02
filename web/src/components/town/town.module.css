@@ -120,8 +120,9 @@
 /* the plans row and the turn */
 .tray { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; border-width: 1px 0 0 0; padding: 4px 8px 6px; }
 .tray h2 { font-size: 13px; margin: 0 0 2px; font-weight: normal; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-height: 36px; }
-.row { display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
-.closed .row { display: none; }
+/* the plans row slides away when the user hides it */
+.row { display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; max-height: 120px; transition: max-height 0.3s ease, opacity 0.25s ease; }
+.closed .row { max-height: 0; opacity: 0; visibility: hidden; transition: max-height 0.3s ease, opacity 0.25s ease, visibility 0s 0.3s; }
 .plan { flex: none; width: 92px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; filter: grayscale(0.75) sepia(0.6) brightness(1.02); }
 .plan:hover, .chosen { background: rgba(255, 255, 255, 0.7); filter: none; }
 .plan svg { display: block; width: 92px; height: 104px; }
@@ -165,5 +166,5 @@ button.choice { cursor: pointer; background: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pop, .overlay, .mark.pick, .strong::before, .pointers .pointer { animation: none; }
-  .more, .wheel, .listFrame { transition: none; }
+  .more, .wheel, .listFrame, .row, .closed .row { transition: none; }
 }
