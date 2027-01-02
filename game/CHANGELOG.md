@@ -2,9 +2,25 @@
 
 ## [Unreleased]
 
+## [0.23.0] - 2027-01-02
+
+A game that names `kennerspiel/ora@0.22.0` can replay differently with this version: the Automa builds other buildings.
+
+### Added
+- The action of the Loamy Landscape promo card (#2245)
+- The state tells the players what occurs at the end of each round (#2247)
+
 ### Fixed
+- The Automa builds when the beam passes the letter of a building, and its moves are shown (#2248)
+- The solo neutral player cannot build over an occupied building (#2242)
+- The 4-player short game ends after settlement D (#2263)
 - `completions()` and `control()` only offer `''` when the reducer accepts the partial (#1748)
 - A coordinate pair in one token, such as `'3 1'`, counts as a col and a row in a partial (#1748)
+
+## [0.22.0] - 2027-01-01
+
+### Changed
+- The package is now `@kennerspiel/ora` (it was `hathora-et-labora-game`) (#2265)
 
 ## [0.21.2] - 2026-07-02
 

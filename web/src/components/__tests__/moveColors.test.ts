@@ -1,7 +1,7 @@
 import { describe as d, it as test, expect } from '../../testHelpers'
 import { last } from 'ramda'
 import { PlayerColor } from '@kennerspiel/ora/dist/types'
-import { gameStates, moveColors } from '../moveColors'
+import { gameStates, gameStatesWith, moveColors } from '../moveColors'
 
 d('moveColors', () => {
   test('gives no colors before the game starts', () =>
@@ -31,4 +31,24 @@ d('moveColors', () => {
       PlayerColor.White,
       PlayerColor.White,
     ]))
+
+  test('gives undefined states after a refused command, and does not throw', () => {
+    const states = gameStates(['CONFIG 1 france long', 'START 69979 W', 'BUILD G99 9 9', 'COMMIT', 'NOT_A_COMMAND'])
+    expect(states).toHaveLength(6)
+    expect(states[2]).toBeDefined()
+    expect(states.slice(3)).toStrictEqual([undefined, undefined, undefined])
+  })
+
+  test('replays with the reducer that it is given', () => {
+    const seen: string[][] = []
+    const reduce = (state: unknown, command: string[]) => {
+      seen.push(command)
+      return state as ReturnType<typeof gameStates>[number]
+    }
+    gameStatesWith(reduce)(['CONFIG 1 france long', 'START 69979 W'])
+    expect(seen).toStrictEqual([
+      ['CONFIG', '1', 'france', 'long'],
+      ['START', '69979', 'W'],
+    ])
+  })
 })

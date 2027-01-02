@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react'
 import { parseAtUri } from '@/atproto/records'
 import { canMove, Seat, Thread } from '@/atproto/thread'
 import { automaMoves } from '@/components/automaMoves'
-import { gameStates, moveColors } from '@/components/moveColors'
+import { gameStatesWith, moveColors } from '@/components/moveColors'
 import { useAtprotoContext } from '@/context/AtprotoContext'
 import { InstanceContext, InstanceContextType } from '@/context/InstanceContext'
 import { engineColorToEntrantColor } from '@/mcp/engine'
@@ -54,11 +54,12 @@ export const AtBoard = ({ thread, onSend, onBack, onForward }: Props) => {
   const partial = equals(draft.base, commands) ? draft.partial : NO_PARTIAL
   const setPartial = (next: string[]) => setDraft({ base: commands, partial: next })
 
-  const states = useMemo(() => gameStates(commands), [commands])
+  // the engine of the rules of this game (see engines.ts). A game that started has one: the judge sets it first.
+  // All the states come from it: the engine of this repository can refuse a move that the rules of the game accept
+  const engine = thread.engine as Engine
+  const states = useMemo(() => gameStatesWith(engine.reducer, engine.initialState)(commands), [engine, commands])
   const colors = useMemo(() => moveColors(states), [states])
   const automa = useMemo(() => automaMoves(states), [states])
-  // the engine of the rules of this game (see engines.ts). A game that started has one: the judge sets it first.
-  const engine = thread.engine as Engine
   const controls = useMemo(() => engine.control(state, partial), [engine, state, partial])
 
   const [first] = nodes
