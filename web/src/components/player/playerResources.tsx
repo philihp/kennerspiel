@@ -137,7 +137,7 @@ export const PlayerResources = ({
   ].join('')
 
   return (
-    <div style={{ margin: 10 }}>
+    <div style={{ margin: 10, isolation: 'isolate' }}>
       {/* Construction stuff */}
       <Times n={clay} id={ResourceEnum.Clay} />
       <Times n={wood} id={ResourceEnum.Wood} />
