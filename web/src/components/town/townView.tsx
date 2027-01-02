@@ -776,7 +776,7 @@ const Town = ({ state, onCards }: TownProps) => {
           aria-expanded={showWheel === 'on'}
           onClick={flip(showWheel, setShowWheel)}
         >
-          Wheel
+          Rondel
         </button>
         <button type="button" className={names(classes.glass, classes.pill)} onClick={onCards}>
           Card view
@@ -800,6 +800,7 @@ const Town = ({ state, onCards }: TownProps) => {
       </div>
       <WheelPanel
         open={showWheel === 'on'}
+        round={frame.settlementRound}
         districts={state.districtPurchasePrices ?? []}
         plots={state.plotPurchasePrices ?? []}
       />

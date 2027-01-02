@@ -89,6 +89,9 @@
 .wheel.open { transform: none; opacity: 1; pointer-events: auto; }
 .wheel > svg { float: none !important; display: block; width: min(340px, 80vw) !important; height: min(340px, 80vw) !important; }
 .wheel { max-height: calc(100% - 64px); overflow-y: auto; }
+/* the settlement round that comes next keeps its colour, the other rounds are lighter */
+.wheel [id^='settlement-'] { opacity: 0.3; }
+.wheel[data-next='a'] [id='settlement-a'], .wheel[data-next='b'] [id='settlement-b'], .wheel[data-next='c'] [id='settlement-c'], .wheel[data-next='d'] [id='settlement-d'], .wheel[data-next='e'] [id='settlement-e'] { opacity: 1; }
 .stacks { display: flex; gap: 8px; width: min(340px, 80vw); margin-top: 6px; }
 .stack { flex: 1; margin: 0; }
 .stack figcaption { font-weight: bold; font-size: 15px; padding: 0 4px; }

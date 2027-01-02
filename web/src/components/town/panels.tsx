@@ -183,6 +183,8 @@ export const Lists = ({ moves, steps, showMoves, showFuture, onMoves, onFuture, 
 // The prices of the land that is left, as a stack of cards: the next card is at the front with its picture, and each
 // later card shows its price above it.
 const STEP = 19
+// the room around the cards for their shadow: the same soft shadow as the wheel picture has
+const EDGE = 9
 // the soft lines of the picture of the production wheel
 const SOFT = '#b3b3b3'
 const CARD = { w: 136, h: 108 }
@@ -281,12 +283,18 @@ const PriceStack = ({ kind, prices }: { kind: 'district' | 'plot'; prices: numbe
       <figcaption>
         {title} <small>{prices.length} left</small>
       </figcaption>
-      <svg viewBox={`0 0 ${CARD.w + 8} ${CARD.h + 8 * STEP + 8}`} role="img" aria-label={said}>
+      <svg viewBox={`0 0 ${CARD.w + 2 * EDGE} ${CARD.h + 8 * STEP + 2 * EDGE}`} role="img" aria-label={said}>
+        <defs>
+          <filter id={`${kind}-shadow`} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" />
+          </filter>
+        </defs>
         {indexed((price, index) => {
           // the last card is drawn first, at the back and at the top
           const back = behind - index
           return (
-            <g key={index} transform={`translate(4 ${4 + index * STEP})`}>
+            <g key={index} transform={`translate(${EDGE} ${EDGE + index * STEP})`}>
+              <rect width={CARD.w} height={CARD.h} rx={7} fill="black" opacity={0.2} filter={`url(#${kind}-shadow)`} />
               <rect width={CARD.w} height={CARD.h} rx={7} fill="#fcfcfc" stroke={SOFT} strokeWidth={0.8} />
               <Coin x={CARD.w - 14} y={10.5} price={price} />
               {back === 0 && (
@@ -301,7 +309,7 @@ const PriceStack = ({ kind, prices }: { kind: 'district' | 'plot'; prices: numbe
           )
         }, reverse(prices))}
         {prices.length === 0 && (
-          <text x={CARD.w / 2 + 4} y={40} textAnchor="middle" fontSize={12} fontStyle="italic" fill="#3a2f28">
+          <text x={CARD.w / 2 + EDGE} y={40} textAnchor="middle" fontSize={12} fontStyle="italic" fill="#3a2f28">
             None left
           </text>
         )}
@@ -310,10 +318,17 @@ const PriceStack = ({ kind, prices }: { kind: 'district' | 'plot'; prices: numbe
   )
 }
 
-type WheelProps = { open: boolean; districts: number[]; plots: number[] }
+// the settlement round that comes next on the rondel, as the letter in the id of its marker
+const NEXT_ROUND: Record<string, string> = { L: 'a', S: 'a', A: 'b', B: 'c', C: 'd', D: 'e' }
 
-export const WheelPanel = ({ open, districts, plots }: WheelProps) => (
-  <div className={names(classes.glass, classes.wheel, open && classes.open)} aria-hidden={!open}>
+type WheelProps = { open: boolean; round?: string; districts: number[]; plots: number[] }
+
+export const WheelPanel = ({ open, round, districts, plots }: WheelProps) => (
+  <div
+    className={names(classes.glass, classes.wheel, open && classes.open)}
+    aria-hidden={!open}
+    data-next={NEXT_ROUND[round ?? '']}
+  >
     <Rondel />
     <div className={classes.stacks}>
       <PriceStack kind="district" prices={districts} />
