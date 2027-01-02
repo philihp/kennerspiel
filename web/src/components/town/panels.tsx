@@ -255,7 +255,7 @@ export const PlanPicture = ({ code, lod }: { code: string; lod?: number }) => {
   const { tile, name } = infoOf(code)
   return (
     <svg viewBox="0 96 256 288" role="img" aria-label={name}>
-      {tile && lod ? (
+      {tile && lod !== undefined ? (
         <>
           <use href={`#t${lod}-${tile}-ground`} />
           <use href={`#t${lod}-${tile}-object`} />

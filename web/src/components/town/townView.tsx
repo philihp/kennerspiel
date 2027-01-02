@@ -1,11 +1,10 @@
 'use client'
 
 import { CSSProperties, PointerEvent, ReactNode, isValidElement, useEffect, useMemo, useRef, useState } from 'react'
-import { all, filter, find, includes, map, range, reverse, uniq } from 'ramda'
+import { all, equals, filter, find, includes, map, range, reverse, uniq } from 'ramda'
 import { completions, GameState, Tableau } from '@kennerspiel/ora'
 import { Frame as TurnFrame } from '@kennerspiel/ora/dist/types'
 import { useInstanceContext } from '@/context/InstanceContext'
-import { compose } from '@/context/compose'
 import { engineColorToEntrantColor, pendingWorkContract } from '@/mcp/engine'
 import { allDwellingPoints } from '@kennerspiel/ora/dist/board/landscape'
 import { ErectionModal } from '../erection/index'
@@ -80,7 +79,7 @@ const lessMotion = (): boolean =>
 type TownProps = { state: Playing; onCards: () => void }
 
 const Town = ({ state, onCards }: TownProps) => {
-  const { controls, partial, addPartial, setPartial, move, active, user, entrants, commands, moveColors, undo, redo } =
+  const { controls, partial, setPartial, move, active, user, entrants, commands, moveColors, undo, redo } =
     useInstanceContext()
   const { players, frame } = state
   const stamp = commands.length
@@ -131,15 +130,31 @@ const Town = ({ state, onCards }: TownProps) => {
   // a dialog of the card view sets the command back to its verb when the user closes it: that is no command in work
   const working = active && (partial.length > 1 || partial[0] === 'CONVERT')
 
-  // A new command starts from nothing. When the engine needs no more tokens, it goes to the server at once.
-  const sending = useRef<string | undefined>(undefined)
+  // The card view waits for its Send button. The town has no Send button: each command comes from a button or a
+  // dialog of the town, so it goes to the server at once when the engine needs no more tokens, or when the user
+  // chose the empty token (for example "no joker") and the engine accepts the command as it is.
+  const [sending, setSending] = useState<string | undefined>(undefined)
+  const sent = useRef<string | undefined>(undefined)
+  // true for a command that the town started: a command that the card view left is not sent from here
+  const own = useRef(false)
   const begin = (tokens: string[]) => {
-    sending.current = compose(state, [], words(tokens)).complete ? words(tokens) : undefined
+    setSending(undefined)
+    own.current = true
     setPartial(tokens)
   }
+  const add = (choice: string) => {
+    const next = [...partial, ...filter((token: string) => token !== '', choice.split(' '))]
+    setSending(
+      choice === '' && includes('', completions(state, next)) ? `${commands.length}:${words(next)}` : undefined
+    )
+    setPartial(next)
+  }
+  const key = `${commands.length}:${words(partial)}`
+  const sendKey = active && partial.length > 0 && (equals([''], completion) || sending === key) ? key : undefined
   useEffect(() => {
-    if (sending.current === undefined || sending.current !== words(partial)) return
-    sending.current = undefined
+    if (partial.length === 0) own.current = false
+    if (sendKey === undefined || sendKey === sent.current || !own.current) return
+    sent.current = sendKey
     void move()
   })
   const cancel = () => setPartial([])
@@ -290,7 +305,7 @@ const Town = ({ state, onCards }: TownProps) => {
           (entry): entry is [string, { cell: Cell; run: () => void }] => entry !== undefined,
           map((token) => {
             const cell = cellOfCommand(town, players, actor, token)
-            return cell && ([cellKey(cell.col, cell.row), { cell, run: () => addPartial(token) }] as const)
+            return cell && ([cellKey(cell.col, cell.row), { cell, run: () => add(token) }] as const)
           }, completion)
         )
       )
@@ -547,12 +562,12 @@ const Town = ({ state, onCards }: TownProps) => {
               ? {
                   label: `${wood ? 'Wood' : 'Peat'} token: ${wheelValue(wood ? state.rondel?.wood : state.rondel?.peat)} ${good}`,
                   icon: <Token letter={wood ? 'W' : 'P'} fill={wood ? '#8a5a35' : '#4f4a44'} />,
-                  run: () => addPartial(''),
+                  run: () => add(''),
                 }
               : {
                   label: `Joker token: ${wheelValue(state.rondel?.joker)} ${good}`,
                   icon: <Token letter="J" fill="#b4432f" />,
-                  run: () => addPartial(token),
+                  run: () => add(token),
                 },
           completion
         ),
@@ -562,7 +577,7 @@ const Town = ({ state, onCards }: TownProps) => {
       title: sayCommand(words(partial)),
       text: completion.length > 12 ? 'Choose one. Scroll for more.' : 'Choose one.',
       onCancel: cancel,
-      options: map((token) => ({ label: prettyToken(token), run: () => addPartial(token) }), completion),
+      options: map((token) => ({ label: prettyToken(token), run: () => add(token) }), completion),
     }
   }
   const sheet = sheetOfCommand()
