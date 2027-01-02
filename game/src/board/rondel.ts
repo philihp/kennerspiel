@@ -1,14 +1,6 @@
 import { always, assoc, curry, equals, isNil, pathSatisfies, propSatisfies, when } from 'ramda'
 import { match } from 'ts-pattern'
-import {
-  Rondel,
-  GameCommandConfigParams,
-  StateReducer,
-  Cost,
-  GameState,
-  ResourceEnum,
-  RondelToken,
-} from '../types'
+import { Rondel, GameCommandConfigParams, StateReducer, Cost, GameState, ResourceEnum, RondelToken } from '../types'
 import { getCost, withActivePlayer } from './player'
 import { multiplyGoods, parseResourceParam } from './resource'
 
@@ -113,8 +105,8 @@ export const standardSesourceGatheringCompletion = curry(
     return match<string[], string[]>(partial)
       .with([], () => {
         if (jokerAvailable && mainAvailable) return ['', 'Jo']
-        if (jokerAvailable !== mainAvailable) return ['']
-        return []
+        // with no token at all (a solo game removes them from the wheel), the action gives no goods
+        return ['']
       })
       .with(['Jo'], () => (jokerAvailable ? [''] : []))
       .otherwise(always([]))

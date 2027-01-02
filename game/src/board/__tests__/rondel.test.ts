@@ -322,7 +322,7 @@ describe('board/rondel', () => {
       const c0 = standardSesourceGatheringCompletion('sheep')([], s0)
       expect(c0).toStrictEqual([''])
     })
-    it('if neither main nor joker token, no completion allowed', () => {
+    it('if neither main nor joker token, it completes for no goods', () => {
       const r0 = {
         pointingBefore: 4,
         sheep: undefined,
@@ -333,7 +333,7 @@ describe('board/rondel', () => {
       } as GameState
 
       const c0 = standardSesourceGatheringCompletion('sheep')([], s0)
-      expect(c0).toStrictEqual([])
+      expect(c0).toStrictEqual([''])
     })
   })
 })
