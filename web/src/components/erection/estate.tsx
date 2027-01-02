@@ -3,9 +3,9 @@ import { useState } from 'react'
 import { Modal } from '../modal'
 import { BuildingEnum, ResourceEnum } from '@kennerspiel/ora/dist/types'
 import Image from 'next/image'
-import { includes, join, map, max, min, repeat } from 'ramda'
+import { includes, join, max, min, repeat } from 'ramda'
 import { ChevronsRight } from 'lucide-react'
-import { normalize, genDenormalize, partiallyUsed } from './util'
+import { normalize, partiallyUsed } from './util'
 import { ItemRange } from '../itemRange'
 
 const id = BuildingEnum.Estate
@@ -13,7 +13,7 @@ const id = BuildingEnum.Estate
 const multiplier = 0.75
 
 export const Estate = () => {
-  const { state, setPartial, addPartial, controls } = useInstanceContext()
+  const { state, partial, setPartial, addPartial, controls, completionsFor } = useInstanceContext()
   const [open, setOpen] = useState(partiallyUsed([id], controls?.partial))
   const [grainUsed, setGrainUsed] = useState(0)
   const [flourUsed, setFlourUsed] = useState(0)
@@ -33,10 +33,6 @@ export const Estate = () => {
   const [strawUsed, setStrawUsed] = useState(0)
 
   const player = state?.players[state?.frame?.currentPlayerIndex]
-
-  const options = controls?.completion ?? []
-
-  const denormalizer = genDenormalize(options)
 
   const foodUsed =
     1 * grainUsed +
@@ -200,8 +196,8 @@ export const Estate = () => {
       <button
         style={{ float: 'right' }}
         className="primary"
-        disabled={!includes(param, map(normalize, options))}
-        onClick={handleOK(denormalizer[param])}
+        disabled={!includes('', completionsFor([...partial, param]))}
+        onClick={handleOK(param)}
       >
         Settle
       </button>

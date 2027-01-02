@@ -3,9 +3,16 @@ import { spiel } from '../../spiel'
 import { Cost, GameState } from '../../types'
 import {
   combinations,
+  coinCostOptions,
   costEnergy,
+  costFood,
+  countCostOptions,
   differentGoods,
+  energyCoins,
+  energyCostOptions,
+  foodCoins,
   foodCostOptions,
+  PAYMENT_OPTIONS_LIMIT,
   goodsPoints,
   maskGoods,
   multiplyGoods,
@@ -117,6 +124,78 @@ describe('board/resource', () => {
         'MtShGnGnPn',
         'MtShShPn',
       ])
+    })
+  })
+
+  describe('when there are many ways to pay', () => {
+    const rich: Cost = {
+      meat: 3,
+      beer: 3,
+      bread: 3,
+      sheep: 3,
+      grain: 3,
+      flour: 3,
+      malt: 3,
+      grape: 3,
+      nickel: 3,
+      penny: 3,
+      wine: 3,
+      whiskey: 3,
+      coal: 3,
+      peat: 3,
+      wood: 3,
+      straw: 3,
+    }
+    const affordable = (player: Cost) => (param: string) =>
+      Object.entries(parseResourceParam(param)).every(([key, n]) => (player[key as keyof Cost] ?? 0) >= (n ?? 0))
+
+    it('counts the ways to pay without listing them', () => {
+      const players: Cost[] = [
+        {},
+        { grain: 3 },
+        { sheep: 2, grain: 1, grape: 3 },
+        { meat: 3, sheep: 2, grain: 4, penny: 2 },
+      ]
+      players.forEach((player) =>
+        [0, 1, 2, 3, 5, 10].forEach((food) =>
+          expect(countCostOptions(foodCoins)(food, player)).toBe(foodCostOptions(food, player).length)
+        )
+      )
+      expect(countCostOptions(energyCoins)(3, { peat: 2, wood: 2, straw: 3 })).toBe(
+        energyCostOptions(3, { peat: 2, wood: 2, straw: 3 }).length
+      )
+    })
+    it('gives a short list of food payments, and each one pays enough with goods the player has', () => {
+      expect(countCostOptions(foodCoins)(14, rich)).toBeGreaterThanOrEqual(PAYMENT_OPTIONS_LIMIT)
+      const options = foodCostOptions(14, rich)
+      expect(options.length).toBeLessThan(PAYMENT_OPTIONS_LIMIT)
+      expect(options.filter((p) => costFood(parseResourceParam(p)) < 14)).toStrictEqual([])
+      expect(options.filter((p) => !affordable(rich)(p))).toStrictEqual([])
+      expect(options[0]).toBe('MtMtBrGn')
+    })
+    it('gives a way that uses each good first, and a way that does not use it', () => {
+      const options = foodCostOptions(14, rich)
+      expect(options).toContain('BrGnNiNi')
+      expect(options.filter((p) => !p.includes('Mt'))).not.toHaveLength(0)
+      expect(options.filter((p) => p.includes('Wh'))).not.toHaveLength(0)
+    })
+    it('gives the goods back that the payment does not need', () => {
+      // 14 food is 5 + 5 + 3 + 1, so no way to pay uses a second bread and a grain
+      expect(foodCostOptions(14, rich).filter((p) => costFood(parseResourceParam(p)) > 15)).toStrictEqual([])
+    })
+    it('lists food and energy for a settlement, without a cross product of all of them', () => {
+      const options = settlementCostOptions({ food: 10, energy: 6 }, rich)
+      expect(options.length).toBeLessThan(PAYMENT_OPTIONS_LIMIT)
+      expect(options[0]).toBe('MtMtCoCo')
+      expect(
+        options.filter((p) => costFood(parseResourceParam(p)) < 10 || costEnergy(parseResourceParam(p)) < 6)
+      ).toStrictEqual([])
+      expect(options.filter((p) => !affordable(rich)(p))).toStrictEqual([])
+    })
+    it('gives nothing when the player cannot pay', () => {
+      expect(foodCostOptions(200, rich)).toStrictEqual([])
+      expect(settlementCostOptions({ food: 200, energy: 1 }, rich)).toStrictEqual([])
+      expect(coinCostOptions(5, { grain: 9 })).toStrictEqual([])
     })
   })
 
