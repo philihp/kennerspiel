@@ -9,7 +9,10 @@ import { GameCommandEnum, GameState, StateReducer, Tableau } from '../types'
 const returnPrior = (player: Tableau | undefined): Tableau | undefined => {
   if (player === undefined) return undefined
   const priors = filter(isPrior, clergyForColor()(player.color))
-  const [[row, col, tile]] = findClergy(priors)(player.landscape)
+  const [placed] = findClergy(priors)(player.landscape)
+  // the prior is not on a building, so there is no prior to take back
+  if (placed === undefined) return player
+  const [row, col, tile] = placed
   const [land, building, _clergy] = tile
   return {
     ...player,
