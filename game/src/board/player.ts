@@ -1,4 +1,23 @@
-import { Lens, any, filter, flatten, lensPath, map, set, view } from 'ramda'
+import {
+  Lens,
+  __,
+  add,
+  always,
+  any,
+  filter,
+  flatten,
+  isNil,
+  lensPath,
+  map,
+  max,
+  min,
+  modify,
+  pipe,
+  set,
+  subtract,
+  unless,
+  view,
+} from 'ramda'
 import { match } from 'ts-pattern'
 import {
   Clergy,
@@ -150,33 +169,43 @@ export const getCost =
       }
     }, player)
 
-export const subtractCoins =
-  (amount: number) =>
-  (player: Tableau | undefined): Tableau | undefined => {
-    if (player === undefined) return undefined
-    // first clone p
-    const p = { ...player }
+type Coinlike = 'nickel' | 'whiskey' | 'wine'
 
-    // Taken from Player.subtractCoins... feels gross
-    // https://github.com/philihp/weblabora/blob/737717fd59c1301da6584a6874a20420eba4e71e/src/main/java/com/philihp/weblabora/model/Player.java#L542
-    p.penny -= amount
-    while (p.penny < 0 && p.nickel > 0) {
-      p.penny += 5
-      p.nickel -= 1
-    }
-    if (p.penny < 0 && p.penny + p.wine >= 0) {
-      p.wine += p.penny
-      p.penny = 0
-    }
-    while (p.penny < 0 && p.whiskey > 0) {
-      p.penny += 2
-      p.whiskey -= 1
-    }
+const debt = (player: Tableau): number => max(0, -player.penny)
 
-    if (p.penny < 0 || p.nickel < 0 || p.wine < 0 || p.whiskey < 0) return undefined
+const spend = (good: keyof Cost, count: number): ((player: Tableau) => Tableau) => modify(good, subtract(__, count))
 
-    return p
+const earn = (count: number): ((player: Tableau) => Tableau) => modify('penny', add(count))
+
+// trades only as many of the good as the debt needs, the change comes back as pennies
+const exchange =
+  (good: Coinlike, worth: number) =>
+  (player: Tableau): Tableau => {
+    const count = min(player[good], Math.ceil(debt(player) / worth))
+    return pipe(spend(good, count), earn(count * worth))(player)
   }
+
+// wine gives no change, thus it pays only when it can pay all of the debt
+const settleWithWine = (player: Tableau): Tableau =>
+  player.wine >= debt(player) ? exchange('wine', 1)(player) : player
+
+const solvent = (player: Tableau): boolean => player.penny >= 0
+
+// Order from Player.subtractCoins of weblabora: pennies, nickels, wine, whiskey, and wine again
+// for what the whiskey did not pay.
+// https://github.com/philihp/weblabora/blob/737717fd59c1301da6584a6874a20420eba4e71e/src/main/java/com/philihp/weblabora/model/Player.java#L542
+export const subtractCoins = (amount: number): TableauReducer =>
+  unless(
+    isNil,
+    pipe(
+      spend('penny', amount),
+      exchange('nickel', 5),
+      settleWithWine,
+      exchange('whiskey', 2),
+      settleWithWine,
+      unless(solvent, always(undefined))
+    )
+  ) as TableauReducer
 
 export const getWonder =
   (amount = 1) =>

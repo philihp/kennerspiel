@@ -1,5 +1,5 @@
 import { describe, it, expect, mock } from '../../testHelpers'
-import { view } from 'ramda'
+import { all, equals, filter, lte, omit, partition, props, range, reject, view, xprod } from 'ramda'
 import { Clergy, GameCommandConfigParams, GameState, PlayerColor, Tableau } from '../../types'
 import {
   activeLens,
@@ -406,6 +406,97 @@ describe('board/player', () => {
       ).toMatchObject({
         penny: 4,
         wine: 1,
+      })
+    })
+
+    // [amount, [penny, nickel, wine, whiskey] before, the same after, or undefined when it cannot pay]
+    type Purse = [number, number, number, number]
+    const purse = ([penny, nickel, wine, whiskey]: Purse) => ({ penny, nickel, wine, whiskey })
+    const cases: [number, Purse, Purse | undefined][] = [
+      [0, [0, 0, 0, 0], [0, 0, 0, 0]],
+      [0, [3, 1, 2, 1], [3, 1, 2, 1]],
+      [1, [0, 0, 0, 0], undefined],
+      [3, [3, 0, 0, 0], [0, 0, 0, 0]],
+      [4, [3, 0, 0, 0], undefined],
+      [5, [0, 1, 0, 0], [0, 0, 0, 0]],
+      [6, [1, 1, 0, 0], [0, 0, 0, 0]],
+      [6, [0, 2, 0, 0], [4, 0, 0, 0]],
+      [11, [0, 3, 0, 0], [4, 0, 0, 0]],
+      [16, [0, 3, 0, 0], undefined],
+      [2, [1, 3, 0, 0], [4, 2, 0, 0]],
+      [1, [0, 0, 1, 0], [0, 0, 0, 0]],
+      [2, [0, 0, 3, 0], [0, 0, 1, 0]],
+      [3, [0, 0, 2, 0], undefined],
+      [6, [0, 1, 1, 0], [0, 0, 0, 0]],
+      [1, [0, 0, 0, 1], [1, 0, 0, 0]],
+      [2, [0, 0, 0, 1], [0, 0, 0, 0]],
+      [3, [0, 0, 0, 2], [1, 0, 0, 0]],
+      [5, [0, 0, 0, 2], undefined],
+      [1, [0, 0, 1, 1], [0, 0, 0, 1]],
+      [2, [0, 0, 1, 1], [0, 0, 1, 0]],
+      [3, [0, 0, 1, 1], [0, 0, 0, 0]],
+      [4, [0, 0, 1, 1], undefined],
+      [3, [0, 0, 2, 1], [0, 0, 1, 0]],
+      [4, [0, 0, 2, 1], [0, 0, 0, 0]],
+      [5, [0, 0, 2, 2], [0, 0, 1, 0]],
+      [4, [1, 0, 1, 1], [0, 0, 0, 0]],
+      [8, [0, 1, 1, 1], [0, 0, 0, 0]],
+      [7, [0, 1, 0, 1], [0, 0, 0, 0]],
+      [6, [0, 1, 0, 1], [1, 0, 0, 0]],
+      [9, [1, 1, 1, 1], [0, 0, 0, 0]],
+      [10, [1, 1, 1, 1], undefined],
+      [12, [2, 1, 3, 2], [0, 0, 2, 0]],
+    ]
+    cases.forEach(([amount, before, after]) =>
+      it(`takes ${amount} from ${JSON.stringify(purse(before))}`, () => {
+        const paid = subtractCoins(amount)({ ...p0, ...purse(before) })
+        if (after === undefined) expect(paid).toBeUndefined()
+        else expect(paid).toStrictEqual({ ...p0, ...purse(after) })
+      })
+    )
+
+    describe('for each small purse', () => {
+      const worth = ({ penny, nickel, wine, whiskey }: Tableau) => penny + 5 * nickel + wine + 2 * whiskey
+      const purses = xprod(xprod(range(0, 7), range(0, 4)), xprod(range(0, 5), range(0, 4))).map(
+        ([[penny, nickel], [wine, whiskey]]) => ({ ...p0, penny, nickel, wine, whiskey })
+      )
+      const payments = xprod(range(0, 16), purses)
+      const [payable, unpayable] = partition(([amount, player]) => worth(player) >= amount, payments)
+
+      it('pays when the purse is worth enough, and only then', () => {
+        expect(reject(([amount, player]) => subtractCoins(amount)(player) !== undefined, payable)).toStrictEqual([])
+        expect(filter(([amount, player]) => subtractCoins(amount)(player) !== undefined, unpayable)).toStrictEqual([])
+      })
+      it('takes the amount exactly, change included', () => {
+        expect(
+          reject(([amount, player]) => worth(subtractCoins(amount)(player)!) === worth(player) - amount, payable)
+        ).toStrictEqual([])
+      })
+      it('leaves no negative goods', () => {
+        expect(
+          reject(
+            ([amount, player]) =>
+              all(lte(0), props(['penny', 'nickel', 'wine', 'whiskey'], subtractCoins(amount)(player)!) as number[]),
+            payable
+          )
+        ).toStrictEqual([])
+      })
+      it('does not change the other goods', () => {
+        const others = omit(['penny', 'nickel', 'wine', 'whiskey'])
+        expect(
+          reject(([amount, player]) => equals(others(subtractCoins(amount)(player)!), others(player)), payable)
+        ).toStrictEqual([])
+      })
+      it('does not break a nickel or a whiskey that it does not need', () => {
+        // to give back the last one taken would leave the payment short
+        expect(
+          reject(([amount, player]) => {
+            const paid = subtractCoins(amount)(player)!
+            return (
+              (paid.nickel === player.nickel || paid.penny < 5) && (paid.whiskey === player.whiskey || paid.penny < 2)
+            )
+          }, payable)
+        ).toStrictEqual([])
       })
     })
   })
