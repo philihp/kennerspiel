@@ -1,6 +1,6 @@
 'use client'
 
-import { control, GameState } from '@kennerspiel/ora'
+import { completions, control, GameState } from '@kennerspiel/ora'
 import {
   createContext,
   createElement,
@@ -65,6 +65,9 @@ export type InstanceContextType = {
   currentPlayer?: Tableau
   partial: string[]
   controls?: Controls
+  // the next tokens after any partial, by the engine of this game. A payment screen asks it if the engine accepts a
+  // payment: the completions only list a sample of the payments when there are many ways to pay
+  completionsFor: (partial: string[]) => string[]
   commands: string[]
   // for each command after CONFIG and START, the color of the player who made it
   moveColors: (PlayerColor | undefined)[]
@@ -155,6 +158,9 @@ export const InstanceContextProvider = ({
     return control(gameState as GameStatePlaying, partial)
   }, [gameState, partial])
 
+  const completionsFor = (next: string[]): string[] =>
+    gameState === undefined || gameState.status === GameStatusEnum.SETUP ? [] : completions(gameState, next)
+
   const send = async (next: string[]) => {
     setDebounced(true)
     const { error, commands: newCommands } = await serverMove(instance.id, [...commands, next.join(' ')])
@@ -209,6 +215,7 @@ export const InstanceContextProvider = ({
         state: gameState as GameStatePlaying,
         partial,
         controls,
+        completionsFor,
         commands,
         moveColors: colors,
         automaMoves: automa,

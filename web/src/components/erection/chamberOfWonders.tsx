@@ -2,11 +2,11 @@ import { useInstanceContext } from '@/context/InstanceContext'
 import { Modal } from '../modal'
 import { useState } from 'react'
 import { BuildingEnum, ResourceEnum, Tableau } from '@kennerspiel/ora/dist/types'
-import { genDenormalize, partiallyUsed, normalize } from './util'
+import { partiallyUsed, normalize } from './util'
 import { ChevronRight } from 'lucide-react'
 import Image from 'next/image'
 import { ItemList } from '../itemList'
-import { concat, equals, filter, includes, join, map, none, reduce, reject, splitEvery } from 'ramda'
+import { concat, equals, includes, join, map, reject, splitEvery } from 'ramda'
 
 const id = BuildingEnum.ChamberOfWonders
 
@@ -42,7 +42,7 @@ const uniqueResources = (player?: Tableau): string =>
   )
 
 export const ChamberOfWonders = () => {
-  const { state, setPartial, addPartial, controls } = useInstanceContext()
+  const { state, partial, setPartial, addPartial, controls, completionsFor } = useInstanceContext()
   const [open, setOpen] = useState(partiallyUsed([id], controls?.partial))
   const player = state?.players[state?.frame?.currentPlayerIndex]
 
@@ -59,13 +59,6 @@ export const ChamberOfWonders = () => {
   }
 
   const options = controls?.completion ?? []
-  const viableOptions = map<string, string>(normalize)(
-    reduce<string, string[]>(
-      (options, substr) => filter<string, string[]>(includes(substr), options),
-      options,
-      splitEvery(2, usedResources)
-    )
-  )
   const param = normalize(usedResources)
 
   return (
@@ -84,7 +77,8 @@ export const ChamberOfWonders = () => {
         <ItemList
           items={unusedResources}
           onClick={(_, type) => {
-            if (none(includes(type), options)) return
+            // 13 different goods make a wonder. The list of options is only a sample when there are many goods
+            if (usedResources.length >= 2 * 13) return
             const resourceList = splitEvery(2, unusedResources) as ResourceEnum[]
             setResources([
               //
@@ -109,7 +103,7 @@ export const ChamberOfWonders = () => {
         <button
           style={{ float: 'right' }}
           className="primary"
-          disabled={!includes(param, viableOptions) || param === ''}
+          disabled={param === '' || !includes('', completionsFor([...partial, param]))}
           onClick={handleOK(param)}
         >
           Consume
@@ -117,7 +111,7 @@ export const ChamberOfWonders = () => {
         <button
           style={{ float: 'right' }}
           className="primary"
-          disabled={!includes(param, viableOptions) || param !== ''}
+          disabled={param !== '' || !includes('', options)}
           onClick={handleOK(param)}
         >
           Skip

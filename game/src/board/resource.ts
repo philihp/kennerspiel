@@ -27,6 +27,14 @@ import {
   gte,
   __,
   allPass,
+  chain,
+  filter,
+  isEmpty,
+  maxBy,
+  minBy,
+  sortBy,
+  sum,
+  without,
 } from 'ramda'
 import { Cost, ResourceEnum, SettlementCost, StateReducer, Tableau } from '../types'
 import { getCost, withEachPlayer } from './player'
@@ -195,71 +203,193 @@ const rewardOptions =
       incompletes
     )
 
-export const foodCostOptions = curry((food: number, player: Cost): string[] => {
-  const output: string[] = []
-  pipe(
-    // first try eating the big stuff, which is most likely food
-    amountCostOptions(output, ResourceEnum.Meat, 5, player.meat ?? 0),
-    amountCostOptions(output, ResourceEnum.Beer, 5, player.beer ?? 0),
-    amountCostOptions(output, ResourceEnum.Bread, 3, player.bread ?? 0),
-    amountCostOptions(output, ResourceEnum.Sheep, 2, player.sheep ?? 0),
-    // try eating small food, raw stuff first
-    amountCostOptions(output, ResourceEnum.Grain, 1, player.grain ?? 0),
-    amountCostOptions(output, ResourceEnum.Flour, 1, player.flour ?? 0),
-    amountCostOptions(output, ResourceEnum.Malt, 1, player.malt ?? 0),
-    amountCostOptions(output, ResourceEnum.Grape, 1, player.grape ?? 0),
-    // then try eating money, which they might be saving for land
-    amountCostOptions(output, ResourceEnum.Nickel, 5, player.nickel ?? 0),
-    amountCostOptions(output, ResourceEnum.Penny, 1, player.penny ?? 0),
-    // then try eating wine/whiskey, which has more utility than money
-    amountCostOptions(output, ResourceEnum.Wine, 1, player.wine ?? 0),
-    amountCostOptions(output, ResourceEnum.Whiskey, 2, player.whiskey ?? 0)
-  )([['', food]])
-  return output
-})
+// A good that can pay for an amount of food, energy, coins or points, and what one of it is worth
+export type Coin = [key: keyof Cost, token: ResourceEnum, value: number]
 
-export const energyCostOptions = curry((energy: number, player: Cost): string[] => {
-  const output: string[] = []
-  pipe(
-    // first try eating the big stuff, which is most likely energy
-    amountCostOptions(output, ResourceEnum.Coal, 3, player.coal ?? 0),
-    amountCostOptions(output, ResourceEnum.Peat, 2, player.peat ?? 0),
-    amountCostOptions(output, ResourceEnum.Wood, 1, player.wood ?? 0),
-    amountCostOptions(output, ResourceEnum.Straw, 0.5, player.straw ?? 0)
-  )([['', energy]])
-  return output
-})
+// The order of each list is the order of preference. The first payments in a list use the goods at the top.
+export const foodCoins: Coin[] = [
+  // first try eating the big stuff, which is most likely food
+  ['meat', ResourceEnum.Meat, 5],
+  ['beer', ResourceEnum.Beer, 5],
+  ['bread', ResourceEnum.Bread, 3],
+  ['sheep', ResourceEnum.Sheep, 2],
+  // try eating small food, raw stuff first
+  ['grain', ResourceEnum.Grain, 1],
+  ['flour', ResourceEnum.Flour, 1],
+  ['malt', ResourceEnum.Malt, 1],
+  ['grape', ResourceEnum.Grape, 1],
+  // then try eating money, which they might be saving for land
+  ['nickel', ResourceEnum.Nickel, 5],
+  ['penny', ResourceEnum.Penny, 1],
+  // then try eating wine/whiskey, which has more utility than money
+  ['wine', ResourceEnum.Wine, 1],
+  ['whiskey', ResourceEnum.Whiskey, 2],
+]
 
-export const coinCostOptions = curry((coins: number, player: Cost): string[] => {
-  const output: string[] = []
-  pipe(
-    amountCostOptions(output, ResourceEnum.Nickel, 5, player.nickel ?? 0),
-    amountCostOptions(output, ResourceEnum.Penny, 1, player.penny ?? 0),
-    amountCostOptions(output, ResourceEnum.Whiskey, 2, player.whiskey ?? 0),
-    amountCostOptions(output, ResourceEnum.Wine, 1, player.wine ?? 0)
-  )([['', coins]])
-  return output
-})
+export const energyCoins: Coin[] = [
+  // first try burning the big stuff, which is most likely energy
+  ['coal', ResourceEnum.Coal, 3],
+  ['peat', ResourceEnum.Peat, 2],
+  ['wood', ResourceEnum.Wood, 1],
+  ['straw', ResourceEnum.Straw, 0.5],
+]
 
-export const pointCostOptions = curry((points: number, player: Cost): string[] => {
+export const moneyCoins: Coin[] = [
+  ['nickel', ResourceEnum.Nickel, 5],
+  ['penny', ResourceEnum.Penny, 1],
+  ['whiskey', ResourceEnum.Whiskey, 2],
+  ['wine', ResourceEnum.Wine, 1],
+]
+
+export const pointCoins: Coin[] = [
+  ['reliquary', ResourceEnum.Reliquary, 8],
+  ['ornament', ResourceEnum.Ornament, 4],
+  ['ceramic', ResourceEnum.Ceramic, 3],
+  ['book', ResourceEnum.Book, 2],
+  ['nickel', ResourceEnum.Nickel, 2],
+  ['whiskey', ResourceEnum.Whiskey, 1],
+  ['wine', ResourceEnum.Wine, 1],
+]
+
+// When there are more ways to pay than this, the payment lists give a sample of the ways, not all of them.
+// With many different goods there can be more than 100,000 ways, which takes seconds to list.
+export const PAYMENT_OPTIONS_LIMIT = 100
+
+const owned = (player: Cost) => (key: keyof Cost) => player[key] ?? 0
+
+const worth = (coins: Coin[]) => (cost: Cost) => sum(map(([key, , value]) => value * owned(cost)(key), coins))
+
+const costString = (coins: Coin[]) => (cost: Cost) =>
+  join(
+    '',
+    map(([key, token]) => stringRepeater(token, owned(cost)(key)), coins)
+  )
+
+// Every way to pay, where the last good of each way is the one that pays the amount in full
+const allCostOptions = (coins: Coin[]) => (amount: number, player: Cost) => {
   const output: string[] = []
-  pipe(
-    amountCostOptions(output, ResourceEnum.Reliquary, 8, player.reliquary ?? 0),
-    amountCostOptions(output, ResourceEnum.Ornament, 4, player.ornament ?? 0),
-    amountCostOptions(output, ResourceEnum.Ceramic, 3, player.ceramic ?? 0),
-    amountCostOptions(output, ResourceEnum.Book, 2, player.book ?? 0),
-    amountCostOptions(output, ResourceEnum.Nickel, 2, player.nickel ?? 0),
-    amountCostOptions(output, ResourceEnum.Whiskey, 1, player.whiskey ?? 0),
-    amountCostOptions(output, ResourceEnum.Wine, 1, player.wine ?? 0)
-  )([['', points]])
+  reduce(
+    (traces: Tracer[], [key, token, value]: Coin) =>
+      amountCostOptions(output, token, value, owned(player)(key))(traces),
+    [['', amount]],
+    coins
+  )
   return output
-})
+}
+
+// How many ways allCostOptions gives, found without listing them
+export const countCostOptions = (coins: Coin[]) => (amount: number, player: Cost) => {
+  const memo = new Map<string, number>()
+  const count = (index: number, remaining: number): number => {
+    if (index >= coins.length) return 0
+    const memoKey = `${index}:${remaining}`
+    const known = memo.get(memoKey)
+    if (known !== undefined) return known
+    const [key, , value] = coins[index]
+    const result = sum(
+      map(
+        (n) => (remaining - n * value <= 0 ? 1 : count(index + 1, remaining - n * value)),
+        range(0, Math.min(owned(player)(key), Math.ceil(remaining / value)) + 1)
+      )
+    )
+    memo.set(memoKey, result)
+    return result
+  }
+  return count(0, amount)
+}
+
+const addCoin = (key: keyof Cost, n: number) => (cost: Cost) => ({ ...cost, [key]: owned(cost)(key) + n })
+
+// Give back the goods that the payment does not need, the ones with the largest value first
+const trimPayment = (coins: Coin[], amount: number) => (paid: Cost) =>
+  reduce(
+    (cost: Cost, [key, , value]: Coin) =>
+      addCoin(key, -Math.min(owned(cost)(key), Math.floor((worth(coins)(cost) - amount) / value)))(cost),
+    paid,
+    sortBy(([, , value]) => -value, coins)
+  )
+
+// Add goods until the payment is enough: the smallest good that pays the rest in full, else the largest good
+const topUpPayment =
+  (coins: Coin[], amount: number, player: Cost) =>
+  (paid: Cost): Cost => {
+    const remaining = amount - worth(coins)(paid)
+    if (remaining <= 0) return paid
+    const left = filter(([key]) => owned(player)(key) > owned(paid)(key), coins)
+    const enough = filter(([, , value]) => value >= remaining, left)
+    const [key] = isEmpty(enough)
+      ? reduce(
+          maxBy(([, , value]: Coin) => value),
+          left[0],
+          left
+        )
+      : reduce(
+          minBy(([, , value]: Coin) => value),
+          enough[0],
+          enough
+        )
+    return topUpPayment(coins, amount, player)(addCoin(key, 1)(paid))
+  }
+
+// One way to pay: in the order of the coins, take each good while it does not pay too much, then add and trim
+const greedyPayment = (coins: Coin[], amount: number, player: Cost): Cost | undefined => {
+  if (worth(coins)(player) < amount) return undefined
+  const paid = reduce(
+    (cost: Cost, [key, , value]: Coin) =>
+      addCoin(key, Math.min(owned(player)(key), Math.floor((amount - worth(coins)(cost)) / value)))(cost),
+    {} as Cost,
+    coins
+  )
+  return trimPayment(coins, amount)(topUpPayment(coins, amount, player)(paid))
+}
+
+// A short list of different ways to pay: the usual way, then for each good, a way that uses it
+// first, and a way that does not use it. Each way pays at least the amount with goods the player has.
+export const sampleCostOptions = (coins: Coin[]) => (amount: number, player: Cost) => {
+  const held = filter(([key]) => owned(player)(key) > 0, coins)
+  const orders: [order: Coin[], goods: Cost][] = [
+    [coins, player],
+    ...map((coin: Coin): [Coin[], Cost] => [[coin, ...without([coin], coins)], player], held),
+    ...map(([key]: Coin): [Coin[], Cost] => [coins, { ...player, [key]: 0 }], held),
+  ]
+  return uniq(
+    chain(([order, goods]) => {
+      const paid = greedyPayment(order, amount, goods)
+      return paid === undefined ? [] : [costString(coins)(paid)]
+    }, orders)
+  )
+}
+
+const costOptions = (coins: Coin[]) =>
+  curry((amount: number, player: Cost): string[] =>
+    countCostOptions(coins)(amount, player) <= PAYMENT_OPTIONS_LIMIT
+      ? allCostOptions(coins)(amount, player)
+      : sampleCostOptions(coins)(amount, player)
+  )
+
+export const foodCostOptions = costOptions(foodCoins)
+
+export const energyCostOptions = costOptions(energyCoins)
+
+export const coinCostOptions = costOptions(moneyCoins)
+
+export const pointCostOptions = costOptions(pointCoins)
 
 export const concatStr = (a: string, b: string): string => `${a}${b}`
 
-export const settlementCostOptions = curry(({ food, energy }: SettlementCost, player: Cost): string[] =>
-  lift(concatStr)(foodCostOptions(food, player), energyCostOptions(energy, player))
-)
+// Food and energy together. When there are too many ways to list, each food way goes with the usual
+// energy way, and each energy way goes with the usual food way.
+export const settlementCostOptions = curry(({ food, energy }: SettlementCost, player: Cost): string[] => {
+  if (
+    countCostOptions(foodCoins)(food, player) * countCostOptions(energyCoins)(energy, player) <=
+    PAYMENT_OPTIONS_LIMIT
+  )
+    return lift(concatStr)(allCostOptions(foodCoins)(food, player), allCostOptions(energyCoins)(energy, player))
+  const foods = sampleCostOptions(foodCoins)(food, player)
+  const energies = sampleCostOptions(energyCoins)(energy, player)
+  if (isEmpty(foods) || isEmpty(energies)) return []
+  return uniq([...map((f) => concatStr(f, energies[0]), foods), ...map((e) => concatStr(foods[0], e), energies)])
+})
 
 export const differentGoods = (cost: Cost) => Object.keys(cost).filter((k) => cost[k as keyof Cost] !== 0).length
 

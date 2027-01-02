@@ -10,6 +10,7 @@ import {
   Tile,
 } from '../../types'
 import { chamberOfWonders, complete } from '../chamberOfWonders'
+import { allResource } from '../../board/resource'
 
 describe('buildings/chamberOfWonders', () => {
   const p0: Tableau = {
@@ -245,6 +246,23 @@ describe('buildings/chamberOfWonders', () => {
         'PnGnClWoShSnFlGpNiMaCoBoCe',
         '',
       ])
+    })
+    it('gives a short list when the player has all 22 goods', () => {
+      const s1 = {
+        ...s0,
+        players: [
+          {
+            ...s0.players![0],
+            ...Object.fromEntries(allResource.map(([key]) => [key, 1])),
+          },
+          s0.players!.slice(1),
+        ],
+      } as GameState
+      // there are 497,420 ways to choose 13 of 22 goods, too many to list
+      const c0 = complete([])(s1)
+      expect(c0).toHaveLength(15)
+      expect(c0[0]).toBe('PtPnGnClWoShSnFlGpNiMaCoBo')
+      expect(c0.filter((param) => param !== '' && chamberOfWonders(param)(s1) === undefined)).toStrictEqual([])
     })
   })
 })

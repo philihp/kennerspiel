@@ -109,6 +109,7 @@ export const AtBoard = ({ thread, onSend, onBack, onForward }: Props) => {
     currentPlayer: state.players?.[state.frame?.currentPlayerIndex ?? -1],
     partial,
     controls,
+    completionsFor: (next: string[]) => engine.completions(state, next),
     commands,
     moveColors: colors,
     automaMoves: automa,

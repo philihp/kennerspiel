@@ -3,15 +3,15 @@ import { useState } from 'react'
 import { Modal } from '../modal'
 import { ResourceEnum } from '@kennerspiel/ora/dist/types'
 import Image from 'next/image'
-import { includes, join, map, max, min, repeat } from 'ramda'
+import { includes, join, max, min, repeat } from 'ramda'
 import { ChevronsRight } from 'lucide-react'
-import { normalize, genDenormalize } from '../erection/util'
+import { normalize } from '../erection/util'
 import { ItemRange } from '../itemRange'
 
 const multiplier = 0.75
 
 export const ModalSettle = () => {
-  const { state, setPartial, addPartial, controls } = useInstanceContext()
+  const { state, setPartial, addPartial, controls, completionsFor } = useInstanceContext()
   const partial = controls?.partial ?? []
   const id = `${partial[1].slice(0, 1)}0${partial[1].slice(2)}`
   const [open, setOpen] = useState(
@@ -38,10 +38,6 @@ export const ModalSettle = () => {
   const [strawUsed, setStrawUsed] = useState(0)
 
   const player = state?.players[state?.frame?.currentPlayerIndex]
-
-  const options = controls?.completion ?? []
-
-  const denormalizer = genDenormalize(options)
 
   const foodUsed =
     1 * grainUsed +
@@ -202,8 +198,8 @@ export const ModalSettle = () => {
       <button
         style={{ float: 'right' }}
         className="primary"
-        disabled={!includes(param, map(normalize, options))}
-        onClick={handleOK(denormalizer[param])}
+        disabled={!includes('', completionsFor([...partial, param]))}
+        onClick={handleOK(param)}
       >
         Settle
       </button>

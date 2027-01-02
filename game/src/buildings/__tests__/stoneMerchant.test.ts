@@ -253,8 +253,9 @@ describe('buildings/stoneMerchant', () => {
         ],
       }
       const c0 = complete([])(s2)
-      // this is kind of a lot... but also, it should not crash us. If this takes too long, then we have problems.
-      expect(c0).toHaveLength(355)
+      // there are too many ways to list them all, so this is a sample of them, and each one is a legal payment
+      expect(c0).toHaveLength(108)
+      expect(c0.filter((param) => stoneMerchant(param)(s2) === undefined)).toStrictEqual([])
     })
     it('capped at 5 iterations', () => {
       const s2 = {

@@ -1,13 +1,13 @@
-import { always, ap, concat, converge, curry, lift, pipe, view } from 'ramda'
+import { always, curry, pipe, view } from 'ramda'
 import { P, match } from 'ts-pattern'
 import { activeLens, getCost, payCost, withActivePlayer } from '../board/player'
 import {
-  concatStr,
   costEnergy,
   costFood,
   energyCostOptions,
   foodCostOptions,
   parseResourceParam,
+  settlementCostOptions,
 } from '../board/resource'
 import { GameState } from '../types'
 
@@ -31,7 +31,7 @@ export const complete = curry((partial: string[], state: GameState): string[] =>
       const energy0food10 = foodCostOptions(10, player)
       return [
         ...energyCostOptions(12, player),
-        ...lift(concatStr)(energy6food0, energy0food10),
+        ...settlementCostOptions({ food: 10, energy: 6 }, player),
         ...foodCostOptions(20, player),
         ...energy6food0,
         ...energy0food10,

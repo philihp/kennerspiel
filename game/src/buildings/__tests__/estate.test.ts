@@ -181,19 +181,19 @@ describe('buildings/estate', () => {
         'CoCoCoPtPt',
         'CoPtPtPtPtWo', // this one surprised me
         'CoCoCoPtWo',
-        // ways of doing 6 fuel 10 food
-        'CoCoMtMt',
-        'CoCoShShShShSh',
-        'CoCoMtShShSh', // also surprised, yeah you could do 11 food i guess
-        'PtPtPtMtMt',
-        'PtPtPtShShShShSh',
-        'PtPtPtMtShShSh',
-        'CoPtPtMtMt', // also surprised, sure spend 7 fuel
-        'CoPtPtShShShShSh',
-        'CoPtPtMtShShSh',
-        'CoPtWoMtMt',
-        'CoPtWoShShShShSh',
-        'CoPtWoMtShShSh',
+        // ways of doing 10 food and 6 fuel
+        'MtMtCoCo',
+        'MtMtPtPtPt',
+        'MtMtCoPtPt', // also surprised, sure spend 7 fuel
+        'MtMtCoPtWo',
+        'ShShShShShCoCo',
+        'ShShShShShPtPtPt',
+        'ShShShShShCoPtPt',
+        'ShShShShShCoPtWo',
+        'MtShShShCoCo', // also surprised, yeah you could do 11 food i guess
+        'MtShShShPtPtPt',
+        'MtShShShCoPtPt',
+        'MtShShShCoPtWo',
         // ways of doing 20 food
         'MtMtShShShShSh',
         // just 6 energy
