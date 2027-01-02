@@ -1,4 +1,4 @@
-import { always, any, pipe, view } from 'ramda'
+import { always, any, isEmpty, pipe, view } from 'ramda'
 import { P, match } from 'ts-pattern'
 import { activeLens, withActivePlayer } from '../board/player'
 import { GameCommandCutPeatParams, Tile, BuildingEnum, GameCommandEnum, StateReducer, GameState } from '../types'
@@ -69,7 +69,8 @@ export const complete =
           const options = []
           if (state?.rondel?.peat !== undefined) options.push('')
           if (state?.rondel?.joker !== undefined) options.push('Jo')
-          return options
+          // with no token at all (a solo game removes them from the wheel), the action gives no goods
+          return isEmpty(options) ? [''] : options
         })
         .with([GameCommandEnum.CUT_PEAT, P._, P._, 'Jo'], always(['']))
         .otherwise(always([]))
