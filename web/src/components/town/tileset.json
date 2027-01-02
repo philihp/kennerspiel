@@ -106,7 +106,15 @@
     "SR5": "S5",
     "SG5": "S5",
     "SB5": "S5",
-    "SW5": "S5"
+    "SW5": "S5",
+    "SR6": "S6",
+    "SG6": "S6",
+    "SB6": "S6",
+    "SW6": "S6",
+    "SR7": "S7",
+    "SG7": "S7",
+    "SB7": "S7",
+    "SW7": "S7"
   },
   "tiles": {
     "plains": {
@@ -754,6 +762,20 @@
       "on": "plains",
       "height": 0.42,
       "door": [0.5, 0.76]
+    },
+    "S6": {
+      "name": "Hamlet",
+      "kind": "settlement",
+      "on": "plains",
+      "height": 0.4,
+      "door": [0.5, 0.76]
+    },
+    "S7": {
+      "name": "Village",
+      "kind": "settlement",
+      "on": "plains",
+      "height": 0.56,
+      "door": [0.49, 0.76]
     }
   }
 }

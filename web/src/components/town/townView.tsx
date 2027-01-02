@@ -1,7 +1,7 @@
 'use client'
 
 import { CSSProperties, PointerEvent, ReactNode, isValidElement, useEffect, useMemo, useRef, useState } from 'react'
-import { all, filter, find, includes, map, uniq } from 'ramda'
+import { all, filter, find, includes, map, range, reverse, uniq } from 'ramda'
 import { completions, GameState, Tableau } from '@kennerspiel/ora'
 import { Frame as TurnFrame } from '@kennerspiel/ora/dist/types'
 import { useInstanceContext } from '@/context/InstanceContext'
@@ -59,6 +59,9 @@ type Focus = { at: number; pinned: boolean } & (
 const PAIR = /^-?\d+ -?\d+$/
 const MIN_ZOOM = 0.16
 const MAX_ZOOM = 1.25
+// the width of a tile on the screen, in pixels, from which a level of detail shows
+const SOME_DETAIL_WIDTH = 190
+const FULL_DETAIL_WIDTH = 270
 const MAIN_VERBS = ['CUT_PEAT', 'FELL_TREES', 'BUILD', 'USE', 'WORK_CONTRACT']
 const names = (...list: (string | false | undefined)[]) => filter(Boolean, list).join(' ')
 const words = (tokens: string[]) => tokens.join(' ')
@@ -222,10 +225,13 @@ const Town = ({ state, onCards }: TownProps) => {
   }, [])
 
   // ---- tiles --------------------------------------------------------------------------------------------------
-  const near = TILE_WIDTH * view.z >= 160
-  const { sheets, ids } = useSprites(near ? [1, 2] : [1])
-  const lod = near && sheets[2] !== undefined ? 2 : 1
-  const lodOf = (tile: string) => find((n) => ids.has(`t${n}-${tile}-object`), [2, 1])
+  // The level of detail follows the zoom: the simplest tiles for the view from far away, and the full detail only
+  // when the user zooms in almost fully. A level that is not in the page yet shows as the level below it.
+  const tileWidth = TILE_WIDTH * view.z
+  const wanted = tileWidth >= FULL_DETAIL_WIDTH ? 2 : tileWidth >= SOME_DETAIL_WIDTH ? 1 : 0
+  const { sheets, ids } = useSprites(range(0, wanted + 1))
+  const lod = find((n) => sheets[n] !== undefined, reverse(range(0, wanted + 1))) ?? 0
+  const lodOf = (tile: string) => find((n) => ids.has(`t${n}-${tile}-object`), [2, 1, 0])
 
   // a building or a clergyman that is new since the last move comes in with a short animation
   const signature = useMemo(
