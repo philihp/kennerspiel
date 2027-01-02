@@ -602,7 +602,7 @@ describe('commands/build', () => {
           },
           ...s0.players!.slice(1),
         ],
-        buildings: [BuildingEnum.Priory, BuildingEnum.CloisterCourtyard],
+        buildings: [BuildingEnum.Priory, BuildingEnum.GrainStorage],
       }
       const c0 = complete(s1)([])
       expect(c0).toStrictEqual(['BUILD'])
@@ -626,7 +626,7 @@ describe('commands/build', () => {
           },
           ...s0.players!.slice(1),
         ],
-        buildings: [BuildingEnum.Priory, BuildingEnum.CloisterCourtyard],
+        buildings: [BuildingEnum.Priory, BuildingEnum.GrainStorage],
       }
       const c0 = complete(s1)([])
       expect(c0).toStrictEqual(['BUILD'])
@@ -663,7 +663,7 @@ describe('commands/build', () => {
           },
           ...s0.players!.slice(1),
         ],
-        buildings: [BuildingEnum.Priory, BuildingEnum.CloisterCourtyard],
+        buildings: [BuildingEnum.Priory, BuildingEnum.GrainStorage],
       }
       const c0 = complete(s1)([])
       expect(c0).toStrictEqual(['BUILD'])
@@ -694,7 +694,7 @@ describe('commands/build', () => {
           BuildingEnum.Market, // SnSn
           BuildingEnum.CloisterGarden, // PnPnPn
           BuildingEnum.Carpentry, // WoWoCl
-          BuildingEnum.HarborPromenade, // WoSn - coast only, should we catch this?
+          BuildingEnum.HarborPromenade, // WoSn - coast only, so it is not offered
           BuildingEnum.StoneMerchant, // Wo
           BuildingEnum.BuildersMarket, // ClCl
         ],
@@ -718,12 +718,11 @@ describe('commands/build', () => {
       }
       const c0 = complete(s1)(['BUILD'])
       expect(c0).toStrictEqual([
-        BuildingEnum.Priory,
+        // no Priory or Cloister Garden, because this landscape has no cloister to put them next to
         BuildingEnum.GrainStorage,
         BuildingEnum.FuelMerchant,
         BuildingEnum.PeatCoalKiln,
-        BuildingEnum.CloisterGarden,
-        BuildingEnum.HarborPromenade,
+        // no Harbor Promenade, because this landscape has no coast
         BuildingEnum.StoneMerchant,
         // notice no noop here
       ])
@@ -756,7 +755,7 @@ describe('commands/build', () => {
       }
       const c0 = complete(s1)(['BUILD'])
       expect(c0).toStrictEqual([
-        BuildingEnum.Priory, // WoCl
+        // no Priory, because this landscape has no cloister to put it next to
         BuildingEnum.FuelMerchant, // ClSw
       ])
     })
