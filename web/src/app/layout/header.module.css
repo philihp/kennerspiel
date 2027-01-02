@@ -66,3 +66,21 @@
 .panel input {
   width: 100%;
 }
+
+/* the browser restores the atproto session after the page loads */
+.loading {
+  color: #6b6b6b;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading {
+    animation: none;
+  }
+}

@@ -1,0 +1,17 @@
+/* the name shows the start of the DID while the network looks for the handle */
+.loading {
+  color: #6b6b6b;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading {
+    animation: none;
+  }
+}

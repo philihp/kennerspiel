@@ -50,7 +50,11 @@ const AtprotoAccount = () => {
     <section>
       <h2>With ATProto</h2>
       <p>Your games are records in your own data store. Use a Bluesky handle or a handle on a different PDS.</p>
-      {status === 'loading' && <p>…</p>}
+      {status === 'loading' && (
+        <p aria-busy="true" className={styles.loading}>
+          Loading your atproto account…
+        </p>
+      )}
       {status !== 'loading' && did === undefined && <AtprotoSignIn />}
       {did !== undefined && (
         <p>
@@ -92,13 +96,19 @@ type Props = {
 // One button opens one menu that shows the two side by side.
 export const Accounts = ({ server }: Props) => {
   const path = usePathname()
-  const { did } = useAtprotoContext()
+  const { did, status } = useAtprotoContext()
   // the menu is open only on the page where the person opened it, thus a click on a link closes it
   const [openOn, setOpenOn] = useState<string>()
   const open = openOn === path
 
   return (
     <>
+      {status === 'loading' && (
+        <span className={styles.chip} aria-busy="true" title="Loading your atproto account">
+          <span className={styles.atproto}>atproto</span>
+          <span className={styles.loading}>Loading…</span>
+        </span>
+      )}
       {did !== undefined && (
         <span className={styles.chip}>
           <span className={styles.atproto}>atproto</span>

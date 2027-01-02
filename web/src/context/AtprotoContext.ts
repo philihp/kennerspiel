@@ -173,8 +173,11 @@ const confirmedHandle = (source: Source, did: string): Promise<string | undefine
   return found
 }
 
-/** The handle of an account, for display. It is undefined until the network confirms it. */
-export const useHandle = (did?: string): string | undefined => {
+/** What the website knows of the handle of an account. `loading` is true while the network has not answered. */
+export type Identity = { loading: boolean; handle?: string }
+
+/** The handle of an account, for display. The handle is undefined until the network confirms it. */
+export const useIdentity = (did?: string): Identity => {
   const { source } = useAtprotoContext()
   const [found, setFound] = useState<{ did: string; handle?: string }>()
   useEffect(() => {
@@ -185,7 +188,7 @@ export const useHandle = (did?: string): string | undefined => {
       current = false
     }
   }, [did, source])
-  return found?.did === did ? found?.handle : undefined
+  return found?.did === did ? { loading: false, handle: found?.handle } : { loading: did !== undefined }
 }
 
 /** A short name for an account: its handle, or the end of its DID. */
