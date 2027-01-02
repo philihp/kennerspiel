@@ -14,6 +14,7 @@ import { Modal } from '@/components/modal'
 import { nowInSeconds, stampCommand, tokenize, usesTimestamps } from '@/mcp/engine'
 import { AtBoard } from './board'
 import { Branches } from './branches'
+import classes from './game.module.css'
 import { Lobby } from './lobby'
 import { useGameTree } from './useGameTree'
 
@@ -65,7 +66,8 @@ const RollbackDialog = ({ rollback }: { rollback: Rollback }) => {
   const [open, setOpen] = useState(true)
   const close = useCallback(() => setOpen(false), [])
   return (
-    <Modal title="We moved this game back" openModal={open} closeModal={close}>
+    <Modal title="We moved this game back" className={classes.rollback} openModal={open} closeModal={close}>
+      <p>{rollback.reason}</p>
       <p>
         This game had a move of <code>{rollback.command}</code> at{' '}
         <time dateTime={rollback.at.toISOString()} suppressHydrationWarning>
@@ -78,10 +80,7 @@ const RollbackDialog = ({ rollback }: { rollback: Rollback }) => {
         the move causes a board state that is not valid. Thus, we moved this game back to its last valid state. You can
         continue the game from here.
       </p>
-      <p>
-        <small>{rollback.reason}</small>
-      </p>
-      <button type="button" onClick={close}>
+      <button type="button" className="primary" onClick={close}>
         OK
       </button>
     </Modal>
