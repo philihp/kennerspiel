@@ -192,39 +192,39 @@
       "name": "Clay Mound",
       "kind": "building",
       "on": "plains",
-      "height": 0.36,
-      "door": [0.66, 0.76],
+      "height": 0.26,
+      "door": [0.26, 0.76],
       "cloister": false
     },
     "L2": {
       "name": "Farmyard",
       "kind": "building",
       "on": "plains",
-      "height": 0.5,
-      "door": [0.4, 0.76],
+      "height": 0.34,
+      "door": [0.49, 0.76],
       "cloister": false
     },
     "L3": {
       "name": "Cloister Office",
       "kind": "building",
       "on": "plains",
-      "height": 0.92,
-      "door": [0.42, 0.76],
+      "height": 0.62,
+      "door": [0.34, 0.76],
       "cloister": true
     },
     "G01": {
       "name": "Priory",
       "kind": "building",
       "on": "plains",
-      "height": 0.72,
-      "door": [0.528, 0.76],
+      "height": 0.76,
+      "door": [0.5, 0.76],
       "cloister": true
     },
     "I03": {
       "name": "Granary",
       "kind": "building",
       "on": "plains",
-      "height": 0.66,
+      "height": 0.69,
       "door": [0.49, 0.76],
       "cloister": true
     },
@@ -232,15 +232,15 @@
       "name": "Winery",
       "kind": "building",
       "on": "plains",
-      "height": 0.58,
-      "door": [0.37, 0.76],
+      "height": 0.54,
+      "door": [0.31, 0.76],
       "cloister": false
     },
     "F09": {
       "name": "Cloister Garden",
       "kind": "building",
       "on": "plains",
-      "height": 0.3,
+      "height": 0.46,
       "door": [0.5, 0.76],
       "cloister": true
     },
@@ -248,72 +248,72 @@
       "name": "Cloister Courtyard",
       "kind": "building",
       "on": "plains",
-      "height": 0.37,
-      "door": [0.6, 0.76],
+      "height": 0.5,
+      "door": [0.5, 0.76],
       "cloister": true
     },
     "F04": {
       "name": "Windmill",
       "kind": "building",
       "on": "hillside",
-      "height": 0.98,
-      "door": [0.455, 0.76],
+      "height": 1.2,
+      "door": [0.49, 0.76],
       "cloister": false
     },
     "F05": {
       "name": "Bakery",
       "kind": "building",
       "on": "plains",
-      "height": 0.56,
-      "door": [0.355, 0.76],
+      "height": 0.62,
+      "door": [0.295, 0.76],
       "cloister": false
     },
     "G07": {
       "name": "Peat Coal Kiln",
       "kind": "building",
       "on": "plains",
-      "height": 0.55,
-      "door": [0.54, 0.76],
+      "height": 0.74,
+      "door": [0.41, 0.76],
       "cloister": false
     },
     "F08": {
       "name": "Market",
       "kind": "building",
       "on": "plains",
-      "height": 0.38,
-      "door": [0.5, 0.76],
+      "height": 0.58,
+      "door": [0.48, 0.76],
       "cloister": false
     },
     "G12": {
       "name": "Stone Merchant",
       "kind": "building",
       "on": "plains",
-      "height": 0.46,
-      "door": [0.5, 0.76],
+      "height": 0.56,
+      "door": [0.49, 0.76],
       "cloister": false
     },
     "G22": {
       "name": "Quarry",
       "kind": "building",
       "on": "mountain",
-      "height": 0.62,
-      "door": [0.62, 0.76],
+      "height": 0.86,
+      "door": [0.34, 0.76],
       "cloister": false
     },
     "G26": {
       "name": "Shipyard",
       "kind": "building",
       "on": "coast",
-      "height": 0.46,
-      "door": [0.28, 0.76],
+      "height": 0.88,
+      "door": [0.18, 0.76],
       "cloister": false
     },
     "F24": {
       "name": "Cloister Church",
       "kind": "building",
       "on": "plains",
-      "height": 1.2,
-      "door": [0.495, 0.76],
+      "height": 0.94,
+      "door": [0.235, 0.76],
       "cloister": true
     },
     "G28": {
@@ -328,7 +328,7 @@
       "name": "Houseboat",
       "kind": "building",
       "on": "water",
-      "height": 0.53,
+      "height": 0.54,
       "door": [0.5, 0.76],
       "cloister": false
     },
@@ -336,8 +336,8 @@
       "name": "Shanty Town",
       "kind": "settlement",
       "on": "plains",
-      "height": 0.34,
-      "door": [0.46, 0.76]
+      "height": 0.32,
+      "door": [0.43, 0.76]
     },
     "F03": {
       "name": "Grain Storage",
@@ -559,16 +559,16 @@
       "name": "Palace",
       "kind": "building",
       "on": "hillside",
-      "height": 0.62,
-      "door": [0.45, 0.76],
+      "height": 0.94,
+      "door": [0.48, 0.76],
       "cloister": false
     },
     "I27": {
       "name": "Grand Manor",
       "kind": "building",
       "on": "plains",
-      "height": 0.58,
-      "door": [0.44, 0.76],
+      "height": 0.74,
+      "door": [0.46, 0.76],
       "cloister": false
     },
     "I29": {
@@ -599,7 +599,7 @@
       "name": "Coal Harbor",
       "kind": "building",
       "on": "coast",
-      "height": 0.36,
+      "height": 0.76,
       "door": [0.29, 0.76],
       "cloister": false
     },
@@ -639,7 +639,7 @@
       "name": "Sacristy",
       "kind": "building",
       "on": "plains",
-      "height": 0.46,
+      "height": 0.8,
       "door": [0.435, 0.76],
       "cloister": true
     },
