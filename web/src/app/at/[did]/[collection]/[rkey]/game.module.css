@@ -1,0 +1,5 @@
+/* the rollback dialog: 600px across at most, and 90% of the screen on a small screen */
+.rollback {
+  min-width: 0;
+  width: min(600px, 90vw);
+}
