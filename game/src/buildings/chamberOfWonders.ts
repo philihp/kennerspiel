@@ -16,6 +16,8 @@ const check13DifferentGoods =
 export const chamberOfWonders =
   (param = '') =>
   (state?: GameState): GameState | undefined => {
+    // a clergyman can go to the building and not use it
+    if (param === '') return state
     const inputs = parseResourceParam(param)
     return pipe(
       withActivePlayer(

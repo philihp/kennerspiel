@@ -6,14 +6,7 @@ import { checkLandscapeFree, checkLandTypeMatches, erectableLocations, erectable
 import { activeLens, payCost, withActivePlayer } from '../board/player'
 import { costEnergy, costFood, parseResourceParam, settlementCostOptions } from '../board/resource'
 import { costForSettlement } from '../board/settlements'
-import {
-  Cost,
-  GameCommandEnum,
-  GameCommandSettleParams,
-  GameState,
-  SettlementEnum,
-  StateReducer,
-} from '../types'
+import { Cost, GameCommandEnum, GameCommandSettleParams, GameState, SettlementEnum, StateReducer } from '../types'
 
 const payForSettlement = (settlement: SettlementEnum, resources: Cost) =>
   withActivePlayer(
