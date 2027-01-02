@@ -1,4 +1,4 @@
-import { addIndex, always, any, curry, filter, identity, map, max, pipe, range, reduce, sum, view } from 'ramda'
+import { addIndex, always, any, curry, filter, identity, map, pipe, reduce, sum, view } from 'ramda'
 import { P, match } from 'ts-pattern'
 import { activeLens, getCost, payCost, withActivePlayer } from '../board/player'
 import { basicResources, parseResourceParam, stringRepeater, combinations } from '../board/resource'
@@ -23,13 +23,8 @@ export const druidsHouse = (input = '', output = ''): StateReducer => {
 
 export const complete = curry((partial: string[], state: GameState): string[] =>
   match(partial)
-    .with([], () =>
-      map<number, string>(
-        // gross
-        stringRepeater(ResourceEnum.Book),
-        range(0, 1 + max(1, view(activeLens(state), state).book ?? 0))
-      )
-    )
+    // only one book is of use, and only a player who has one can give it
+    .with([], () => (view(activeLens(state), state).book ? ['', ResourceEnum.Book] : ['']))
     .with([P._], () =>
       addIndex(reduce<ResourceEnum, string[]>)(
         (accum: string[], fiveGood: ResourceEnum, ndx: number) => {
