@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       ramda:
-        specifier: 0.33.0
-        version: 0.33.0
+        specifier: 0.33.1
+        version: 0.33.1
     devDependencies:
       '@philihp/prettier-config':
         specifier: 1.0.0
@@ -206,8 +206,8 @@ packages:
     engines: {node: '>=14'}
     hasBin: true
 
-  ramda@0.33.0:
-    resolution: {integrity: sha512-WultcBY4h+p2kYkFL7Ls6aWvJQHbS7jgU7bAqoVZcw0wkt3UaYsnBTJGu4HCAi38h0Qn9g3zP3kor3YnqazanA==}
+  ramda@0.33.1:
+    resolution: {integrity: sha512-LiYyImHwQC8rQz3asj0cZjPoENqzgOForEVASuvDKEs/ZvWTACn1X4btNQhD53oFySLh1MjakoylfQtD6THg1A==}
 
 snapshots:
 
@@ -215,4 +215,4 @@ snapshots:
 
   prettier@3.10.3: {}
 
-  ramda@0.33.0: {}
+  ramda@0.33.1: {}
