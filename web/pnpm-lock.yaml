@@ -63,8 +63,8 @@ importers:
         specifier: 4.1.0
         version: 4.1.0
       kennerspiel-ora-0.22.0:
-        specifier: npm:@kennerspiel/ora@0.22.0
-        version: '@kennerspiel/ora@0.22.0'
+        specifier: npm:@kennerspiel/ora@0.23.0
+        version: '@kennerspiel/ora@0.23.0'
       kennerspiel-ora-0.23.0:
         specifier: npm:@kennerspiel/ora@0.23.0
         version: '@kennerspiel/ora@0.23.0'
@@ -543,9 +543,6 @@ packages:
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [win32]
-
-  '@kennerspiel/ora@0.22.0':
-    resolution: {integrity: sha512-/gXFAGvGQ1DYaXP1S3wF730lEO4ymW6cnU4g/YARx3/8Vvm4UNT91jsOW4il2fwSRL72WQmE3nIG/fZXB1f/NQ==}
 
   '@kennerspiel/ora@0.23.0':
     resolution: {integrity: sha512-EwKkNfI1Sd8dD+xCfC8PhNmgazLq4lcrOOby9druOXBEC/UK2ict4Y4eMMdlRyWd963uJSeMzwzRIJKWFaUP+g==}
@@ -1597,9 +1594,6 @@ packages:
   process-nextick-args@2.0.1:
     resolution: {integrity: sha512-3ouUOpQhtgrbOa17J7+uxOTpITYWaGP7/AhoR3+A+/1e9skrzelGi/dXzEYyvbxubEF6Wn2ypscTKiKJFFn1ag==}
 
-  ramda@0.33.0:
-    resolution: {integrity: sha512-WultcBY4h+p2kYkFL7Ls6aWvJQHbS7jgU7bAqoVZcw0wkt3UaYsnBTJGu4HCAi38h0Qn9g3zP3kor3YnqazanA==}
-
   ramda@0.33.1:
     resolution: {integrity: sha512-LiYyImHwQC8rQz3asj0cZjPoENqzgOForEVASuvDKEs/ZvWTACn1X4btNQhD53oFySLh1MjakoylfQtD6THg1A==}
 
@@ -2056,14 +2050,6 @@ snapshots:
 
   '@img/sharp-win32-x64@0.35.6':
     optional: true
-
-  '@kennerspiel/ora@0.22.0':
-    dependencies:
-      fast-shuffle: 7.0.0
-      pcg: 4.1.0
-      ramda: 0.33.0
-      ts-pattern: 5.9.2
-      ts-toolbelt: 9.6.0
 
   '@kennerspiel/ora@0.23.0':
     dependencies:
@@ -3166,8 +3152,6 @@ snapshots:
   prettier@3.10.3: {}
 
   process-nextick-args@2.0.1: {}
-
-  ramda@0.33.0: {}
 
   ramda@0.33.1: {}
 
