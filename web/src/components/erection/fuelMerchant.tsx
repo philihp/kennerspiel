@@ -5,6 +5,7 @@ import { partiallyUsed } from './util'
 import { BuildingEnum } from '@kennerspiel/ora/dist/types'
 import { range } from 'ramda'
 import Image from 'next/image'
+import { resourceStyle } from '../resourceStyle'
 
 const id = BuildingEnum.FuelMerchant
 
@@ -33,15 +34,7 @@ export const Resource = ({ type, n, setParam }: ResourceProps) => {
       <Image
         alt={type}
         title={type}
-        style={{
-          display: 'inline',
-          margin: 0.5,
-          borderWidth: 0.5,
-          borderRadius: 4,
-          borderColor: '#000',
-          borderStyle: 'solid',
-          opacity: used ? 0.5 : 1,
-        }}
+        style={{ ...resourceStyle(type), opacity: used ? 0.5 : 1 }}
         src={`https://hathora-et-labora.s3-us-west-2.amazonaws.com/${type}.jpg`}
         width={24 * multiplier}
         height={24 * multiplier}

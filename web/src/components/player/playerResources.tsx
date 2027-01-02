@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { range, repeat } from 'ramda'
 import { useState } from 'react'
 import { ResourceEnum } from '@kennerspiel/ora/dist/types'
+import { resourceStyle } from '../resourceStyle'
 
 interface Props {
   active: boolean
@@ -40,14 +41,7 @@ export const Resource = ({ type }: ResourceProps) => {
     <Image
       alt={type}
       title={type}
-      style={{
-        display: 'inline',
-        margin: 0.5,
-        borderWidth: 0.5,
-        borderRadius: 4,
-        borderColor: '#000',
-        borderStyle: 'solid',
-      }}
+      style={resourceStyle(type)}
       src={`https://hathora-et-labora.s3-us-west-2.amazonaws.com/${type}.jpg`}
       width={24 * multiplier}
       height={24 * multiplier}
