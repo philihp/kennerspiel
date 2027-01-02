@@ -186,6 +186,7 @@ export const complete =
           !(
             state.frame!.neutralBuildingPhase === true &&
             state.buildings!.length === 0 &&
+            state.frame!.usableBuildings.length !== 0 &&
             state.frame!.nextUse === NextUseClergy.OnlyPrior &&
             any(isPrior, state?.players?.[1]?.clergy ?? [])
           )

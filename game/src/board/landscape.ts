@@ -2,12 +2,16 @@ import {
   addIndex,
   any,
   append,
+  chain,
   curry,
   equals,
   filter,
   find,
+  includes,
+  isEmpty,
   lensPath,
   map,
+  partition,
   pipe,
   range,
   reduce,
@@ -135,12 +139,9 @@ export const checkLandscapeFree =
   (row: number, col: number, toBuild: ErectionEnum): StateReducer =>
   (state) => {
     if (state?.frame?.neutralBuildingPhase && isSettlement(toBuild) === false) {
-      return withPlayerIndex(1)((player) => {
-        const [, existing] = player.landscape?.[row + player.landscapeOffset]?.[col + 2] ?? []
-        if (existing === undefined) return player
-        if (existing && isCloisterBuilding(existing) === isCloisterBuilding(toBuild)) return player
-        return undefined
-      })(state)
+      return withPlayerIndex(1)((player) =>
+        includes([col, row], neutralErectableLocations(toBuild, player)) ? player : undefined
+      )(state)
     }
     return withActivePlayer((player) => {
       const [land, erection] = player.landscape?.[row + player.landscapeOffset]?.[col + 2] ?? []
@@ -182,6 +183,28 @@ export const checkCloisterAdjacencyPlayer = (row: number, col: number, building:
   )(col)
     ? player
     : undefined
+}
+
+// The neutral player only has a heartland, in [col, row]
+const NEUTRAL_HEARTLAND: [number, number][] = chain(
+  (row) => map((col): [number, number] => [col, row], range(0, 5)),
+  range(0, 2)
+)
+
+// The neutral player may build on an empty space or over an unoccupied building, but only cloister over cloister, and
+// non-cloister over non-cloister. Terrain does not matter. Every building must be placed, so if the only spaces left
+// are occupied, allow those instead of leaving the game with no legal move; the clergyman stays there.
+export const neutralErectableLocations = (building: ErectionEnum, player: Tableau): [number, number][] => {
+  const tileAt = ([col, row]: [number, number]): Tile => player.landscape[row + (player.landscapeOffset ?? 0)][col + 2]
+  const isAllowed = ([col, row]: [number, number]): boolean => {
+    const [, existing] = tileAt([col, row])
+    return existing === undefined
+      ? checkCloisterAdjacencyPlayer(row, col, building)(player) !== undefined
+      : isCloisterBuilding(existing) === isCloisterBuilding(building)
+  }
+  const isOccupied = (location: [number, number]): boolean => tileAt(location)[2] !== undefined
+  const [occupied, vacant] = partition(isOccupied, filter(isAllowed, NEUTRAL_HEARTLAND))
+  return isEmpty(vacant) ? occupied : vacant
 }
 
 const occupiedByCloisterBuilding =
