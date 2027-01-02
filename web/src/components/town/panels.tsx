@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef } from 'react'
-import { addIndex, filter, map } from 'ramda'
+import { addIndex, filter, map, range, reverse } from 'ramda'
 import { Tableau } from '@kennerspiel/ora'
 import { FlowStep } from '../flowSteps'
 import { Rondel } from '../rondel/rondel'
@@ -180,9 +180,160 @@ export const Lists = ({ moves, steps, showMoves, showFuture, onMoves, onFuture, 
 
 // ---- the production wheel: a floating panel that opens from the top right ------------------------------------------
 
-export const WheelPanel = ({ open }: { open: boolean }) => (
-  <div className={names(classes.glass, classes.wheel, open && classes.open)} aria-hidden={!open}>
+// The prices of the land that is left, as a stack of cards: the next card is at the front with its picture, and each
+// later card shows its price above it.
+const STEP = 19
+// the room around the cards for their shadow: the same soft shadow as the wheel picture has
+const EDGE = 9
+// the soft lines of the picture of the production wheel
+const SOFT = '#b3b3b3'
+const CARD = { w: 136, h: 108 }
+// one cell of land on a card, with a small mark for a forest, a moor, a hill or a mountain
+const LAND_FILL: Record<string, string> = {
+  plains: '#9cc968',
+  forest: '#84b65a',
+  moor: '#9a9458',
+  hillside: '#93b566',
+  mountain: '#aba695',
+  water: '#74b4d2',
+  coast: '#e8d6a2',
+}
+const MARKS: Record<string, (x: number, y: number) => ReactNode> = {
+  forest: (x, y) => <path d={`M${x} ${y - 9}l3.6 8h-7.2Z`} fill="#3f7a4a" stroke={SOFT} strokeWidth={0.5} />,
+  moor: (x, y) => <ellipse cx={x} cy={y} rx={5} ry={2.2} fill="#5f5a3a" />,
+  hillside: (x, y) => <path d={`M${x - 6} ${y + 1.5}q6 -9 12 0Z`} fill="#7c9c54" stroke={SOFT} strokeWidth={0.5} />,
+  mountain: (x, y) => <path d={`M${x - 6} ${y + 2}l6 -12l6 12Z`} fill="#d8d3c6" stroke={SOFT} strokeWidth={0.5} />,
+}
+// cells[i][c]: a larger column goes up and to the left, a larger row goes down and to the left, as in the town
+const Cells = ({ x, y, cells }: { x: number; y: number; cells: string[][] }) => (
+  <>
+    {cells.flatMap((row, i) =>
+      indexed((land, c) => {
+        const [cx, cy] = [x - 14 * c - 14 * i, y - 7 * c + 7 * i]
+        return (
+          <g key={`${i},${c}`}>
+            <path d={`M${cx} ${cy - 7}l14 7l-14 7l-14 -7Z`} fill={LAND_FILL[land]} stroke={SOFT} strokeWidth={0.6} />
+            {MARKS[land]?.(cx, cy)}
+          </g>
+        )
+      }, row)
+    )}
+  </>
+)
+// A card of land has two sides, and the buyer chooses one: the same cells as the engine gives for each side.
+const SIDES = {
+  district: [
+    { name: 'Plains side', x: 120, y: 52, cells: [['forest', 'plains', 'plains', 'plains', 'hillside']] },
+    { name: 'Hills side', x: 120, y: 96, cells: [['moor', 'forest', 'forest', 'hillside', 'hillside']] },
+  ],
+  plot: [
+    {
+      name: 'Coast side',
+      x: 110,
+      y: 38,
+      cells: [
+        ['water', 'coast'],
+        ['water', 'coast'],
+      ],
+    },
+    {
+      name: 'Mountain side',
+      x: 110,
+      y: 82,
+      cells: [
+        ['hillside', 'mountain'],
+        ['hillside', 'mountain'],
+      ],
+    },
+  ],
+}
+const Sides = ({ kind }: { kind: 'district' | 'plot' }) => (
+  <>
+    {map(
+      ({ name, x, y, cells }) => (
+        <g key={name}>
+          <Cells x={x} y={y} cells={cells} />
+          <text x={8} y={y} fontSize={9.5} fill="#3a2f28">
+            {name}
+          </text>
+        </g>
+      ),
+      SIDES[kind]
+    )}
+  </>
+)
+const Coin = ({ x, y, price }: { x: number; y: number; price: number }) => (
+  <g>
+    <circle cx={x} cy={y} r={7.5} fill="#f3dc9a" stroke={SOFT} strokeWidth={0.8} />
+    <text x={x} y={y + 3.6} textAnchor="middle" fontSize={10.5} fontWeight="bold" fill="#3a2f28">
+      {price}
+    </text>
+  </g>
+)
+
+const PriceStack = ({ kind, prices }: { kind: 'district' | 'plot'; prices: number[] }) => {
+  const title = kind === 'district' ? 'Districts' : 'Plots'
+  const behind = Math.max(0, prices.length - 1)
+  const said =
+    prices.length === 0
+      ? `${title}: none left`
+      : `${title}: the next costs ${prices[0]}, then ${prices.slice(1).join(', ') || 'no more'}`
+  return (
+    <figure className={classes.stack}>
+      <figcaption>
+        {title} <small>{prices.length} left</small>
+      </figcaption>
+      <svg viewBox={`0 0 ${CARD.w + 2 * EDGE} ${CARD.h + 8 * STEP + 2 * EDGE}`} role="img" aria-label={said}>
+        <defs>
+          <filter id={`${kind}-shadow`} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" />
+          </filter>
+        </defs>
+        {indexed((price, index) => {
+          // the last card is drawn first, at the back and at the top
+          const back = behind - index
+          return (
+            <g key={index} transform={`translate(${EDGE} ${EDGE + index * STEP})`}>
+              <rect width={CARD.w} height={CARD.h} rx={7} fill="black" opacity={0.2} filter={`url(#${kind}-shadow)`} />
+              <rect width={CARD.w} height={CARD.h} rx={7} fill="#fcfcfc" stroke={SOFT} strokeWidth={0.8} />
+              <Coin x={CARD.w - 14} y={10.5} price={price} />
+              {back === 0 && (
+                <>
+                  <text x={9} y={14} fontSize={10.5} fontStyle="italic" fill="#3a2f28">
+                    Next
+                  </text>
+                  <Sides kind={kind} />
+                </>
+              )}
+            </g>
+          )
+        }, reverse(prices))}
+        {prices.length === 0 && (
+          <text x={CARD.w / 2 + EDGE} y={40} textAnchor="middle" fontSize={12} fontStyle="italic" fill="#3a2f28">
+            None left
+          </text>
+        )}
+      </svg>
+    </figure>
+  )
+}
+
+// the settlement round that comes next on the rondel, as the letter in the id of its marker
+const NEXT_ROUND: Record<string, string> = { L: 'a', S: 'a', A: 'b', B: 'c', C: 'd', D: 'e' }
+
+type WheelProps = { open: boolean; round?: string; districts: number[]; plots: number[] }
+
+export const WheelPanel = ({ open, round, districts, plots }: WheelProps) => (
+  <div
+    className={names(classes.glass, classes.wheel, open && classes.open)}
+    aria-hidden={!open}
+    data-next={NEXT_ROUND[round ?? '']}
+  >
     <Rondel />
+    <div className={classes.stacks}>
+      <PriceStack kind="district" prices={districts} />
+      <PriceStack kind="plot" prices={plots} />
+    </div>
   </div>
 )
 

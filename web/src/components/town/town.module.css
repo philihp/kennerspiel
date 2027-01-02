@@ -87,7 +87,16 @@
 
 .wheel { position: absolute; z-index: 7; right: 10px; top: 54px; border-radius: 14px; padding: 8px; transform-origin: 100% 0; transform: scale(0.1); opacity: 0; pointer-events: none; transition: transform 0.3s ease, opacity 0.25s ease; }
 .wheel.open { transform: none; opacity: 1; pointer-events: auto; }
-.wheel svg { float: none !important; display: block; width: min(340px, 80vw) !important; height: min(340px, 80vw) !important; }
+.wheel > svg { float: none !important; display: block; width: min(340px, 80vw) !important; height: min(340px, 80vw) !important; }
+.wheel { max-height: calc(100% - 64px); overflow-y: auto; }
+/* the settlement round that comes next keeps its colour, the other rounds are lighter */
+.wheel [id^='settlement-'] { opacity: 0.3; }
+.wheel[data-next='a'] [id='settlement-a'], .wheel[data-next='b'] [id='settlement-b'], .wheel[data-next='c'] [id='settlement-c'], .wheel[data-next='d'] [id='settlement-d'], .wheel[data-next='e'] [id='settlement-e'] { opacity: 1; }
+.stacks { display: flex; gap: 8px; width: min(340px, 80vw); margin-top: 6px; }
+.stack { flex: 1; margin: 0; }
+.stack figcaption { font-weight: bold; font-size: 15px; padding: 0 4px; }
+.stack figcaption small { font-weight: normal; opacity: 0.7; }
+.stack svg { display: block; width: 100%; height: auto; font-family: inherit; }
 
 /* the two lists */
 .side { position: absolute; left: 10px; top: 56px; bottom: 178px; width: 200px; z-index: 4; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
@@ -111,8 +120,9 @@
 /* the plans row and the turn */
 .tray { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; border-width: 1px 0 0 0; padding: 4px 8px 6px; }
 .tray h2 { font-size: 13px; margin: 0 0 2px; font-weight: normal; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-height: 36px; }
-.row { display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
-.closed .row { display: none; }
+/* the plans row slides away when the user hides it */
+.row { display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; max-height: 120px; transition: max-height 0.3s ease, opacity 0.25s ease; }
+.closed .row { max-height: 0; opacity: 0; visibility: hidden; transition: max-height 0.3s ease, opacity 0.25s ease, visibility 0s 0.3s; }
 .plan { flex: none; width: 92px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; filter: grayscale(0.75) sepia(0.6) brightness(1.02); }
 .plan:hover, .chosen { background: rgba(255, 255, 255, 0.7); filter: none; }
 .plan svg { display: block; width: 92px; height: 104px; }
@@ -156,5 +166,5 @@ button.choice { cursor: pointer; background: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pop, .overlay, .mark.pick, .strong::before, .pointers .pointer { animation: none; }
-  .more, .wheel, .listFrame { transition: none; }
+  .more, .wheel, .listFrame, .row, .closed .row { transition: none; }
 }
