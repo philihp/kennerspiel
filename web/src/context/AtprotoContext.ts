@@ -13,7 +13,7 @@ import { CURRENT_RULES } from '@/atproto/rules'
 // it reads public game records from the network, and it writes game records to the PDS of the person.
 // The website has no database of its own for these games, and no server-side session.
 
-type Status = 'loading' | 'signedOut' | 'signedIn'
+export type Status = 'loading' | 'signedOut' | 'signedIn'
 
 type AtprotoContextType = {
   status: Status

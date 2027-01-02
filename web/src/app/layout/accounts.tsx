@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { FormEvent, useState } from 'react'
-import { useAtprotoContext } from '@/context/AtprotoContext'
+import { Status, useAtprotoContext } from '@/context/AtprotoContext'
 import { Who } from '../at/who'
 import styles from './header.module.css'
 import { Login } from './login'
@@ -87,6 +87,15 @@ const ServerAccount = ({ server }: { server?: string }) => (
   </section>
 )
 
+type Label = 'Loading…' | 'Sign in' | 'Accounts'
+
+/**
+ * The words on the menu button. The server knows its own login before the page shows, but the browser restores
+ * the atproto session after it. Thus the button says that it loads only while it knows of neither account.
+ */
+export const accountsLabel = (status: Status, did?: string, server?: string): Label =>
+  did !== undefined || server !== undefined ? 'Accounts' : status === 'loading' ? 'Loading…' : 'Sign in'
+
 type Props = {
   /** the name of the account in the database of this server, when the person is logged in */
   server?: string
@@ -100,15 +109,10 @@ export const Accounts = ({ server }: Props) => {
   // the menu is open only on the page where the person opened it, thus a click on a link closes it
   const [openOn, setOpenOn] = useState<string>()
   const open = openOn === path
+  const label = accountsLabel(status, did, server)
 
   return (
     <>
-      {status === 'loading' && (
-        <span className={styles.chip} aria-busy="true" title="Loading your atproto account">
-          <span className={styles.atproto}>atproto</span>
-          <span className={styles.loading}>Loading…</span>
-        </span>
-      )}
       {did !== undefined && (
         <span className={styles.chip}>
           <span className={styles.atproto}>atproto</span>
@@ -125,9 +129,10 @@ export const Accounts = ({ server }: Props) => {
         type="button"
         aria-expanded={open}
         aria-controls="accounts"
+        aria-busy={label === 'Loading…'}
         onClick={() => setOpenOn(open ? undefined : path)}
       >
-        {did === undefined && server === undefined ? 'Sign in' : 'Accounts'}
+        <span className={label === 'Loading…' ? styles.loading : undefined}>{label}</span>
       </button>
       {open && (
         <div id="accounts" className={styles.panel}>
