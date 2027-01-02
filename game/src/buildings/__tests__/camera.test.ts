@@ -68,12 +68,14 @@ describe('buildings/camera', () => {
   })
 
   describe('complete', () => {
-    it('allows usage at 5 or 15', () => {
+    it('offers a book and a ceramic, at most two times', () => {
       const s1 = {
         ...s0,
         players: [
           {
             ...s0.players![0],
+            book: 3,
+            ceramic: 5,
             straw: 3,
             wood: 5,
           },
@@ -81,7 +83,14 @@ describe('buildings/camera', () => {
         ],
       } as GameState
       const c0 = complete([])(s1)
-      expect(c0).toStrictEqual(['SwSwWoWo', 'SwWo', ''])
+      expect(c0).toStrictEqual(['BoBoCeCe', 'BoCe', ''])
+    })
+    it('offers one time with one book', () => {
+      const s1 = {
+        ...s0,
+        players: [{ ...s0.players![0], book: 1, ceramic: 4 }, s0.players!.slice(1)],
+      } as GameState
+      expect(complete([])(s1)).toStrictEqual(['BoCe', ''])
     })
     it('finish command after 1 param', () => {
       const s1 = {
