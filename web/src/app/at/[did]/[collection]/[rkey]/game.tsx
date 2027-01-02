@@ -65,14 +65,18 @@ const RollbackDialog = ({ rollback }: { rollback: Rollback }) => {
   const [open, setOpen] = useState(true)
   const close = useCallback(() => setOpen(false), [])
   return (
-    <Modal title="Illegal move" openModal={open} closeModal={close}>
+    <Modal title="We moved this game back" openModal={open} closeModal={close}>
       <p>
         This game had a move of <code>{rollback.command}</code> at{' '}
         <time dateTime={rollback.at.toISOString()} suppressHydrationWarning>
           {localTime(rollback.at)}
         </time>
-        , which was illegal under the rules <code>{rollback.rules}</code>, so the game has been rolled back to that
-        point.
+        , which is not legal under the rules <code>{rollback.rules}</code>.
+      </p>
+      <p>
+        Possibly, the move was legal when the player made it, but the game logic changed after that. With the new logic,
+        the move causes a board state that is not valid. Thus, we moved this game back to its last valid state. You can
+        continue the game from here.
       </p>
       <p>
         <small>{rollback.reason}</small>
