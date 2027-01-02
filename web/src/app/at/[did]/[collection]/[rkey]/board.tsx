@@ -1,7 +1,7 @@
 'use client'
 
 import { User } from '@supabase/supabase-js'
-import { GameState, GameStatusEnum } from '@kennerspiel/ora'
+import { GameCommandEnum, GameState, GameStatusEnum } from '@kennerspiel/ora'
 import type { Engine } from '@/atproto/engines'
 import { equals, last, map } from 'ramda'
 import { useMemo, useState } from 'react'
@@ -10,7 +10,6 @@ import { canMove, Seat, Thread } from '@/atproto/thread'
 import { automaMoves } from '@/components/automaMoves'
 import { gameStates, moveColors } from '@/components/moveColors'
 import { useAtprotoContext } from '@/context/AtprotoContext'
-import { compose } from '@/context/compose'
 import { InstanceContext, InstanceContextType } from '@/context/InstanceContext'
 import { engineColorToEntrantColor } from '@/mcp/engine'
 import { Tables } from '@/supabase.types'
@@ -86,11 +85,16 @@ export const AtBoard = ({ thread, onSend, onBack, onForward }: Props) => {
     setBusy(false)
   }
 
-  // a complete move goes to the PDS immediately. COMMIT ends the turn.
-  const addPartial = (command: string) => {
-    const { partial: next, complete } = compose(state, partial, command)
+  // COMMIT ends the turn, so it goes to the PDS with one click. all other moves wait for Send.
+  // the partial is set first, so it stays for a retry with Send if the PDS fails
+  const commit = () => {
+    const next = [GameCommandEnum.COMMIT]
     setPartial(next)
-    if (complete) void send(next)
+    return send(next)
+  }
+
+  const addPartial = (command: string) => {
+    setPartial([...partial, ...command.split(' ').filter((s) => s)])
   }
 
   type Playing = NonNullable<InstanceContextType['state']>
@@ -113,6 +117,7 @@ export const AtBoard = ({ thread, onSend, onBack, onForward }: Props) => {
     addPartial,
     setPartial,
     move: () => send(partial),
+    commit,
     // in a tree, a step back is the record before, and a step forward is the reply
     undo: onBack,
     redo: onForward,
