@@ -18,6 +18,8 @@ import { map, pipe, range } from 'ramda'
 import { ReactNode, useState } from 'react'
 import { match } from 'ts-pattern'
 import { Alerts } from '@/components/alerts'
+import { TownView } from '@/components/town/townView'
+import { useDevicePreference } from '@/components/town/useDevicePreference'
 
 const playerOrdering = (state?: GameStatePlaying) => {
   if (state === undefined) return []
@@ -41,7 +43,11 @@ const engineColorToEntrantColor = (c: PlayerColor): Enums<'color'> =>
 export const GamePlaying = () => {
   const { state, user, controls, entrants, instance, active, rawState } = useInstanceContext()
   const [debugOpen, setDebugOpen] = useState(false)
+  // the card view is the default. The town view is a choice that stays on this device.
+  const [gameView, setGameView] = useDevicePreference<'cards' | 'town'>('game', 'cards')
   if (state === undefined) return <>Missing Game State</>
+
+  if (gameView === 'town') return <TownView onCards={() => setGameView('cards')} />
 
   const { players } = state
 
@@ -75,6 +81,9 @@ export const GamePlaying = () => {
       <div style={{ display: 'grid', gridTemplateColumns: '200px 2fr' }}>
         <MoveList />
         <div>
+          <button type="button" style={{ float: 'right' }} onClick={() => setGameView('town')}>
+            Town view
+          </button>
           <Actions />
           <Alerts />
           <Rondel />
