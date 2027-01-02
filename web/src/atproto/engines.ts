@@ -1,5 +1,6 @@
 import * as workspace from '@kennerspiel/ora'
 import * as ora_0_22_0 from 'kennerspiel-ora-0.22.0'
+import * as ora_0_23_0 from 'kennerspiel-ora-0.23.0'
 import { GameState } from '@kennerspiel/ora'
 import { CURRENT_RULES, rulesOf } from './rules'
 
@@ -40,6 +41,7 @@ const engineOf = (rules: string, module: EngineModule): Engine => ({
 
 const PUBLISHED: Record<string, Engine> = {
   'kennerspiel/ora@0.22.0': engineOf('kennerspiel/ora@0.22.0', ora_0_22_0 as unknown as EngineModule),
+  'kennerspiel/ora@0.23.0': engineOf('kennerspiel/ora@0.23.0', ora_0_23_0 as unknown as EngineModule),
 }
 
 const ENGINES: Record<string, Engine> = { [CURRENT_RULES]: engineOf(CURRENT_RULES, workspace), ...PUBLISHED }
