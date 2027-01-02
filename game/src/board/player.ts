@@ -172,6 +172,11 @@ export const subtractCoins =
       p.penny += 2
       p.whiskey -= 1
     }
+    // the wine was not enough on its own, but it can pay what is left after the whiskey
+    if (p.penny < 0 && p.penny + p.wine >= 0) {
+      p.wine += p.penny
+      p.penny = 0
+    }
 
     if (p.penny < 0 || p.nickel < 0 || p.wine < 0 || p.whiskey < 0) return undefined
 
