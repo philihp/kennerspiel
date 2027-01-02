@@ -1,4 +1,4 @@
-import { always, cond, curry, pipe, when } from 'ramda'
+import { always, cond, curry, isEmpty, pipe, when } from 'ramda'
 import { match, P } from 'ts-pattern'
 import { updateRondel, withRondel, standardSesourceGatheringAction } from '../board/rondel'
 import { GameState, ResourceEnum, Rondel, StateReducer } from '../types'
@@ -41,11 +41,13 @@ export const farmyard = (param = ''): StateReducer => {
 export const complete = curry((partial: string[], state: GameState): string[] =>
   match(partial)
     .with([], () => {
-      return [
+      const options = [
         ...(state.rondel!.sheep !== undefined ? ['Sh'] : []),
         ...(state.rondel!.grain !== undefined ? ['Gn'] : []),
         ...(state.rondel!.joker !== undefined ? ['JoSh', 'JoGn'] : []),
       ]
+      // with no token at all (a solo game removes them from the wheel), the action gives no goods
+      return isEmpty(options) ? ['Sh', 'Gn'] : options
     })
     .with(
       P.when(([param]) => {
