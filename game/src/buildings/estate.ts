@@ -35,6 +35,7 @@ export const complete = curry((partial: string[], state: GameState): string[] =>
         ...foodCostOptions(20, player),
         ...energy6food0,
         ...energy0food10,
+        '',
       ]
     })
     .with([P._], always(['']))

@@ -8,6 +8,7 @@ import {
   lensPath,
   map,
   pipe,
+  reject,
   set,
   sortBy,
   values,
@@ -229,6 +230,54 @@ export const use = (building: BuildingEnum, params: string[]): StateReducer =>
       })
   )
 
+// The buildings that the active player can go to now.
+const candidateBuildings = (state: GameState): BuildingEnum[] => {
+  const player = state.players![state.frame!.activePlayerIndex]
+  if (!isEmpty(state.frame!.usableBuildings)) {
+    // the same rule as checkIfUseCanHappen, so that a used Cloister Garden or Cottage is not offered again
+    return without(state.frame!.unusableBuildings, state.frame!.usableBuildings)
+  }
+  if (state.frame!.bonusRoundPlacement) {
+    return pipe(
+      map<Tableau, Tile[][]>((player) => player.landscape),
+      map(allBuiltBuildings),
+      flatten,
+      sortBy((s) => s.substring(1))
+    )(state.players!)
+  }
+  return allVacantUsableBuildings(player.landscape)
+}
+
+// The buildings that take goods from the wheel. In a solo game the wheel can remove their tokens.
+const isGathering = (building: BuildingEnum): boolean =>
+  includes(building, [
+    BuildingEnum.ClayMoundR,
+    BuildingEnum.ClayMoundG,
+    BuildingEnum.ClayMoundB,
+    BuildingEnum.ClayMoundW,
+    BuildingEnum.FarmYardR,
+    BuildingEnum.FarmYardG,
+    BuildingEnum.FarmYardB,
+    BuildingEnum.FarmYardW,
+    BuildingEnum.CloisterOfficeR,
+    BuildingEnum.CloisterOfficeG,
+    BuildingEnum.CloisterOfficeB,
+    BuildingEnum.CloisterOfficeW,
+    BuildingEnum.GrapevineA,
+    BuildingEnum.GrapevineB,
+    BuildingEnum.QuarryA,
+    BuildingEnum.QuarryB,
+  ])
+
+// A gathering building that offers nothing, such as a Farmyard when the wheel has no token for
+// it, is not a building to go to. Only these buildings are asked, because the options of some
+// other buildings take a long time to list.
+const offeredBuildings = (state: GameState): BuildingEnum[] =>
+  reject(
+    (building: BuildingEnum) => isGathering(building) && isEmpty(completeBuilding[building]([])(state)),
+    candidateBuildings(state)
+  )
+
 export const complete =
   (state: GameState) =>
   (partial: string[]): string[] => {
@@ -245,23 +294,10 @@ export const complete =
         )
           return []
         if (state.frame!.neutralBuildingPhase && state.frame!.nextUse !== NextUseClergy.Free) return []
+        if (isEmpty(offeredBuildings(state))) return []
         return [GameCommandEnum.USE]
       })
-      .with([GameCommandEnum.USE], () => {
-        if (!isEmpty(state.frame!.usableBuildings)) {
-          // the same rule as checkIfUseCanHappen, so that a used Cloister Garden or Cottage is not offered again
-          return without(state.frame!.unusableBuildings, state.frame!.usableBuildings)
-        }
-        if (state.frame!.bonusRoundPlacement) {
-          return pipe(
-            map<Tableau, Tile[][]>((player) => player.landscape),
-            map(allBuiltBuildings),
-            flatten,
-            sortBy((s) => s.substring(1))
-          )(state.players!)
-        }
-        return allVacantUsableBuildings(player.landscape)
-      })
+      .with([GameCommandEnum.USE], () => offeredBuildings(state))
       .with(
         P.when(
           ([command, building]) =>

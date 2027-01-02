@@ -31,7 +31,7 @@ const removeForestAt =
     }
 
 export const forestHut = (col?: number, row?: number): StateReducer => {
-  if (col === undefined || row === undefined) return identity
+  if (col === undefined || row === undefined || Number.isNaN(col) || Number.isNaN(row)) return identity
   return withActivePlayer(
     pipe(
       //

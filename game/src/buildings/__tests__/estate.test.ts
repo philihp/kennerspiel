@@ -205,6 +205,8 @@ describe('buildings/estate', () => {
         'MtMt',
         'ShShShShSh',
         'MtShShSh',
+        // or go to the building and give nothing
+        '',
       ])
     })
 

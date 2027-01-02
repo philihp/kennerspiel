@@ -55,6 +55,8 @@ export const complete =
         .with([], () => {
           if (checkNotBonusRound(state) === undefined) return []
           if (!hasAMoor(player.landscape)) return []
+          // in a solo game the wheel can remove both tokens, and then there is nothing to take
+          if (state.rondel?.peat === undefined && state.rondel?.joker === undefined) return []
           if (oncePerFrame(GameCommandEnum.CUT_PEAT)(state) === undefined) return []
           return [GameCommandEnum.CUT_PEAT]
         })

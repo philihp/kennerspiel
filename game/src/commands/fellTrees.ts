@@ -1,14 +1,7 @@
 import { always, any, pipe, view } from 'ramda'
 import { P, match } from 'ts-pattern'
 import { activeLens, withActivePlayer } from '../board/player'
-import {
-  GameCommandFellTreesParams,
-  Tile,
-  BuildingEnum,
-  GameCommandEnum,
-  StateReducer,
-  GameState,
-} from '../types'
+import { GameCommandFellTreesParams, Tile, BuildingEnum, GameCommandEnum, StateReducer, GameState } from '../types'
 import { standardSesourceGatheringAction, updateToken, withRondel } from '../board/rondel'
 import { checkNotBonusRound, oncePerFrame } from '../board/frame'
 import { forestLocations, forestLocationsForCol } from '../board/landscape'
@@ -63,6 +56,8 @@ export const complete =
         .with([], () => {
           if (checkNotBonusRound(state) === undefined) return []
           if (!hasAForest(player.landscape)) return []
+          // in a solo game the wheel can remove both tokens, and then there is nothing to take
+          if (state.rondel?.wood === undefined && state.rondel?.joker === undefined) return []
           if (oncePerFrame(GameCommandEnum.FELL_TREES)(state) === undefined) return []
           return [GameCommandEnum.FELL_TREES]
         })
