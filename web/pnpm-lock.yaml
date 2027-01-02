@@ -65,6 +65,9 @@ importers:
       kennerspiel-ora-0.22.0:
         specifier: npm:@kennerspiel/ora@0.22.0
         version: '@kennerspiel/ora@0.22.0'
+      kennerspiel-ora-0.23.0:
+        specifier: npm:@kennerspiel/ora@0.23.0
+        version: '@kennerspiel/ora@0.23.0'
       mcp-handler:
         specifier: 2.6.0
         version: 2.6.0(@modelcontextprotocol/server@2.6.0)(@opentelemetry/api@1.9.1)(next@16.5.3(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
@@ -543,6 +546,9 @@ packages:
 
   '@kennerspiel/ora@0.22.0':
     resolution: {integrity: sha512-/gXFAGvGQ1DYaXP1S3wF730lEO4ymW6cnU4g/YARx3/8Vvm4UNT91jsOW4il2fwSRL72WQmE3nIG/fZXB1f/NQ==}
+
+  '@kennerspiel/ora@0.23.0':
+    resolution: {integrity: sha512-EwKkNfI1Sd8dD+xCfC8PhNmgazLq4lcrOOby9druOXBEC/UK2ict4Y4eMMdlRyWd963uJSeMzwzRIJKWFaUP+g==}
 
   '@modelcontextprotocol/core@2.6.0':
     resolution: {integrity: sha512-FQ6rdYfD52Nn+wQCUYi+QpHNvFfiBobEcWyUYsWCo4gbmwHoaDwaTTjRQccRW7d4MtfQgdG1JlNlkGh5OzR5bA==}
@@ -2056,6 +2062,14 @@ snapshots:
       fast-shuffle: 7.0.0
       pcg: 4.1.0
       ramda: 0.33.0
+      ts-pattern: 5.9.2
+      ts-toolbelt: 9.6.0
+
+  '@kennerspiel/ora@0.23.0':
+    dependencies:
+      fast-shuffle: 7.0.0
+      pcg: 4.1.0
+      ramda: 0.33.1
       ts-pattern: 5.9.2
       ts-toolbelt: 9.6.0
 
