@@ -183,27 +183,86 @@ export const Lists = ({ moves, steps, showMoves, showFuture, onMoves, onFuture, 
 // The prices of the land that is left, as a stack of cards: the next card is at the front with its picture, and each
 // later card shows its price above it.
 const STEP = 19
-const CARD = { w: 136, h: 78 }
-const diamond = (x: number, y: number, fill: string) => (
-  <path key={`${x},${y}`} d={`M${x} ${y - 7}l14 7l-14 7l-14 -7Z`} fill={fill} stroke="#3a2f28" strokeWidth={0.6} />
+// the soft lines of the picture of the production wheel
+const SOFT = '#b3b3b3'
+const CARD = { w: 136, h: 108 }
+// one cell of land on a card, with a small mark for a forest, a moor, a hill or a mountain
+const LAND_FILL: Record<string, string> = {
+  plains: '#9cc968',
+  forest: '#84b65a',
+  moor: '#9a9458',
+  hillside: '#93b566',
+  mountain: '#aba695',
+  water: '#74b4d2',
+  coast: '#e8d6a2',
+}
+const MARKS: Record<string, (x: number, y: number) => ReactNode> = {
+  forest: (x, y) => <path d={`M${x} ${y - 9}l3.6 8h-7.2Z`} fill="#3f7a4a" stroke={SOFT} strokeWidth={0.5} />,
+  moor: (x, y) => <ellipse cx={x} cy={y} rx={5} ry={2.2} fill="#5f5a3a" />,
+  hillside: (x, y) => <path d={`M${x - 6} ${y + 1.5}q6 -9 12 0Z`} fill="#7c9c54" stroke={SOFT} strokeWidth={0.5} />,
+  mountain: (x, y) => <path d={`M${x - 6} ${y + 2}l6 -12l6 12Z`} fill="#d8d3c6" stroke={SOFT} strokeWidth={0.5} />,
+}
+// cells[i][c]: a larger column goes up and to the left, a larger row goes down and to the left, as in the town
+const Cells = ({ x, y, cells }: { x: number; y: number; cells: string[][] }) => (
+  <>
+    {cells.flatMap((row, i) =>
+      indexed((land, c) => {
+        const [cx, cy] = [x - 14 * c - 14 * i, y - 7 * c + 7 * i]
+        return (
+          <g key={`${i},${c}`}>
+            <path d={`M${cx} ${cy - 7}l14 7l-14 7l-14 -7Z`} fill={LAND_FILL[land]} stroke={SOFT} strokeWidth={0.6} />
+            {MARKS[land]?.(cx, cy)}
+          </g>
+        )
+      }, row)
+    )}
+  </>
 )
-// a district is a row of 5 cells (2 with a forest or a moor), a plot is 2 x 2 cells of the coast or of the mountain
-const PICTURES = {
-  district: map((n: number) => diamond(34 + n * 14, 57 - n * 7, n < 2 ? '#84b65a' : '#9cc968'), range(0, 5)),
+// A card of land has two sides, and the buyer chooses one: the same cells as the engine gives for each side.
+const SIDES = {
+  district: [
+    { name: 'Plains side', x: 120, y: 52, cells: [['forest', 'plains', 'plains', 'plains', 'hillside']] },
+    { name: 'Hills side', x: 120, y: 96, cells: [['moor', 'forest', 'forest', 'hillside', 'hillside']] },
+  ],
   plot: [
-    diamond(54, 36, '#74b4d2'),
-    diamond(40, 43, '#74b4d2'),
-    diamond(68, 43, '#e8d6a2'),
-    diamond(54, 50, '#e8d6a2'),
-    diamond(96, 36, '#93b566'),
-    diamond(82, 43, '#93b566'),
-    diamond(110, 43, '#aba695'),
-    diamond(96, 50, '#aba695'),
+    {
+      name: 'Coast side',
+      x: 110,
+      y: 38,
+      cells: [
+        ['water', 'coast'],
+        ['water', 'coast'],
+      ],
+    },
+    {
+      name: 'Mountain side',
+      x: 110,
+      y: 82,
+      cells: [
+        ['hillside', 'mountain'],
+        ['hillside', 'mountain'],
+      ],
+    },
   ],
 }
+const Sides = ({ kind }: { kind: 'district' | 'plot' }) => (
+  <>
+    {map(
+      ({ name, x, y, cells }) => (
+        <g key={name}>
+          <Cells x={x} y={y} cells={cells} />
+          <text x={8} y={y} fontSize={9.5} fill="#3a2f28">
+            {name}
+          </text>
+        </g>
+      ),
+      SIDES[kind]
+    )}
+  </>
+)
 const Coin = ({ x, y, price }: { x: number; y: number; price: number }) => (
   <g>
-    <circle cx={x} cy={y} r={7.5} fill="#e8bd4e" stroke="#8a6a24" strokeWidth={1} />
+    <circle cx={x} cy={y} r={7.5} fill="#f3dc9a" stroke={SOFT} strokeWidth={0.8} />
     <text x={x} y={y + 3.6} textAnchor="middle" fontSize={10.5} fontWeight="bold" fill="#3a2f28">
       {price}
     </text>
@@ -226,27 +285,16 @@ const PriceStack = ({ kind, prices }: { kind: 'district' | 'plot'; prices: numbe
         {indexed((price, index) => {
           // the last card is drawn first, at the back and at the top
           const back = behind - index
-          const tilt = back === 0 ? 0 : ((index * 7) % 5) - 2
           return (
-            <g
-              key={index}
-              transform={`translate(4 ${4 + index * STEP}) rotate(${tilt * 0.6} ${CARD.w / 2} ${CARD.h / 2})`}
-            >
-              <rect
-                width={CARD.w}
-                height={CARD.h}
-                rx={7}
-                fill={back === 0 ? '#fbf6e6' : '#efe6cc'}
-                stroke="#3a2f28"
-                strokeWidth={1}
-              />
+            <g key={index} transform={`translate(4 ${4 + index * STEP})`}>
+              <rect width={CARD.w} height={CARD.h} rx={7} fill="#fcfcfc" stroke={SOFT} strokeWidth={0.8} />
               <Coin x={CARD.w - 14} y={10.5} price={price} />
               {back === 0 && (
                 <>
                   <text x={9} y={14} fontSize={10.5} fontStyle="italic" fill="#3a2f28">
                     Next
                   </text>
-                  {PICTURES[kind]}
+                  <Sides kind={kind} />
                 </>
               )}
             </g>
