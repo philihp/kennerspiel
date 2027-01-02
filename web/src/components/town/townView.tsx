@@ -798,7 +798,11 @@ const Town = ({ state, onCards }: TownProps) => {
           −
         </button>
       </div>
-      <WheelPanel open={showWheel === 'on'} />
+      <WheelPanel
+        open={showWheel === 'on'}
+        districts={state.districtPurchasePrices ?? []}
+        plots={state.plotPurchasePrices ?? []}
+      />
 
       {banner && (
         <output className={names(classes.glass, classes.banner)}>

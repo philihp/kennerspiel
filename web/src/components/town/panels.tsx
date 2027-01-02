@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef } from 'react'
-import { addIndex, filter, map } from 'ramda'
+import { addIndex, filter, map, range, reverse } from 'ramda'
 import { Tableau } from '@kennerspiel/ora'
 import { FlowStep } from '../flowSteps'
 import { Rondel } from '../rondel/rondel'
@@ -180,9 +180,97 @@ export const Lists = ({ moves, steps, showMoves, showFuture, onMoves, onFuture, 
 
 // ---- the production wheel: a floating panel that opens from the top right ------------------------------------------
 
-export const WheelPanel = ({ open }: { open: boolean }) => (
+// The prices of the land that is left, as a stack of cards: the next card is at the front with its picture, and each
+// later card shows its price above it.
+const STEP = 19
+const CARD = { w: 136, h: 78 }
+const diamond = (x: number, y: number, fill: string) => (
+  <path key={`${x},${y}`} d={`M${x} ${y - 7}l14 7l-14 7l-14 -7Z`} fill={fill} stroke="#3a2f28" strokeWidth={0.6} />
+)
+// a district is a row of 5 cells (2 with a forest or a moor), a plot is 2 x 2 cells of the coast or of the mountain
+const PICTURES = {
+  district: map((n: number) => diamond(34 + n * 14, 57 - n * 7, n < 2 ? '#84b65a' : '#9cc968'), range(0, 5)),
+  plot: [
+    diamond(54, 36, '#74b4d2'),
+    diamond(40, 43, '#74b4d2'),
+    diamond(68, 43, '#e8d6a2'),
+    diamond(54, 50, '#e8d6a2'),
+    diamond(96, 36, '#93b566'),
+    diamond(82, 43, '#93b566'),
+    diamond(110, 43, '#aba695'),
+    diamond(96, 50, '#aba695'),
+  ],
+}
+const Coin = ({ x, y, price }: { x: number; y: number; price: number }) => (
+  <g>
+    <circle cx={x} cy={y} r={7.5} fill="#e8bd4e" stroke="#8a6a24" strokeWidth={1} />
+    <text x={x} y={y + 3.6} textAnchor="middle" fontSize={10.5} fontWeight="bold" fill="#3a2f28">
+      {price}
+    </text>
+  </g>
+)
+
+const PriceStack = ({ kind, prices }: { kind: 'district' | 'plot'; prices: number[] }) => {
+  const title = kind === 'district' ? 'Districts' : 'Plots'
+  const behind = Math.max(0, prices.length - 1)
+  const said =
+    prices.length === 0
+      ? `${title}: none left`
+      : `${title}: the next costs ${prices[0]}, then ${prices.slice(1).join(', ') || 'no more'}`
+  return (
+    <figure className={classes.stack}>
+      <figcaption>
+        {title} <small>{prices.length} left</small>
+      </figcaption>
+      <svg viewBox={`0 0 ${CARD.w + 8} ${CARD.h + 8 * STEP + 8}`} role="img" aria-label={said}>
+        {indexed((price, index) => {
+          // the last card is drawn first, at the back and at the top
+          const back = behind - index
+          const tilt = back === 0 ? 0 : ((index * 7) % 5) - 2
+          return (
+            <g
+              key={index}
+              transform={`translate(4 ${4 + index * STEP}) rotate(${tilt * 0.6} ${CARD.w / 2} ${CARD.h / 2})`}
+            >
+              <rect
+                width={CARD.w}
+                height={CARD.h}
+                rx={7}
+                fill={back === 0 ? '#fbf6e6' : '#efe6cc'}
+                stroke="#3a2f28"
+                strokeWidth={1}
+              />
+              <Coin x={CARD.w - 14} y={10.5} price={price} />
+              {back === 0 && (
+                <>
+                  <text x={9} y={14} fontSize={10.5} fontStyle="italic" fill="#3a2f28">
+                    Next
+                  </text>
+                  {PICTURES[kind]}
+                </>
+              )}
+            </g>
+          )
+        }, reverse(prices))}
+        {prices.length === 0 && (
+          <text x={CARD.w / 2 + 4} y={40} textAnchor="middle" fontSize={12} fontStyle="italic" fill="#3a2f28">
+            None left
+          </text>
+        )}
+      </svg>
+    </figure>
+  )
+}
+
+type WheelProps = { open: boolean; districts: number[]; plots: number[] }
+
+export const WheelPanel = ({ open, districts, plots }: WheelProps) => (
   <div className={names(classes.glass, classes.wheel, open && classes.open)} aria-hidden={!open}>
     <Rondel />
+    <div className={classes.stacks}>
+      <PriceStack kind="district" prices={districts} />
+      <PriceStack kind="plot" prices={plots} />
+    </div>
   </div>
 )
 

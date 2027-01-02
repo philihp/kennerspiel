@@ -87,7 +87,13 @@
 
 .wheel { position: absolute; z-index: 7; right: 10px; top: 54px; border-radius: 14px; padding: 8px; transform-origin: 100% 0; transform: scale(0.1); opacity: 0; pointer-events: none; transition: transform 0.3s ease, opacity 0.25s ease; }
 .wheel.open { transform: none; opacity: 1; pointer-events: auto; }
-.wheel svg { float: none !important; display: block; width: min(340px, 80vw) !important; height: min(340px, 80vw) !important; }
+.wheel > svg { float: none !important; display: block; width: min(340px, 80vw) !important; height: min(340px, 80vw) !important; }
+.wheel { max-height: calc(100% - 64px); overflow-y: auto; }
+.stacks { display: flex; gap: 8px; width: min(340px, 80vw); margin-top: 6px; border-top: 1px dashed var(--edge); padding-top: 6px; }
+.stack { flex: 1; margin: 0; }
+.stack figcaption { font-weight: bold; font-size: 15px; padding: 0 4px; }
+.stack figcaption small { font-weight: normal; opacity: 0.7; }
+.stack svg { display: block; width: 100%; height: auto; font-family: inherit; }
 
 /* the two lists */
 .side { position: absolute; left: 10px; top: 56px; bottom: 178px; width: 200px; z-index: 4; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
