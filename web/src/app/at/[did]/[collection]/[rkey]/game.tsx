@@ -1,14 +1,17 @@
 'use client'
 
+import { splitTimestamp } from '@kennerspiel/ora'
 import { usePathname } from 'next/navigation'
-import { last } from 'ramda'
+import { head, join, last } from 'ramda'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { match } from 'ts-pattern'
 import { Node, pathOfUri, refOf, uriOfPath } from '@/atproto/records'
-import { judge, phaseOf } from '@/atproto/thread'
+import { rulesOf } from '@/atproto/rules'
+import { judge, phaseOf, Thread } from '@/atproto/thread'
 import { acceptedReplies, followFrom, lineTo, movesAfter, threadsOf, tipsAfter } from '@/atproto/tree'
 import { useAtprotoContext } from '@/context/AtprotoContext'
-import { nowInSeconds, stampCommand, usesTimestamps } from '@/mcp/engine'
+import { Modal } from '@/components/modal'
+import { nowInSeconds, stampCommand, tokenize, usesTimestamps } from '@/mcp/engine'
 import { AtBoard } from './board'
 import { Branches } from './branches'
 import { Lobby } from './lobby'
@@ -36,6 +39,54 @@ const watch = (watcher: () => void) => {
 }
 
 const pathNow = () => window.location.pathname
+
+export type Rollback = { uri: string; command: string; at: Date; rules: string; reason: string }
+
+// What the page tells about a record that the rules refused: its command without the timestamp, the time of the
+// move, and the rules of the game. The rules belong to the game record, thus each move of a game has the same rules.
+// A command in a variant with random draws has its time in its timestamp. Other commands use the time of the record.
+export const rollbackOf = (thread: Thread): Rollback | undefined => {
+  if (thread.refused === undefined) return undefined
+  const { node, reason } = thread.refused
+  const [words, seconds] = splitTimestamp(tokenize(node.command))
+  return {
+    uri: node.uri,
+    command: join(' ', words),
+    at: seconds === undefined ? new Date(node.createdAt) : new Date(seconds * 1000),
+    rules: thread.engine?.rules ?? rulesOf(head(thread.nodes)?.rules ?? node.rules),
+    reason,
+  }
+}
+
+// the date and time in the language and the time zone of the browser
+const localTime = (at: Date): string => at.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
+
+const RollbackDialog = ({ rollback }: { rollback: Rollback }) => {
+  const [open, setOpen] = useState(true)
+  const close = useCallback(() => setOpen(false), [])
+  return (
+    <Modal title="We moved this game back" openModal={open} closeModal={close}>
+      <p>
+        This game had a move of <code>{rollback.command}</code> at{' '}
+        <time dateTime={rollback.at.toISOString()} suppressHydrationWarning>
+          {localTime(rollback.at)}
+        </time>
+        , which is not legal under the rules <code>{rollback.rules}</code>.
+      </p>
+      <p>
+        Possibly, the move was legal when the player made it, but the game logic changed after that. With the new logic,
+        the move causes a board state that is not valid. Thus, we moved this game back to its last valid state. You can
+        continue the game from here.
+      </p>
+      <p>
+        <small>{rollback.reason}</small>
+      </p>
+      <button type="button" onClick={close}>
+        OK
+      </button>
+    </Modal>
+  )
+}
 
 const GameAt = ({ uri }: { uri: string }) => {
   const { source, reply } = useAtprotoContext()
@@ -83,15 +134,11 @@ const GameAt = ({ uri }: { uri: string }) => {
     )
 
   const before = thread.nodes.length > 1 ? thread.nodes[thread.nodes.length - 2] : undefined
+  const rollback = rollbackOf(thread)
 
   return (
     <>
-      {thread.refused && (
-        <p role="alert">
-          The record <code>{thread.refused.node.command}</code> is not a part of the game: {thread.refused.reason} The
-          page shows the game before that record.
-        </p>
-      )}
+      {rollback && <RollbackDialog key={rollback.uri} rollback={rollback} />}
       <Branches next={next} tips={tipsAfter(replies, threads, tip.uri)} threads={threads} here={thread} onGo={go} />
       {match(phaseOf(thread))
         .with('lobby', () => <Lobby thread={thread} onSend={send} />)
